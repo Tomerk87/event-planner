@@ -228,3 +228,19 @@ export function useRemoveFromClientTeam(eventId: string) {
     venues.removeFromClientTeam(eventId, email),
   )
 }
+
+/**
+ * Used by the bell on every page, so it must not need venues: without them
+ * there is nothing to mark.
+ */
+export function useMarkNoticesRead() {
+  const { venues } = useServices()
+  return useVenueMutation(async (ids: string[]) => venues?.markNoticesRead(ids))
+}
+
+export function useHandleNotice(eventId: string) {
+  const venues = useVenuesService()
+  return useVenueMutation((noticeId: string) =>
+    venues.handleNotice(eventId, noticeId),
+  )
+}

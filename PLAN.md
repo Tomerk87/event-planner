@@ -919,7 +919,12 @@ Split in two, like Phase 25: **29a, the venue side** (done), then **29b, the cli
 
 ### Phase 30 — Changes that affect the client (mockup #20; #21)
 
-- [ ] Delete or shrink an occupied table: the affected parties are listed, a checkbox confirms, the guests are unassigned, and the client gets a notice in the bell and on the Dashboard (D114).
+- [x] Rules (`domain/venues.ts`): `VenueNotice` (table removed, table over capacity, details changed), `isNoticeOpen` (an action closes when the table fits or its guests have seats or the client handled it; news when read), `overCapacity`, `noticeSeverity`, `validateVenueNote` (D122).
+- [x] Demo: in a venue event, `tables.update` with fewer chairs than the people seated and `tables.remove` of a table with guests need `acknowledgeSeated` and take an optional note; fewer chairs keep the guests (over capacity), removing unseats them. The venue's change of date, address or maximum records a normal notice. Notices are recorded once a client joined. `VenuesService.listNotices`, `markNoticesRead`, `handleNotice`.
+- [x] Venue (#20): the edit and delete dialogs show who is affected, what happens, the optional note and the "I understand" box; the action waits for the box. "Client notified · waiting for a fix" on the table.
+- [x] Client (#21): red "Action needed" banners on the Dashboard and Event Layout with the note, Fix Seating (opens the table) and, for a removed table, "I've Handled It"; news with Mark as Read on the Dashboard. In the bell, actions pinned in red and counted until fixed.
+- [x] Tests: rules, demo operations (acknowledgement, notices, closing, the venue refused), page tests, and a browser flow from the venue's warning to the client's banner with accessibility checks.
+- [ ] Later (backend): the "Action needed" email (mockup #25).
 
 ### Phase 31 — Demo entry and landing (mockups #22–24)
 
@@ -938,7 +943,8 @@ Split in two, like Phase 25: **29a, the venue side** (done), then **29b, the cli
 - [ ] Event creation that copies the layout in one transaction.
 - [ ] Client invitations with `EmailToken`-style links and the email from mockup #11 in EN/HE/PT.
 - [ ] The venue/client split enforced on every endpoint, with allowed-field tests (no phones to the venue).
-- [ ] Notifications.
+- [ ] Notifications, including the venue's changes as "Action needed" notices (Phase 30).
+- [ ] The "Action needed" email to the client (mockup #25, to be designed first) in EN/HE/PT, sent with the in-app notice; it needs the email provider (O-H1).
 - [ ] Switch the frontend to the real API.
 - [ ] Release: blocked on O-H1 (hosting and email). Back up before migrating.
 
@@ -1866,4 +1872,12 @@ Validation: lint, typecheck, format, build; unit tests 1716 passed; the venue Pl
 Mockups reviewed: 13_client_venue_event_card, 14_client_event_settings, 15_event_permissions_client_lead/editor, 16_client_event_layout_*, 23_demo_venue_switcher_*, desktop.
 Follow-ups/risks: the client's personal events (e.g. "Dana's 30th Birthday" in #23) aren't in the demo; the RSVP page language isn't on the client's Event Settings (it stays on RSVP). The backend is Phase 33+.
 Next: Phase 30 — changes that affect the client (#20; #21).
+```
+
+```text
+2026-11-28 — Phase 30 (V2.2) — Changes that affect the client (#20, #21; D114 revised, D122): fewer chairs keep guests seated and mark the table over capacity; deleting a table unseats its guests; both need "I understand" and may carry a note. The client gets an "Action needed" notice (bell, Dashboard, Layout) that stays until the seating is fixed; date/address/maximum changes are normal notices.
+Validation: lint, typecheck, format, build; unit tests 1737 passed; the venue Playwright tests (desktop and phone, EN/HE/PT accessibility, the new warning and banner) against a local venues dev server, 104 passed. A bell crash with venues off was caught by the full suite and fixed before the PR.
+Mockups reviewed: 20_venue_delete_table_warning_*, desktop.
+Follow-ups/risks: the "Action needed" email (mockup #25, to design) waits for the backend and the email provider (O-H1).
+Next: Phase 31 — demo entry and landing (#22, #24).
 ```

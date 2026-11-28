@@ -331,3 +331,29 @@ test('the demo switches to the client, whose pages are accessible', async ({
   await page.getByRole('button', { name: 'View as venue owner' }).click()
   await expect(page.getByText('You’re viewing as the client')).toHaveCount(0)
 })
+
+test('fewer chairs under seated guests warns the venue and tells the client', async ({
+  page,
+}) => {
+  await page.goto('/events/evt-7/layout?view=tables')
+  await page.getByRole('button', { name: 'Edit Table 1' }).first().click()
+  const dialog = page.getByRole('dialog', { name: 'Edit Table 1' })
+  await dialog.getByRole('spinbutton', { name: /Capacity/ }).fill('2')
+  await expect(dialog.getByText(/Nobody loses a seat/)).toBeVisible()
+  await expectNoViolations(page)
+  await dialog
+    .getByRole('textbox', { name: /Note to the client/ })
+    .fill('We need the dance floor.')
+  await dialog.getByRole('checkbox', { name: /I understand/ }).check()
+  await dialog.getByRole('button', { name: 'Save Changes' }).click()
+  await expect(page.getByText(/Dana Levi was notified/)).toBeVisible()
+
+  await page.goto('/events/evt-7/dashboard')
+  await page.getByRole('button', { name: 'View as Dana Levi' }).click()
+  const banners = page.getByRole('list', { name: 'Changes by the venue' })
+  await expect(banners.getByText('We need the dance floor.')).toBeVisible()
+  await expectNoViolations(page)
+  await expectNoSidewaysScroll(page)
+  await banners.getByRole('link', { name: 'Fix Seating' }).click()
+  await expect(page).toHaveURL(/\/layout\?table=/)
+})

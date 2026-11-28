@@ -217,6 +217,11 @@ Reviewed 2026-11-27: the 19 HTML pages in `resources/mockups/v2/html/` against `
   - **#14:** the RSVP page language stays on the RSVP page rather than in "Your Settings".
   - **#15 client:** the KPIs count pending invitations with their role. The venue's roles read "Owner" / "Manager", as on the Team page.
   - **#16:** the legend of taken/free/over-capacity seats isn't added; the plan's own colours show them, as for the venue.
+- **Changes under the client (#20, #21), Phase 30:**
+  - **#20 as drawn, plus a note box:** the venue may add a note for the client (owner, 2026-11-28).
+  - **Fewer chairs** (no mockup) use the same warning: the guests stay, and the table is shown over capacity until it fits (D122, revising D114).
+  - **#21 (no mockup):** red "Action needed" banners on the client's Dashboard and Event Layout, and red, pinned items in the bell. They stay until the seating is fixed, not until read.
+  - **Not yet:** the "Action needed" email (mockup #25, to design) comes with the backend.
 - **The space dialog (#4):** the photo field is the event photo field, with the label "Space Photo" and the space's initials as the placeholder.
 
 ## Found while building the design system (Phase 2)
