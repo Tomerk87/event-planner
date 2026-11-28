@@ -170,3 +170,36 @@ describe('the client is told to act (Phase 30, #21)', () => {
     ).toBeVisible()
   })
 })
+
+describe('the bell’s venue notices (Phase 30)', () => {
+  it('marks them all read, and opens one where it leads', async () => {
+    const { services, eventId, busiest } = await setup()
+    const { event } = await services.events.get(eventId)
+    await services.events.update(eventId, {
+      ...event,
+      location: '14 Orchard Lane, Ramat Gan',
+    })
+    await shrink(services, eventId, busiest.table.id)
+    await services.demo!.setViewAs('CLIENT')
+    const { router } = renderApp('/events', services)
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Notifications.*2 unread/ }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Mark all as read' }),
+    )
+    // News is read; the action still counts until the table fits.
+    expect(
+      await screen.findByRole('button', { name: /Notifications.*1 unread/ }),
+    ).toBeVisible()
+
+    const list = await screen.findByRole('list', {
+      name: 'Changes by the venue',
+    })
+    fireEvent.click(within(list).getAllByRole('link')[0]!)
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/events/${eventId}/layout`),
+    )
+  })
+})

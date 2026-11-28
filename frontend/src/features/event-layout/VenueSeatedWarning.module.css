@@ -47,13 +47,16 @@
   font-size: var(--font-size-xs);
 }
 
-.parties {
+.partiesScroll {
   max-block-size: 14rem;
-  margin: 0;
-  padding: 0;
   overflow-y: auto;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
+}
+
+.parties {
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 

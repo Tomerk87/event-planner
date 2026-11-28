@@ -77,25 +77,35 @@ export function VenueSeatedWarning({
           {t(`layout.venueWarning.${kind}.listTitle`)}
           <span className={styles.count}>{format.number(parties.length)}</span>
         </h3>
-        <ul className={styles.parties} aria-labelledby={listId}>
-          {parties.map((guest) => (
-            <li key={guest.id}>
-              <Avatar name={guestFullName(guest)} />
-              <span className={styles.partyText}>
-                <span className={styles.partyName}>{guestFullName(guest)}</span>
-                {guest.group && (
-                  <span className={styles.muted}>{guest.group}</span>
-                )}
-              </span>
-              <span className={styles.muted}>
-                {t('layout.venueWarning.people', {
-                  count: guest.confirmedAttendees ?? 0,
-                  formatted: format.number(guest.confirmedAttendees ?? 0),
-                })}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {/* A long list scrolls, so the keyboard can reach it to scroll it. */}
+        <div
+          className={styles.partiesScroll}
+          role="region"
+          aria-labelledby={listId}
+          tabIndex={0}
+        >
+          <ul className={styles.parties} aria-labelledby={listId}>
+            {parties.map((guest) => (
+              <li key={guest.id}>
+                <Avatar name={guestFullName(guest)} />
+                <span className={styles.partyText}>
+                  <span className={styles.partyName}>
+                    {guestFullName(guest)}
+                  </span>
+                  {guest.group && (
+                    <span className={styles.muted}>{guest.group}</span>
+                  )}
+                </span>
+                <span className={styles.muted}>
+                  {t('layout.venueWarning.people', {
+                    count: guest.confirmedAttendees ?? 0,
+                    formatted: format.number(guest.confirmedAttendees ?? 0),
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <ul className={styles.facts}>

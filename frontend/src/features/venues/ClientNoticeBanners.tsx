@@ -43,7 +43,6 @@ export function ClientNoticeBanners({
           <li
             key={notice.id}
             className={cx(styles.banner, action ? styles.action : styles.info)}
-            role={action ? 'alert' : undefined}
           >
             {action ? (
               <CircleAlert className={styles.icon} aria-hidden="true" />
