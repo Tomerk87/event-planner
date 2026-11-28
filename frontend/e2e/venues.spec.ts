@@ -357,3 +357,39 @@ test('fewer chairs under seated guests warns the venue and tells the client', as
   await banners.getByRole('link', { name: 'Fix Seating' }).click()
   await expect(page).toHaveURL(/\/layout\?table=/)
 })
+
+test('the landing page offers the venue demo, and the choice opens it', async ({
+  browser,
+}, testInfo) => {
+  // Signed out: a context of its own, without the demo this file opens.
+  const context = await browser.newContext({
+    ...testInfo.project.use,
+  })
+  const page = await context.newPage()
+  await page.goto('/')
+  await expect(
+    page.getByRole('heading', {
+      name: 'Your room, your tables. Your clients handle the guests.',
+    }),
+  ).toBeVisible()
+  await expectNoViolations(page)
+  await expectNoSidewaysScroll(page)
+
+  await page.getByRole('button', { name: 'Try the Venue Demo' }).first().click()
+  await expect(page).toHaveURL(/\/venues\/org-1\/events$/)
+  await context.close()
+})
+
+test('Try Demo asks which demo, accessibly', async ({ browser }, testInfo) => {
+  const context = await browser.newContext({ ...testInfo.project.use })
+  const page = await context.newPage()
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Try Demo' }).last().click()
+  const dialog = page.getByRole('dialog', { name: 'Try the Demo' })
+  await expect(dialog).toBeVisible()
+  await expectNoViolations(page)
+  await dialog.getByRole('radio', { name: /I own a venue/ }).click()
+  await dialog.getByRole('button', { name: 'Start Demo' }).click()
+  await expect(page).toHaveURL(/\/venues\/org-1\/events$/)
+  await context.close()
+})

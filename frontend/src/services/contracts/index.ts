@@ -528,6 +528,8 @@ export interface Backend {
    * (`VITE_ACCOUNTS_ENABLED`); false on a demo-only site (D102).
    */
   accountsAvailable: boolean
+  /** Whether the demo has the venues of V2.2 (`VITE_VENUES_ENABLED`). */
+  venuesAvailable: boolean
   auth: AuthService
   accountEmail: AccountEmailService
   /** The data operations available to a session. */

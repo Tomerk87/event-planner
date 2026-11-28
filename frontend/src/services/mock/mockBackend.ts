@@ -41,6 +41,8 @@ export interface DemoBackendOptions extends Omit<MockOptions, 'persistence'> {
 
 /** The public demo: open to anyone, with its data kept by each browser. */
 export interface DemoBackend {
+  /** Whether this demo has the venues of V2.2 (`VITE_VENUES_ENABLED`). */
+  venuesAvailable: boolean
   auth: Pick<AuthService, 'getSession' | 'enterDemo' | 'signOut'>
   servicesFor(session: Session): Services
   publicRsvp: PublicRsvpService
@@ -219,6 +221,9 @@ export function createDemoBackend(options: DemoBackendOptions): DemoBackend {
   }
 
   return {
+    venuesAvailable: demoServices
+      ? demoServices.venues !== null
+      : Boolean(mockOptions.venues),
     auth: {
       getSession: async () => {
         const wasInDemo = inDemo()

@@ -223,6 +223,119 @@
         "third": "Lívia Andrade",
         "fourth": "Otávio Campos"
       }
+    },
+    "choose": {
+      "title": "Experimente a Demonstração",
+      "lead": "O que melhor descreve você? Vamos abrir uma demonstração com dados de exemplo adequados.",
+      "new": "Novo",
+      "start": "Começar a Demonstração",
+      "safe": "Só dados de exemplo. Nada é salvo nem enviado.",
+      "switchNote": "As duas abrem os mesmos dados de exemplo. Você pode alternar entre seus eventos e o espaço a qualquer momento pelo menu lateral.",
+      "event": {
+        "title": "Estou planejando meu evento",
+        "who": "Para casais, famílias e organizadores de eventos",
+        "point1": "Lista de convidados e convites pelo WhatsApp",
+        "point2": "Página pública de RSVP e painel ao vivo",
+        "point3": "Planta com mesas e distribuição dos convidados",
+        "sample": "Abre Meus Eventos, com eventos de exemplo"
+      },
+      "venue": {
+        "title": "Tenho um espaço de eventos",
+        "who": "Para donos de espaços e gerentes de eventos",
+        "point1": "Espaços e layouts de mesas para o seu local",
+        "point2": "Crie eventos e compartilhe cada um com um cliente",
+        "point3": "Veja cada evento como o espaço ou como o cliente",
+        "sample": "Abre um espaço de exemplo, com salões e eventos"
+      }
+    },
+    "venues": {
+      "link": "Para Espaços",
+      "ask": "Você tem um espaço de eventos?",
+      "askLink": "Conheça o Event Planner para espaços",
+      "tag": "Para Espaços",
+      "title": "Seu salão, suas mesas. Seus clientes cuidam dos convidados.",
+      "lead": "Configure seus espaços e layouts de mesas uma vez. Crie cada evento a partir deles e compartilhe com o seu cliente, que cuida da lista de convidados, do RSVP e das mesas no layout que você controla.",
+      "point1": "Espaços e layouts de mesas reutilizados em todo evento",
+      "point2": "Um convite dá ao casal o próprio evento para gerenciar",
+      "point3": "Contagem de pessoas e mesas ao vivo, para sua equipe planejar com números reais",
+      "try": "Experimente a Demonstração do Espaço",
+      "how": "Como Funciona",
+      "note": "Espaço de exemplo, sem cadastro. Nada é salvo nem enviado.",
+      "picture": {
+        "venue": "Espaço de exemplo",
+        "chairs": "cadeiras",
+        "confirmed": "confirmados",
+        "events": "próximos eventos",
+        "event": "Um casamento no Salão Principal"
+      },
+      "get": {
+        "kicker": "O Que Você Recebe",
+        "title": "Tudo o que um espaço precisa para fazer eventos com seus clientes",
+        "lead": "O mesmo Event Planner que seus clientes usam, com uma área de trabalho para o seu espaço.",
+        "spaces": {
+          "title": "Espaços e Layouts",
+          "body": "Adicione cada salão ou jardim com sua capacidade e salve layouts de mesas numa planta real: mesas, cadeiras, palco, bar e entrada."
+        },
+        "events": {
+          "title": "Eventos em Poucos Passos",
+          "body": "Escolha um espaço e um layout, defina a data e o horário, e o evento fica pronto com todas as mesas no lugar."
+        },
+        "share": {
+          "title": "Compartilhe com o Cliente",
+          "body": "Convide o casal por e-mail. Eles aceitam e recebem o evento como deles: convidados, RSVP, mensagens de WhatsApp e mesas."
+        },
+        "room": {
+          "title": "O Salão Continua Seu",
+          "body": "Os clientes não podem mover nem excluir suas mesas. Se você mudar o layout, o Event Planner mostra exatamente quais convidados acomodados são afetados."
+        },
+        "numbers": {
+          "title": "Números ao Vivo",
+          "body": "Veja os confirmados e as mesas de cada evento, para buffet e equipe se basearem em respostas reais."
+        },
+        "team": {
+          "title": "Sua Equipe",
+          "body": "Convide seus gerentes de eventos para a área do espaço. Eles veem todos os salões e todos os eventos."
+        }
+      },
+      "roles": {
+        "kicker": "Quem Faz o Quê",
+        "title": "Funções claras em cada evento",
+        "lead": "Ninguém atrapalha o trabalho do outro. Cada lado vê o que o outro mudou.",
+        "venue": {
+          "title": "O espaço",
+          "point1": "Salões, layouts de mesas e a planta",
+          "point2": "Data, horário e máximo de pessoas do evento",
+          "point3": "Confirmados e mesas, para planejar a noite",
+          "note": "Os telefones dos convidados ficam privados para o cliente."
+        },
+        "client": {
+          "title": "O cliente",
+          "point1": "Lista de convidados e convites pelo WhatsApp",
+          "point2": "Página pública de RSVP e painel ao vivo",
+          "point3": "Acomodar cada convite nas suas mesas",
+          "note": "O salão e as mesas são organizados pelo espaço."
+        }
+      },
+      "steps": {
+        "kicker": "Como Funciona",
+        "title": "Do salão vazio aos convidados acomodados em três passos",
+        "step1": {
+          "title": "Configure seus espaços",
+          "body": "Adicione seus salões e jardins e desenhe os layouts de mesas uma vez."
+        },
+        "step2": {
+          "title": "Crie o evento",
+          "body": "Escolha um espaço e um layout e defina a data. As mesas vêm junto."
+        },
+        "step3": {
+          "title": "Convide o cliente",
+          "body": "O casal aceita por e-mail e começa a adicionar e acomodar convidados."
+        }
+      },
+      "cta": {
+        "title": "Veja com um espaço de exemplo",
+        "body": "Explore um espaço de exemplo como dono e depois troque para a visão do cliente de um dos casamentos."
+      }
     }
   },
   "auth": {
