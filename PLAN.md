@@ -928,7 +928,11 @@ Split in two, like Phase 25: **29a, the venue side** (done), then **29b, the cli
 
 ### Phase 31 — Demo entry and landing (mockups #22–24)
 
-- [ ] "Try Demo" choice and the landing page's "For venues" section. (The venue/client switcher was brought forward to Phase 29b.) Venue demo isolation, reset and persistence tests.
+- [x] "Try Demo" with venues on asks "I'm planning my event" or "I own a venue" (#22, `DemoChooseDialog`). Both open the same sample data; the choice decides where the demo starts: My Events, or `/venues`, which opens the user's first venue (`VenueHome`). `enterDemo(landing)` and the signed-out guard carry the address. Without venues, Try Demo opens the demo as before.
+- [x] The landing page's "For Venues" section (#24, `ForVenuesSection`): the header link and the hero's "Do you run a venue?", the dark hero with a drawn preview, What You Get, Who Does What, How It Works and Try the Venue Demo. No pricing (D111).
+- [x] `Backend.venuesAvailable` (from the demo's venues) tells the signed-out landing page.
+- [x] Tests: the landing with and without venues, both choices, `/venues`; the venue demo's persistence across a reload, Reset Demo (back to the owner), no network request, and isolation between browsers; the landing page and the dialog in the browser accessibility checks.
+- (The venue/client switcher, #23, was brought forward to Phase 29b.) Venue demo isolation, reset and persistence tests.
 
 ### Phase 32 — Demo review and release
 
@@ -1880,4 +1884,12 @@ Validation: lint, typecheck, format, build; unit tests 1737 passed; the venue Pl
 Mockups reviewed: 20_venue_delete_table_warning_*, desktop.
 Follow-ups/risks: the "Action needed" email (mockup #25, to design) waits for the backend and the email provider (O-H1).
 Next: Phase 31 — demo entry and landing (#22, #24).
+```
+
+```text
+2026-11-28 — Phase 31 (V2.2) — Demo entry and landing (#22, #24): with venues on, Try Demo asks which demo (both open the same sample data; the choice is where it starts), and the landing page has a "For Venues" section with Try the Venue Demo. Venue demo persistence, reset, no-network and isolation tests.
+Validation: lint, typecheck, format, build; unit tests 1747 passed; the venue Playwright tests (desktop and phone, including the landing page and the dialog, signed out) against a local venues dev server, 108 passed. The suite caught the sign-in/sign-up demo links passing a click to enterDemo; fixed.
+Mockups reviewed: 22_demo_choose_*, 24_landing_page_venues_*, desktop and phone.
+Follow-ups/risks: "Demo Mode · Venue" on the badge is not shown (one demo holds both); the sample cards in #22 are worded without named events, which differ by market.
+Next: Phase 32 — demo review and release (owner clicks through EN/HE/PT, desktop and phone).
 ```

@@ -52,6 +52,7 @@ export function combineBackends(
   return {
     demoAvailable: demo !== null,
     accountsAvailable: accounts !== null,
+    venuesAvailable: demo?.venuesAvailable ?? false,
     auth: {
       getSession: async () => (await demoSession()) ?? api.auth.getSession(),
 

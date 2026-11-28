@@ -89,7 +89,7 @@ export function SignUpPage() {
             {t('auth.signUp.haveAccount')}{' '}
             <Link to="/signin">{t('auth.signIn.action')}</Link>
           </p>
-          <DemoLink onClick={demo.enter} />
+          <DemoLink onClick={() => demo.enter()} />
         </>
       }
     >

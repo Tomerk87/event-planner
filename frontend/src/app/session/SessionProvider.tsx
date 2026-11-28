@@ -133,6 +133,8 @@ export function SessionProvider({ backend, children }: SessionProviderProps) {
     }
   }, [backend, inDemo, queryClient])
 
+  const [landingPath, setLandingPath] = useState('/events')
+
   const value = useMemo<SessionContextValue>(() => {
     async function change(next: Session | null) {
       await applyLimits(backend, next)
@@ -143,17 +145,23 @@ export function SessionProvider({ backend, children }: SessionProviderProps) {
       session,
       demoAvailable: backend.demoAvailable,
       accountsAvailable: backend.accountsAvailable,
+      venuesAvailable: backend.venuesAvailable,
+      landingPath,
       demoEnded,
       accountEmail: backend.accountEmail,
       signUp: async (input) => change(await backend.auth.signUp(input)),
       signIn: async (input) => change(await backend.auth.signIn(input)),
-      enterDemo: async () => change(await backend.auth.enterDemo()),
+      enterDemo: async (landing) => {
+        const next = await backend.auth.enterDemo()
+        setLandingPath(landing ?? '/events')
+        await change(next)
+      },
       signOut: async () => {
         await backend.auth.signOut()
         change(null)
       },
     }
-  }, [backend, queryClient, session, demoEnded])
+  }, [backend, queryClient, session, demoEnded, landingPath])
 
   const services = useMemo(
     () => (session ? backend.servicesFor(session) : null),

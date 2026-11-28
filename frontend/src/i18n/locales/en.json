@@ -223,6 +223,119 @@
         "third": "Tali Sharvit",
         "fourth": "Omer Galron"
       }
+    },
+    "choose": {
+      "title": "Try the Demo",
+      "lead": "Which describes you best? We’ll open a demo with sample data that fits.",
+      "new": "New",
+      "start": "Start Demo",
+      "safe": "Sample data only. Nothing is saved or sent.",
+      "switchNote": "Both open the same sample data. You can move between your events and the venue at any time from the sidebar.",
+      "event": {
+        "title": "I’m planning my event",
+        "who": "For couples, families and event organizers",
+        "point1": "Guest list and WhatsApp invitations",
+        "point2": "Public RSVP page and live dashboard",
+        "point3": "Floor plan with tables and seating",
+        "sample": "Opens My Events, with sample events"
+      },
+      "venue": {
+        "title": "I own a venue",
+        "who": "For venue owners and event managers",
+        "point1": "Spaces and table layouts for your venue",
+        "point2": "Create events and share each one with a client",
+        "point3": "See every event as the venue or as the client",
+        "sample": "Opens a sample venue, with spaces and events"
+      }
+    },
+    "venues": {
+      "link": "For Venues",
+      "ask": "Do you run a venue?",
+      "askLink": "See Event Planner for venues",
+      "tag": "For Venues",
+      "title": "Your room, your tables. Your clients handle the guests.",
+      "lead": "Set up your spaces and table layouts once. Create each event from them and share it with your client, who runs the guest list, RSVPs and seating on the layout you control.",
+      "point1": "Spaces and table layouts you reuse for every event",
+      "point2": "One invitation gives the couple their own event to manage",
+      "point3": "Live attendee counts and seating, so your team plans with real numbers",
+      "try": "Try the Venue Demo",
+      "how": "How It Works",
+      "note": "Sample venue, no sign-up. Nothing is saved or sent.",
+      "picture": {
+        "venue": "Sample venue",
+        "chairs": "chairs",
+        "confirmed": "confirmed",
+        "events": "upcoming events",
+        "event": "A wedding in the Main Hall"
+      },
+      "get": {
+        "kicker": "What You Get",
+        "title": "Everything a venue needs to run events with its clients",
+        "lead": "The same Event Planner your clients use, with a workspace for your venue on top.",
+        "spaces": {
+          "title": "Spaces and Layouts",
+          "body": "Add each hall or garden with its capacity, and save table layouts on a real floor plan: tables, chairs, stage, bar and entrance."
+        },
+        "events": {
+          "title": "Events in a Few Steps",
+          "body": "Pick a space and a layout, set the date and time, and the event is ready with every table already in place."
+        },
+        "share": {
+          "title": "Share with Your Client",
+          "body": "Invite the couple by email. They accept and get the event as their own: guests, RSVP, WhatsApp messages and seating."
+        },
+        "room": {
+          "title": "You Keep the Room",
+          "body": "Clients can’t move or delete your tables. If you change the layout, Event Planner tells you exactly which seated guests are affected."
+        },
+        "numbers": {
+          "title": "Live Numbers",
+          "body": "See confirmed attendees and seating for every event, so catering and staffing are based on real answers."
+        },
+        "team": {
+          "title": "Your Team",
+          "body": "Invite your event managers to the venue workspace. They see every space and every event."
+        }
+      },
+      "roles": {
+        "kicker": "Who Does What",
+        "title": "Clear roles on every event",
+        "lead": "Nobody steps on anybody’s work. Each side sees what the other changed.",
+        "venue": {
+          "title": "The venue",
+          "point1": "Spaces, table layouts and the floor plan",
+          "point2": "Event date, time and maximum attendees",
+          "point3": "Confirmed attendees and seating, to plan the evening",
+          "note": "Guest phone numbers stay private to the client."
+        },
+        "client": {
+          "title": "The client",
+          "point1": "Guest list and WhatsApp invitations",
+          "point2": "Public RSVP page and live dashboard",
+          "point3": "Seating every guest party at your tables",
+          "note": "The room and tables are arranged by the venue."
+        }
+      },
+      "steps": {
+        "kicker": "How It Works",
+        "title": "From empty hall to seated guests in three steps",
+        "step1": {
+          "title": "Set up your spaces",
+          "body": "Add your halls and gardens, then draw their table layouts once."
+        },
+        "step2": {
+          "title": "Create the event",
+          "body": "Choose a space and layout, and set the date. The tables come with it."
+        },
+        "step3": {
+          "title": "Invite your client",
+          "body": "The couple accepts by email and starts adding guests and seating them."
+        }
+      },
+      "cta": {
+        "title": "See it with a sample venue",
+        "body": "Explore a sample venue as its owner, then switch to the client’s view of one of its weddings."
+      }
     }
   },
   "auth": {

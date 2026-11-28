@@ -13,13 +13,18 @@ export interface SessionContextValue {
   demoAvailable: boolean
   /** False on a demo-only site, which has no Sign In or Sign Up (D102). */
   accountsAvailable: boolean
+  /** True when the demo has the venues of V2.2 (`VITE_VENUES_ENABLED`). */
+  venuesAvailable: boolean
+  /** Where a visitor who just came in goes; My Events unless they chose. */
+  landingPath: string
   /** Why the visitor's demo ended on its own (D99), until they go on. */
   demoEnded: DemoEndReason | null
   /** Email links of real accounts, which work without a session (D88). */
   accountEmail: AccountEmailService
   signUp: (input: SignUpInput) => Promise<void>
   signIn: (input: SignInInput) => Promise<void>
-  enterDemo: () => Promise<void>
+  /** Opens the demo; `landing` is where it starts (the venue demo, #22). */
+  enterDemo: (landing?: string) => Promise<void>
   signOut: () => Promise<void>
 }
 

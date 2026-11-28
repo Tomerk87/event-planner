@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Armchair,
+  Building2,
   CalendarCheck,
   LogIn,
   Mail,
@@ -11,6 +12,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { LanguageSwitcher } from '../../app/shell/LanguageSwitcher.tsx'
@@ -21,6 +23,8 @@ import { Menu } from '../../shared/ui/Menu.tsx'
 import { Notice } from '../../shared/ui/Notice.tsx'
 import { useDocumentTitle } from '../../shared/useDocumentTitle.ts'
 import styles from './LandingPage.module.css'
+import { DemoChooseDialog } from './DemoChooseDialog.tsx'
+import { ForVenuesSection } from './ForVenuesSection.tsx'
 import { ProductPreview } from './ProductPreview.tsx'
 import { useSession } from '../../app/session/sessionContext.ts'
 import { useEnterDemo } from './useEnterDemo.ts'
@@ -35,16 +39,21 @@ const FEATURES = [
 export function LandingPage() {
   const { t } = useTranslation()
   const demo = useEnterDemo()
-  const { demoAvailable, accountsAvailable, demoEnded } = useSession()
+  const { demoAvailable, accountsAvailable, demoEnded, venuesAvailable } =
+    useSession()
   useDocumentTitle(t('landing.documentTitle'))
+  // With venues, Try Demo asks which demo (#22); without, it opens it.
+  const [choosing, setChoosing] = useState(false)
+  const startDemo = () => (venuesAvailable ? setChoosing(true) : demo.enter())
+  const startVenueDemo = () => demo.enter('/venues')
 
   const tryDemo = (size: 'md' | 'lg' = 'md') => (
     <Button
       size={size}
       icon={<ArrowRight />}
       iconPosition="end"
-      loading={demo.isPending}
-      onClick={demo.enter}
+      loading={demo.isPending && !choosing}
+      onClick={startDemo}
     >
       {t('landing.tryDemo')}
     </Button>
@@ -61,6 +70,12 @@ export function LandingPage() {
           <a href="#features" className={styles.headerLink}>
             {t('landing.features.link')}
           </a>
+          {venuesAvailable && demoAvailable && (
+            <a href="#for-venues" className={styles.headerLink}>
+              <Building2 aria-hidden="true" className={styles.linkIcon} />
+              {t('landing.venues.link')}
+            </a>
+          )}
         </nav>
         <div className={styles.headerEnd}>
           <div className={styles.language}>
@@ -100,7 +115,7 @@ export function LandingPage() {
                             id: 'demo',
                             label: t('landing.tryDemo'),
                             icon: <Sparkles />,
-                            onSelect: demo.enter,
+                            onSelect: startDemo,
                           },
                         ]
                       : []),
@@ -159,6 +174,13 @@ export function LandingPage() {
                 {t(accountsAvailable ? 'landing.note' : 'landing.previewNote')}
               </p>
             )}
+            {venuesAvailable && demoAvailable && (
+              <p className={styles.note}>
+                <Building2 aria-hidden="true" />
+                {t('landing.venues.ask')}{' '}
+                <a href="#for-venues">{t('landing.venues.askLink')}</a>
+              </p>
+            )}
           </div>
           <ProductPreview />
         </section>
@@ -193,6 +215,13 @@ export function LandingPage() {
           </ul>
         </section>
 
+        {venuesAvailable && demoAvailable && (
+          <ForVenuesSection
+            onTryVenueDemo={startVenueDemo}
+            starting={demo.isPending}
+          />
+        )}
+
         {demoAvailable && (
           <section className={styles.band} aria-labelledby="demo-band-title">
             <div>
@@ -205,6 +234,16 @@ export function LandingPage() {
           </section>
         )}
       </main>
+      {venuesAvailable && (
+        <DemoChooseDialog
+          open={choosing}
+          onClose={() => setChoosing(false)}
+          starting={demo.isPending}
+          onStart={(choice) =>
+            demo.enter(choice === 'venue' ? '/venues' : undefined)
+          }
+        />
+      )}
     </div>
   )
 }

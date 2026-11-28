@@ -9,8 +9,8 @@ export function RequireSession() {
 
 /** Landing, sign-in and sign-up: with a session, straight to My Events. */
 export function SignedOutOnly() {
-  const { session } = useSession()
-  return session ? <Navigate to="/events" replace /> : <Outlet />
+  const { session, landingPath } = useSession()
+  return session ? <Navigate to={landingPath} replace /> : <Outlet />
 }
 
 /**

@@ -89,6 +89,14 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            // The venue demo's way in (#22): the user's first venue.
+            path: '/venues',
+            lazy: async () => ({
+              Component: (await import('../features/venues/VenueHome.tsx'))
+                .VenueHome,
+            }),
+          },
+          {
             // A venue's workspace (V2.2); not found while venues are off.
             path: '/venues/:organizationId',
             element: <VenueLayout />,

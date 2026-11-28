@@ -222,6 +222,10 @@ Reviewed 2026-11-27: the 19 HTML pages in `resources/mockups/v2/html/` against `
   - **Fewer chairs** (no mockup) use the same warning: the guests stay, and the table is shown over capacity until it fits (D122, revising D114).
   - **#21 (no mockup):** red "Action needed" banners on the client's Dashboard and Event Layout, and red, pinned items in the bell. They stay until the seating is fixed, not until read.
   - **Not yet:** the "Action needed" email (mockup #25, to design) comes with the backend.
+- **Demo entry and landing (#22, #24), Phase 31:**
+  - **One demo, two ways in:** both choices in #22 open the same sample data; "I own a venue" starts at the venue. Its note says you can move between them from the sidebar (the workspace switcher), not a "Demo Mode menu". The badge stays "Demo Mode" (no "· Venue").
+  - **#22's sample cards** describe what opens ("Opens My Events, with sample events" / "a sample venue") instead of naming an event, since the names differ by market.
+  - **#24's preview** is drawn in HTML (a plan of round tables and three figures) rather than a screenshot. The header keeps Sign Up beside Sign In.
 - **The space dialog (#4):** the photo field is the event photo field, with the label "Space Photo" and the space's initials as the placeholder.
 
 ## Found while building the design system (Phase 2)
