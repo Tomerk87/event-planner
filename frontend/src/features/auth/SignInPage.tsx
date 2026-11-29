@@ -71,7 +71,7 @@ export function SignInPage() {
             {t('auth.signIn.noAccount')}{' '}
             <Link to="/signup">{t('auth.signUp.action')}</Link>
           </p>
-          <DemoLink onClick={demo.enter} />
+          <DemoLink onClick={() => demo.enter()} />
         </>
       }
     >

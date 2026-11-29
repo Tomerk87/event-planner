@@ -1,4 +1,5 @@
 import {
+  Building2,
   Armchair,
   ArrowUpDown,
   CircleCheck,
@@ -16,7 +17,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
-import { canEditEvent } from '../../domain/access.ts'
+import { canPerform } from '../../domain/access.ts'
 import { guestFullName } from '../../domain/guestList.ts'
 import {
   computeDashboardMetrics,
@@ -38,6 +39,9 @@ import { useFormatters } from '../../i18n/format.ts'
 import { useSeatingNotice } from '../dashboard/useSeatingNotice.ts'
 import { WarningCards, type Warning } from '../dashboard/WarningCards.tsx'
 import { useEventAccessInfo } from '../../services/queries.ts'
+import { isClientSide, isVenueSide } from '../../domain/roles.ts'
+import { ClientNoticeBanners } from '../venues/ClientNoticeBanners.tsx'
+import { useVenueNotices } from '../venues/venueQueries.ts'
 import { ReadOnlyNotice } from '../../shared/access/EventAccess.tsx'
 import { useEventAccess } from '../../shared/access/eventAccessContext.ts'
 import { describeError } from '../../shared/errorMessage.ts'
@@ -47,6 +51,8 @@ import { cx } from '../../shared/ui/cx.ts'
 import { DataTable, type Column } from '../../shared/ui/DataTable.tsx'
 import { SelectField, TextField } from '../../shared/ui/Field.tsx'
 import { Menu } from '../../shared/ui/Menu.tsx'
+import { Badge } from '../../shared/ui/Badge.tsx'
+import { Notice } from '../../shared/ui/Notice.tsx'
 import { PageHeader } from '../../shared/ui/PageHeader.tsx'
 import { Pagination } from '../../shared/ui/Pagination.tsx'
 import {
@@ -61,6 +67,7 @@ import type { FileFormat } from '../guests/guestFiles.ts'
 import { tablesOf, useGuests, useTables } from '../guests/guestQueries.ts'
 import guestStyles from '../guests/Guests.module.css'
 import { ArrangementTab } from './ArrangementTab.tsx'
+import { useEventLayoutSource } from './layoutQueries.ts'
 import { DeleteTableDialog } from './DeleteTableDialog.tsx'
 import styles from './EventLayout.module.css'
 import { ManageGuestsDialog } from './ManageGuestsDialog.tsx'
@@ -114,14 +121,34 @@ export function EventLayoutPage() {
   // Search, filter, sorting and paging live in the address.
   const { params, update: setParam } = useQueryParams()
   const access = useEventAccess()
-  const canEdit = access !== null && canEditEvent(access)
+  const layoutSource = useEventLayoutSource(eventId)
+  // Tables, the floor plan and seating can belong to different sides of a
+  // venue-managed event (D113).
+  const canEditTables = access !== null && canPerform(access, 'EDIT_TABLES')
+  const canEditLayout = access !== null && canPerform(access, 'EDIT_LAYOUT')
+  const canSeat = access !== null && canPerform(access, 'ASSIGN_SEATING')
   // The layout has already loaded the event, so this read comes from the cache.
   const info = useEventAccessInfo(eventId)
+  // The client seats guests; the venue arranges the room (#16, D113).
+  const venue = info.data?.venue ?? null
+  const clientView = venue !== null && isClientSide(access?.role ?? null)
+  const venueView = venue !== null && isVenueSide(access?.role ?? null)
+  const venueNotices = useVenueNotices(eventId, venueView)
+  const waitingFor = (tableId: string) =>
+    (venueNotices.data ?? []).find(
+      (notice) =>
+        notice.open &&
+        notice.kind === 'TABLE_OVER_CAPACITY' &&
+        notice.tableId === tableId,
+    )
   const guests = useGuests(eventId)
   const tables = useTables(eventId)
   const [panel, setPanel] = useState<OpenPanel | null>(null)
   // One chosen table, shown in the Selected Table card on both tabs.
-  const [chosenId, setChosenId] = useState<string | null>(null)
+  // A notice's "Fix seating" opens its table (D122).
+  const [chosenId, setChosenId] = useState<string | null>(() =>
+    params.get('table'),
+  )
   const exportSeating = useSeatingExport(eventId, info.data?.event.name ?? '')
   // The Table Arrangement opens first: it is the event's actual layout.
   const view = params.get('view') === 'tables' ? 'tables' : 'arrangement'
@@ -143,7 +170,7 @@ export function EventLayoutPage() {
 
   const actions = (
     <>
-      {canEdit && (
+      {canEditTables && (
         <Button
           icon={<Plus />}
           disabled={!ready}
@@ -233,13 +260,13 @@ export function EventLayoutPage() {
     return (
       <div className={guestStyles.rowActions}>
         <IconButton
-          label={t(canEdit ? 'layout.row.manage' : 'layout.row.view', { name })}
+          label={t(canSeat ? 'layout.row.manage' : 'layout.row.view', { name })}
           variant="ghost"
           onClick={() => setPanel({ kind: 'guests', tableId: item.table.id })}
         >
           <Users />
         </IconButton>
-        {canEdit && editButton(item)}
+        {canEditTables && editButton(item)}
       </div>
     )
   }
@@ -312,7 +339,7 @@ export function EventLayoutPage() {
         <div className={styles.cardTop}>
           <p className={styles.cardNumber}>{name}</p>
           {status(item)}
-          {canEdit && editButton(item)}
+          {canEditTables && editButton(item)}
         </div>
         <div className={styles.cardFacts}>
           <ShapeLabel shape={item.table.shape} />
@@ -336,7 +363,7 @@ export function EventLayoutPage() {
             variant="secondary"
             size="sm"
             icon={<Users />}
-            aria-label={t(canEdit ? 'layout.row.manage' : 'layout.row.view', {
+            aria-label={t(canSeat ? 'layout.row.manage' : 'layout.row.view', {
               name,
             })}
             onClick={() => setPanel({ kind: 'guests', tableId: item.table.id })}
@@ -389,6 +416,14 @@ export function EventLayoutPage() {
     <Card title={t('layout.selected.title')} actions={status(selected)}>
       <div className={styles.selected}>
         <p className={styles.selectedName}>{tableName(selected)}</p>
+        {waitingFor(selected.table.id) && (
+          <Notice tone="warning" title={t('layout.venueWarning.waitingTitle')}>
+            {t('layout.venueWarning.waitingBody', {
+              client: venue?.clientName ?? t('venueDashboard.theClient'),
+              over: number(waitingFor(selected.table.id)?.overBy ?? 0),
+            })}
+          </Notice>
+        )}
         <dl className={styles.facts}>
           <div>
             <dt>{t('layout.columns.shape')}</dt>
@@ -431,34 +466,40 @@ export function EventLayoutPage() {
             ))}
           </ul>
         )}
-        {canEdit && (
+        {(canEditTables || canSeat) && (
           <div className={styles.selectedActions}>
-            <Button
-              variant="secondary"
-              icon={<Pencil />}
-              onClick={() =>
-                setPanel({ kind: 'edit', tableId: selected.table.id })
-              }
-            >
-              {t('layout.selected.edit')}
-            </Button>
-            <Button
-              icon={<Users />}
-              onClick={() =>
-                setPanel({ kind: 'guests', tableId: selected.table.id })
-              }
-            >
-              {t('layout.selected.manage')}
-            </Button>
-            <Button
-              variant="danger"
-              icon={<Trash2 />}
-              onClick={() =>
-                setPanel({ kind: 'delete', tableId: selected.table.id })
-              }
-            >
-              {t('layout.selected.delete')}
-            </Button>
+            {canEditTables && (
+              <Button
+                variant="secondary"
+                icon={<Pencil />}
+                onClick={() =>
+                  setPanel({ kind: 'edit', tableId: selected.table.id })
+                }
+              >
+                {t('layout.selected.edit')}
+              </Button>
+            )}
+            {canSeat && (
+              <Button
+                icon={<Users />}
+                onClick={() =>
+                  setPanel({ kind: 'guests', tableId: selected.table.id })
+                }
+              >
+                {t('layout.selected.manage')}
+              </Button>
+            )}
+            {canEditTables && (
+              <Button
+                variant="danger"
+                icon={<Trash2 />}
+                onClick={() =>
+                  setPanel({ kind: 'delete', tableId: selected.table.id })
+                }
+              >
+                {t('layout.selected.delete')}
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -466,6 +507,15 @@ export function EventLayoutPage() {
   )
 
   /** The chosen table, or how to choose one, beside the list or the plan. */
+  // The venue changing a table under the client's guests (#20, D122).
+  const venuePanel =
+    venueView && venue && panelItem
+      ? {
+          parties: partiesAt(panelItem.table.id, guestList),
+          clientName: venue.clientName,
+        }
+      : null
+
   const side = chosen ? (
     selectedCard(chosen)
   ) : (
@@ -509,10 +559,10 @@ export function EventLayoutPage() {
           icon={<Table2 />}
           title={t('layout.empty.title')}
           description={t(
-            canEdit ? 'layout.empty.body' : 'layout.empty.bodyReadOnly',
+            canEditTables ? 'layout.empty.body' : 'layout.empty.bodyReadOnly',
           )}
           action={
-            canEdit && (
+            canEditTables && (
               <Button icon={<Plus />} onClick={() => setPanel({ kind: 'add' })}>
                 {t('layout.actions.add')}
               </Button>
@@ -657,7 +707,7 @@ export function EventLayoutPage() {
     <>
       <PageHeader
         title={t('pages.eventLayout')}
-        subtitle={t('layout.subtitle')}
+        subtitle={t(clientView ? 'layout.client.subtitle' : 'layout.subtitle')}
         actions={actions}
       />
       {failed ? (
@@ -674,6 +724,26 @@ export function EventLayoutPage() {
       ) : (
         <div className={guestStyles.stack}>
           <ReadOnlyNotice />
+          {clientView && (
+            <ClientNoticeBanners
+              eventId={eventId}
+              place="layout"
+              onFix={(tableId) => {
+                setParam({ view: null })
+                if (tableId) {
+                  setChosenId(tableId)
+                }
+              }}
+            />
+          )}
+          {clientView && (
+            <p className={styles.managedNote}>
+              <Badge tone="info" icon={<Building2 />}>
+                {t('events.card.managedBy', { venue: venue.name })}
+              </Badge>
+              <span>{t('layout.client.arranged', { venue: venue.name })}</span>
+            </p>
+          )}
           <div className={styles.tabs}>
             <Tabs
               label={t('layout.tabs.label')}
@@ -704,14 +774,23 @@ export function EventLayoutPage() {
           />
           {view === 'arrangement' ? (
             <ArrangementTab
-              eventId={eventId}
+              source={layoutSource}
               tables={tableList}
               chosenId={chosen?.table.id ?? null}
               onChooseTable={chooseTable}
-              canEdit={canEdit}
+              canEdit={canEditLayout}
+              canAddTable={canEditTables}
               isPhone={isPhone}
               onAddTable={() => setPanel({ kind: 'add' })}
               side={side}
+              hint={
+                clientView
+                  ? {
+                      wide: t('layout.client.hint'),
+                      touch: t('layout.client.hintTouch'),
+                    }
+                  : undefined
+              }
             />
           ) : (
             <div className={styles.withSide}>
@@ -730,6 +809,7 @@ export function EventLayoutPage() {
         onDelete={(item) =>
           setPanel({ kind: 'delete', tableId: item.table.id })
         }
+        venue={venuePanel}
       />
       <DeleteTableDialog
         open={panel?.kind === 'delete' && !!panelItem}
@@ -744,6 +824,7 @@ export function EventLayoutPage() {
         parties={
           panelItem ? partiesAt(panelItem.table.id, guestList).length : 0
         }
+        venue={venuePanel}
       />
       <ManageGuestsDialog
         open={panel?.kind === 'guests'}
@@ -752,7 +833,7 @@ export function EventLayoutPage() {
         item={panel?.kind === 'guests' ? panelItem : null}
         tables={tableList}
         guests={guestList}
-        canEdit={canEdit}
+        canEdit={canSeat}
       />
     </>
   )

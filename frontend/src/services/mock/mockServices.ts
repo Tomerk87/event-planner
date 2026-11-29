@@ -1,4 +1,8 @@
-import { assertEmail, findAccountByEmail } from '../../domain/accounts.ts'
+import {
+  assertEmail,
+  findAccountByEmail,
+  normalizeEmail,
+} from '../../domain/accounts.ts'
 import { DomainError } from '../../domain/errors.ts'
 import { isEventPast } from '../../domain/eventTime.ts'
 import {
@@ -6,6 +10,7 @@ import {
   buildGuestExportTable,
   buildSeatingDetailRows,
   buildSeatingExportTable,
+  SEATING_EXPORT_COLUMNS_WITHOUT_PHONE,
 } from '../../domain/exports.ts'
 import {
   assertMaxAttendeesCoversConfirmed,
@@ -49,15 +54,31 @@ import type {
   User,
 } from '../../domain/models.ts'
 import {
-  assertCan,
   assertCanChangeInvitation,
   assertCanChangeMembership,
+  assertRoleCan,
   effectiveRole,
+  eventUpdateActions,
   type Actor,
   type EventAction,
 } from '../../domain/permissions.ts'
 import { formatPhone, normalizePhone } from '../../domain/phone.ts'
-import { EVENT_ROLES, type EventRole } from '../../domain/roles.ts'
+import {
+  EVENT_ROLES,
+  isClientSide,
+  isVenueSide,
+  type AnyEventRole,
+  type EventRole,
+} from '../../domain/roles.ts'
+import {
+  isNoticeOpen,
+  noticeSeverity,
+  overCapacity,
+  validateVenueNote,
+  venueEventStatus,
+  type VenueDetailChange,
+  type VenueNotice,
+} from '../../domain/venues.ts'
 import {
   applyRsvp,
   answeredLimit,
@@ -70,7 +91,10 @@ import {
   validateTableInput,
 } from '../../domain/seating.ts'
 import type {
+  ClientInviteRole,
   EventAccessInfo,
+  VenueNoticeView,
+  EventVenueInfo,
   Member,
   MessagePreview,
   Services,
@@ -88,6 +112,7 @@ import { readSpreadsheet, spreadsheetBlob } from '../spreadsheets.ts'
 import { defaultMessageTemplate, defaultRsvpSettings } from './defaults.ts'
 import { generateDemoState } from './generator.ts'
 import { messageValuesFor, SAMPLE_GUEST } from './messageValues.ts'
+import { createMockVenues } from './mockVenues.ts'
 import {
   createMemoryPersistence,
   type DemoPersistence,
@@ -126,6 +151,8 @@ export interface MockOptions {
   preferencesPersistence?: Persistence<StoredPreferences>
   /** Demo Mode's limits (D109); none when left out, as in tests. */
   limits?: DemoLimits
+  /** Offer the venues of V2.2 (`VITE_VENUES_ENABLED`); off when left out. */
+  venues?: boolean
 }
 
 /**
@@ -151,7 +178,7 @@ export const DEMO_LIMITS: DemoLimits = {
 interface EventContext {
   event: Event
   actor: Actor
-  role: EventRole
+  role: AnyEventRole
   isPast: boolean
 }
 
@@ -173,6 +200,7 @@ export function createMockServices(options: MockOptions): Services {
     dataVersion = DATASET_VERSION,
     preferencesPersistence = createMemoryPersistence<StoredPreferences>(),
     limits,
+    venues = false,
   } = options
 
   let regenerated = false
@@ -221,6 +249,11 @@ export function createMockServices(options: MockOptions): Services {
         // Settings saved before the calendar entry had its own date and time.
         // Settings saved before the picture could be zoomed and moved show
         // it as before: not enlarged, centred.
+        // Super User was once a simulated role; it is internal now, so a
+        // demo saved with it goes back to the user's own role.
+        demoRole: EVENT_ROLES.includes(found.demoRole as EventRole)
+          ? found.demoRole
+          : null,
         rsvpSettings: found.rsvpSettings.map((stored) => {
           const settings = { ...DEFAULT_IMAGE_FRAMING, ...stored }
           const event = found.events.find(
@@ -268,9 +301,16 @@ export function createMockServices(options: MockOptions): Services {
     if (!limits) {
       return
     }
+    // A venue's sample events do not use up the visitor's own (V2.2).
+    const personalCount = (data: DemoState) => {
+      const managed = new Set(
+        (data.venueEvents ?? []).map((venueEvent) => venueEvent.eventId),
+      )
+      return data.events.filter((event) => !managed.has(event.id)).length
+    }
     if (
-      next.events.length > limits.events &&
-      next.events.length > state.events.length
+      personalCount(next) > limits.events &&
+      personalCount(next) > personalCount(state)
     ) {
       throw new DomainError('DEMO_EVENT_LIMIT', { max: limits.events })
     }
@@ -366,6 +406,12 @@ export function createMockServices(options: MockOptions): Services {
     state = next
   }
 
+  function isVenueManaged(eventId: Id): boolean {
+    return (state.venueEvents ?? []).some(
+      (venueEvent) => venueEvent.eventId === eventId,
+    )
+  }
+
   function newId(prefix: string): Id {
     const id = `${prefix}-n${state.nextId}`
     state = { ...state, nextId: state.nextId + 1 }
@@ -396,7 +442,47 @@ export function createMockServices(options: MockOptions): Services {
   }
 
   function currentUserId(): Id {
-    return actingUserId ?? state.currentUserId
+    return (
+      actingUserId ??
+      (state.viewAsClient ? demoClient()?.userId : undefined) ??
+      state.currentUserId
+    )
+  }
+
+  /**
+   * The client the venue demo can switch to (#23): the lead of the first
+   * shared event of the first venue the demo user belongs to.
+   */
+  function demoClient():
+    { userId: Id; name: string; eventId: Id; eventName: string } | undefined {
+    const venueIds = (state.venueMembers ?? [])
+      .filter((member) => member.userId === state.currentUserId)
+      .map((member) => member.organizationId)
+    for (const venueEvent of state.venueEvents ?? []) {
+      if (!venueIds.includes(venueEvent.organizationId)) {
+        continue
+      }
+      const lead = state.clientTeam?.find(
+        (member) =>
+          member.eventId === venueEvent.eventId &&
+          member.role === 'CLIENT_LEAD',
+      )
+      const user = state.users.find(
+        (candidate) => candidate.id === lead?.userId,
+      )
+      const event = state.events.find(
+        (candidate) => candidate.id === venueEvent.eventId,
+      )
+      if (user && event && !isEventPast(event, now())) {
+        return {
+          userId: user.id,
+          name: user.name,
+          eventId: event.id,
+          eventName: event.name,
+        }
+      }
+    }
+    return undefined
   }
 
   function currentUser(): User {
@@ -419,13 +505,35 @@ export function createMockServices(options: MockOptions): Services {
       isSuperUser: user.isSuperUser,
       role: membership?.role ?? null,
     }
-    if (state.demoRole === 'SUPER_USER') {
-      return { ...base, isSuperUser: true }
-    }
     if (state.demoRole !== null && effectiveRole(base) !== null) {
       return { ...base, isSuperUser: false, role: state.demoRole }
     }
     return base
+  }
+
+  /**
+   * A venue-managed event's role comes from the venue's team or the client's
+   * team (D112, D113), never from the personal memberships or the demo's
+   * role switcher.
+   */
+  function venueRoleFor(eventId: Id): AnyEventRole | null | undefined {
+    const venueEvent = state.venueEvents?.find(
+      (candidate) => candidate.eventId === eventId,
+    )
+    if (!venueEvent) {
+      return undefined
+    }
+    const userId = currentUserId()
+    const member = state.venueMembers?.find(
+      (candidate) =>
+        candidate.organizationId === venueEvent.organizationId &&
+        candidate.userId === userId,
+    )
+    const client = state.clientTeam?.find(
+      (candidate) =>
+        candidate.eventId === eventId && candidate.userId === userId,
+    )
+    return member?.role ?? client?.role ?? null
   }
 
   /** Looks up an event the user can reach; anything else is "not found". */
@@ -435,7 +543,8 @@ export function createMockServices(options: MockOptions): Services {
       return notFound('event')
     }
     const actor = actorFor(eventId)
-    const role = effectiveRole(actor)
+    const venueRole = venueRoleFor(eventId)
+    const role = venueRole === undefined ? effectiveRole(actor) : venueRole
     if (role === null) {
       return notFound('event')
     }
@@ -444,8 +553,25 @@ export function createMockServices(options: MockOptions): Services {
 
   function authorize(eventId: Id, action: EventAction): EventContext {
     const context = contextFor(eventId)
-    assertCan(action, context.actor, { isPastEvent: context.isPast })
+    assertRoleCan(action, context.role, { isPastEvent: context.isPast })
     return context
+  }
+
+  /**
+   * What only the client side and personal events may read: phone numbers,
+   * message history and unknown responses never reach the venue (D111).
+   */
+  function assertNotVenueSide(context: EventContext): void {
+    if (isVenueSide(context.role)) {
+      throw new DomainError('FORBIDDEN', { action: 'VIEW_GUEST_CONTACTS' })
+    }
+  }
+
+  /** A guest as this viewer may see it: without the phone for the venue. */
+  function guestFor(context: EventContext, guest: Guest): Guest {
+    return isVenueSide(context.role)
+      ? { ...guest, phone: '', normalizedPhone: '' }
+      : guest
   }
 
   function eventGuests(eventId: Id): Guest[] {
@@ -538,7 +664,37 @@ export function createMockServices(options: MockOptions): Services {
   }
 
   function accessInfo(context: EventContext): EventAccessInfo {
-    return { event: context.event, role: context.role, isPast: context.isPast }
+    return {
+      event: context.event,
+      role: context.role,
+      isPast: context.isPast,
+      venue: venueInfo(context.event),
+    }
+  }
+
+  function venueInfo(event: Event): EventVenueInfo | null {
+    const venueEvent = state.venueEvents?.find(
+      (candidate) => candidate.eventId === event.id,
+    )
+    const organization = state.organizations?.find(
+      (candidate) => candidate.id === venueEvent?.organizationId,
+    )
+    const space = state.venueSpaces?.find(
+      (candidate) => candidate.id === venueEvent?.spaceId,
+    )
+    if (!venueEvent || !organization || !space) {
+      return null
+    }
+    const accepted = venueEvent.client?.acceptedAt ? venueEvent.client : null
+    return {
+      organizationId: organization.id,
+      name: organization.name,
+      contactEmail: organization.contactEmail,
+      contactPhone: organization.contactPhone,
+      space: { id: space.id, name: space.name },
+      status: venueEventStatus(venueEvent, event, now()),
+      clientName: accepted?.name ?? null,
+    }
   }
 
   function memberOf(eventId: Id, userId: Id): Member {
@@ -566,6 +722,377 @@ export function createMockServices(options: MockOptions): Services {
     )
   }
 
+  /** The parties seated at a table: active, Approved, at that table. */
+  function seatedAt(tableId: Id, guests: readonly Guest[]): Guest[] {
+    return guests.filter(
+      (guest) =>
+        guest.tableId === tableId &&
+        !guest.deleted &&
+        guest.rsvpStatus === 'APPROVED',
+    )
+  }
+
+  /**
+   * Records a venue change for the client (D122), once a client has joined:
+   * before that, nobody is on the client side to tell.
+   */
+  function withNotice(
+    next: DemoState,
+    fields: Omit<
+      VenueNotice,
+      'id' | 'actorName' | 'createdAt' | 'readBy' | 'handledAt'
+    >,
+  ): DemoState {
+    if (
+      !(next.clientTeam ?? []).some(
+        (member) => member.eventId === fields.eventId,
+      )
+    ) {
+      return next
+    }
+    return {
+      ...next,
+      venueNotices: [
+        ...(next.venueNotices ?? []),
+        {
+          ...fields,
+          id: newId('notice'),
+          actorName: currentUser().name,
+          createdAt: now().toISOString(),
+          readBy: [],
+          handledAt: null,
+        },
+      ],
+    }
+  }
+
+  function noticeView(notice: VenueNotice): VenueNoticeView {
+    const event = state.events.find(
+      (candidate) => candidate.id === notice.eventId,
+    )
+    const venueEvent = state.venueEvents?.find(
+      (candidate) => candidate.eventId === notice.eventId,
+    )
+    const venue = state.organizations?.find(
+      (organization) => organization.id === venueEvent?.organizationId,
+    )
+    const guests = eventGuests(notice.eventId)
+    const tables = eventTables(notice.eventId)
+    const table = tables.find((candidate) => candidate.id === notice.tableId)
+    const me = currentUserId()
+    return {
+      id: notice.id,
+      eventId: notice.eventId,
+      eventName: event?.name ?? '',
+      venueName: venue?.name ?? '',
+      kind: notice.kind,
+      severity: noticeSeverity(notice),
+      open: isNoticeOpen(notice, tables, guests, me),
+      read: notice.readBy.includes(me),
+      tableId: notice.tableId,
+      tableNumber: notice.tableNumber,
+      parties: notice.parties,
+      people: notice.people,
+      overBy: table ? overCapacity(table, guests) : 0,
+      changes: notice.changes,
+      note: notice.note,
+      actorName: notice.actorName,
+      createdAt: notice.createdAt,
+    }
+  }
+
+  /** The client side of a venue event only (D113); the venue has its own. */
+  function clientContext(eventId: Id, action: EventAction): EventContext {
+    const context = authorize(eventId, action)
+    if (!isClientSide(context.role)) {
+      throw new DomainError('FORBIDDEN', { action })
+    }
+    return context
+  }
+
+  function assertClientInviteRole(role: string): void {
+    if (role !== 'CLIENT_EDITOR' && role !== 'CLIENT_VIEWER') {
+      throw new DomainError('VALIDATION', { field: 'role' })
+    }
+  }
+
+  /** The lead's team operations (#15), checked by the event role. */
+  function clientTeamOperations() {
+    return {
+      listNotices: (eventId?: Id) =>
+        run('venues.listNotices', () => {
+          const all = state.venueNotices ?? []
+          if (eventId !== undefined) {
+            // Either side of the event may see its venue changes.
+            authorize(eventId, 'VIEW')
+            return all
+              .filter((notice) => notice.eventId === eventId)
+              .map(noticeView)
+              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          }
+          const me = currentUserId()
+          const mine = new Set(
+            (state.clientTeam ?? [])
+              .filter((member) => member.userId === me)
+              .map((member) => member.eventId),
+          )
+          return all
+            .filter((notice) => mine.has(notice.eventId))
+            .map(noticeView)
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        }),
+
+      markNoticesRead: (ids: Id[]) =>
+        run('venues.markNoticesRead', () => {
+          const me = currentUserId()
+          const mine = new Set(
+            (state.clientTeam ?? [])
+              .filter((member) => member.userId === me)
+              .map((member) => member.eventId),
+          )
+          commit({
+            ...state,
+            venueNotices: (state.venueNotices ?? []).map((notice) =>
+              ids.includes(notice.id) &&
+              mine.has(notice.eventId) &&
+              !notice.readBy.includes(me)
+                ? { ...notice, readBy: [...notice.readBy, me] }
+                : notice,
+            ),
+          })
+        }),
+
+      handleNotice: (eventId: Id, noticeId: Id) =>
+        run('venues.handleNotice', () => {
+          clientContext(eventId, 'ASSIGN_SEATING')
+          const notice = (state.venueNotices ?? []).find(
+            (candidate) =>
+              candidate.id === noticeId && candidate.eventId === eventId,
+          )
+          if (!notice || notice.kind !== 'TABLE_REMOVED') {
+            return notFound('notice')
+          }
+          const me = currentUserId()
+          commit({
+            ...state,
+            venueNotices: (state.venueNotices ?? []).map((candidate) =>
+              candidate === notice
+                ? {
+                    ...candidate,
+                    handledAt: now().toISOString(),
+                    readBy: candidate.readBy.includes(me)
+                      ? candidate.readBy
+                      : [...candidate.readBy, me],
+                  }
+                : candidate,
+            ),
+          })
+        }),
+
+      getClientTeam: (eventId: Id) =>
+        run('venues.getClientTeam', () => {
+          clientContext(eventId, 'VIEW_PERMISSIONS')
+          const venueEvent = state.venueEvents?.find(
+            (candidate) => candidate.eventId === eventId,
+          )
+          const me = currentUserId()
+          const order = { CLIENT_LEAD: 0, CLIENT_EDITOR: 1, CLIENT_VIEWER: 2 }
+          const members = [
+            ...(state.clientTeam ?? [])
+              .filter((member) => member.eventId === eventId)
+              .flatMap((member) => {
+                const user = state.users.find(
+                  (candidate) => candidate.id === member.userId,
+                )
+                return user
+                  ? [
+                      {
+                        name: user.name,
+                        email: user.email,
+                        role: member.role,
+                        since: member.since,
+                        pending: false,
+                        isYou: user.id === me,
+                      },
+                    ]
+                  : []
+              }),
+            ...(state.clientTeamInvitations ?? [])
+              .filter((invitation) => invitation.eventId === eventId)
+              .map((invitation) => ({
+                name: null,
+                email: invitation.email,
+                role: invitation.role,
+                since: invitation.sentAt,
+                pending: true,
+                isYou: false,
+              })),
+          ].sort(
+            (a, b) =>
+              Number(a.pending) - Number(b.pending) ||
+              order[a.role] - order[b.role] ||
+              a.since.localeCompare(b.since),
+          )
+          const venue = state.organizations?.find(
+            (organization) => organization.id === venueEvent?.organizationId,
+          )
+          const venueTeam = (state.venueMembers ?? [])
+            .filter(
+              (member) => member.organizationId === venueEvent?.organizationId,
+            )
+            .flatMap((member) => {
+              const user = state.users.find(
+                (candidate) => candidate.id === member.userId,
+              )
+              return user
+                ? [{ name: user.name, email: user.email, role: member.role }]
+                : []
+            })
+            .sort((a, b) =>
+              a.role === b.role
+                ? a.name.localeCompare(b.name)
+                : a.role === 'VENUE_OWNER'
+                  ? -1
+                  : 1,
+            )
+          return { members, venueName: venue?.name ?? '', venueTeam }
+        }),
+
+      inviteToClientTeam: (
+        eventId: Id,
+        email: string,
+        role: ClientInviteRole,
+      ) =>
+        run('venues.inviteToClientTeam', () => {
+          clientContext(eventId, 'MANAGE_PERMISSIONS')
+          assertClientInviteRole(role)
+          const address = assertEmail(email)
+          const user = state.users.find(
+            (candidate) => normalizeEmail(candidate.email) === address,
+          )
+          if (
+            user &&
+            state.clientTeam?.some(
+              (member) =>
+                member.eventId === eventId && member.userId === user.id,
+            )
+          ) {
+            throw new DomainError('ALREADY_MEMBER')
+          }
+          if (
+            state.clientTeamInvitations?.some(
+              (invitation) =>
+                invitation.eventId === eventId && invitation.email === address,
+            )
+          ) {
+            throw new DomainError('ALREADY_INVITED')
+          }
+          // The two sides stay apart (D113).
+          const venueEvent = state.venueEvents?.find(
+            (candidate) => candidate.eventId === eventId,
+          )
+          if (
+            user &&
+            state.venueMembers?.some(
+              (member) =>
+                member.organizationId === venueEvent?.organizationId &&
+                member.userId === user.id,
+            )
+          ) {
+            throw new DomainError('FORBIDDEN', { reason: 'venueMember' })
+          }
+          const at = now().toISOString()
+          commit(
+            user
+              ? {
+                  ...state,
+                  clientTeam: [
+                    ...(state.clientTeam ?? []),
+                    { eventId, userId: user.id, role, since: at },
+                  ],
+                }
+              : {
+                  ...state,
+                  clientTeamInvitations: [
+                    ...(state.clientTeamInvitations ?? []),
+                    { eventId, email: address, role, sentAt: at },
+                  ],
+                },
+          )
+        }),
+
+      changeClientTeamRole: (
+        eventId: Id,
+        email: string,
+        role: ClientInviteRole,
+      ) =>
+        run('venues.changeClientTeamRole', () => {
+          clientContext(eventId, 'MANAGE_PERMISSIONS')
+          assertClientInviteRole(role)
+          const address = normalizeEmail(email)
+          const user = state.users.find(
+            (candidate) => normalizeEmail(candidate.email) === address,
+          )
+          const member = state.clientTeam?.find(
+            (candidate) =>
+              candidate.eventId === eventId && candidate.userId === user?.id,
+          )
+          const invitation = state.clientTeamInvitations?.find(
+            (candidate) =>
+              candidate.eventId === eventId && candidate.email === address,
+          )
+          if (member?.role === 'CLIENT_LEAD') {
+            throw new DomainError('SELF_PERMISSION')
+          }
+          if (!member && !invitation) {
+            return notFound('membership')
+          }
+          commit({
+            ...state,
+            clientTeam: (state.clientTeam ?? []).map((candidate) =>
+              candidate === member ? { ...candidate, role } : candidate,
+            ),
+            clientTeamInvitations: (state.clientTeamInvitations ?? []).map(
+              (candidate) =>
+                candidate === invitation ? { ...candidate, role } : candidate,
+            ),
+          })
+        }),
+
+      removeFromClientTeam: (eventId: Id, email: string) =>
+        run('venues.removeFromClientTeam', () => {
+          clientContext(eventId, 'MANAGE_PERMISSIONS')
+          const address = normalizeEmail(email)
+          const user = state.users.find(
+            (candidate) => normalizeEmail(candidate.email) === address,
+          )
+          const member = state.clientTeam?.find(
+            (candidate) =>
+              candidate.eventId === eventId && candidate.userId === user?.id,
+          )
+          const invitation = state.clientTeamInvitations?.find(
+            (candidate) =>
+              candidate.eventId === eventId && candidate.email === address,
+          )
+          if (member?.role === 'CLIENT_LEAD') {
+            throw new DomainError('SELF_PERMISSION')
+          }
+          if (!member && !invitation) {
+            return notFound('membership')
+          }
+          commit({
+            ...state,
+            clientTeam: (state.clientTeam ?? []).filter(
+              (candidate) => candidate !== member,
+            ),
+            clientTeamInvitations: (state.clientTeamInvitations ?? []).filter(
+              (candidate) => candidate !== invitation,
+            ),
+          })
+        }),
+    }
+  }
+
   /** Roles arrive from outside the type system, so they are checked. */
   function assertRole(role: EventRole): void {
     if (!EVENT_ROLES.includes(role)) {
@@ -587,7 +1114,13 @@ export function createMockServices(options: MockOptions): Services {
       list: () =>
         run('events.list', () =>
           state.events
-            .filter((event) => effectiveRole(actorFor(event.id)) !== null)
+            // A venue's events are in its own workspace (V2.2); among My
+            // Events only for their client side (#13).
+            .filter((event) =>
+              isVenueManaged(event.id)
+                ? isClientSide(venueRoleFor(event.id) ?? null)
+                : effectiveRole(actorFor(event.id)) !== null,
+            )
             .map((event) => ({
               ...accessInfo(contextFor(event.id)),
               confirmedAttendees: computeDashboardMetrics(
@@ -724,7 +1257,15 @@ export function createMockServices(options: MockOptions): Services {
 
       update: (eventId, input) =>
         run('events.update', () => {
-          const { event } = authorize(eventId, 'EDIT')
+          const context = contextFor(eventId)
+          const { event } = context
+          // The schedule and the settings can belong to different sides of a
+          // venue-managed event (D113); each part changed needs its own right.
+          for (const action of eventUpdateActions(event, input)) {
+            assertRoleCan(action, context.role, {
+              isPastEvent: context.isPast,
+            })
+          }
           const fields = validateEventInput(input)
           const coverImage =
             input.coverImage === undefined
@@ -739,12 +1280,43 @@ export function createMockServices(options: MockOptions): Services {
               .confirmedAttendees,
           )
           const updated: Event = { ...event, ...fields, coverImage }
-          commit({
+          const next: DemoState = {
             ...state,
             events: state.events.map((candidate) =>
               candidate.id === eventId ? updated : candidate,
             ),
-          })
+          }
+          // The venue moving the date, the place or the maximum is news for
+          // the client (D114).
+          const changes: VenueDetailChange[] = isVenueSide(context.role)
+            ? [
+                ...(updated.startsAt !== event.startsAt ||
+                updated.timeZone !== event.timeZone
+                  ? (['date'] as const)
+                  : []),
+                ...((updated.location ?? '') !== (event.location ?? '')
+                  ? (['address'] as const)
+                  : []),
+                ...(updated.maxAttendees !== event.maxAttendees
+                  ? (['maxAttendees'] as const)
+                  : []),
+              ]
+            : []
+          commit(
+            changes.length === 0
+              ? next
+              : withNotice(next, {
+                  eventId,
+                  kind: 'DETAILS_CHANGED',
+                  tableId: null,
+                  tableNumber: null,
+                  parties: 0,
+                  people: 0,
+                  guestIds: [],
+                  changes,
+                  note: null,
+                }),
+          )
           return updated
         }),
     },
@@ -752,13 +1324,15 @@ export function createMockServices(options: MockOptions): Services {
     guests: {
       list: (eventId) =>
         run('guests.list', () => {
-          authorize(eventId, 'VIEW')
-          return eventGuests(eventId).filter((guest) => !guest.deleted)
+          const context = authorize(eventId, 'VIEW')
+          return eventGuests(eventId)
+            .filter((guest) => !guest.deleted)
+            .map((guest) => guestFor(context, guest))
         }),
 
       create: (eventId, input) =>
         run('guests.create', () => {
-          const { event } = authorize(eventId, 'EDIT')
+          const { event } = authorize(eventId, 'EDIT_GUESTS')
           const { guest } = addGuest(state.guests, event, input, newId('gst'))
           commit(replaceGuest(guest))
           return guest
@@ -766,7 +1340,7 @@ export function createMockServices(options: MockOptions): Services {
 
       update: (eventId, guestId, input) =>
         run('guests.update', () => {
-          const { event } = authorize(eventId, 'EDIT')
+          const { event } = authorize(eventId, 'EDIT_GUESTS')
           const guest = editGuest(
             state.guests,
             activeGuest(eventId, guestId),
@@ -779,13 +1353,13 @@ export function createMockServices(options: MockOptions): Services {
 
       remove: (eventId, guestId) =>
         run('guests.remove', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_GUESTS')
           commit(replaceGuest(softDeleteGuest(activeGuest(eventId, guestId))))
         }),
 
       setRsvp: (eventId, guestId, input) =>
         run('guests.setRsvp', () => {
-          const { event } = authorize(eventId, 'EDIT')
+          const { event } = authorize(eventId, 'EDIT_GUESTS')
           const guest = activeGuest(eventId, guestId)
           const updated = applyRsvp(
             guest,
@@ -802,7 +1376,7 @@ export function createMockServices(options: MockOptions): Services {
 
       assignTable: (eventId, guestId, tableId) =>
         run('guests.assignTable', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'ASSIGN_SEATING')
           const guest = activeGuest(eventId, guestId)
           const table = tableId === null ? null : tableOf(eventId, tableId)
           assertCanAssign(guest, table, state.guests)
@@ -813,7 +1387,7 @@ export function createMockServices(options: MockOptions): Services {
 
       removeMany: (eventId, guestIds) =>
         run('guests.removeMany', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_GUESTS')
           const removed = new Map(
             [...new Set(guestIds)].map((guestId) => [
               guestId,
@@ -828,7 +1402,7 @@ export function createMockServices(options: MockOptions): Services {
 
       setGroup: (eventId, guestIds, group) =>
         run('guests.setGroup', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_GUESTS')
           const ids = new Set(guestIds)
           ids.forEach((guestId) => activeGuest(eventId, guestId))
           const resolved = resolveGroup(state.guests, eventId, group)
@@ -842,7 +1416,7 @@ export function createMockServices(options: MockOptions): Services {
 
       importMany: (eventId, inputs) =>
         run('guests.importMany', () => {
-          const { event } = authorize(eventId, 'EDIT')
+          const { event } = authorize(eventId, 'EDIT_GUESTS')
           let guests = state.guests
           let created = 0
           let restored = 0
@@ -866,7 +1440,7 @@ export function createMockServices(options: MockOptions): Services {
     unknownGuests: {
       list: (eventId) =>
         run('unknownGuests.list', () => {
-          authorize(eventId, 'VIEW')
+          assertNotVenueSide(authorize(eventId, 'VIEW'))
           return state.unknownRsvps
             .filter(
               (unknown) => unknown.eventId === eventId && !unknown.rejectedAt,
@@ -876,7 +1450,7 @@ export function createMockServices(options: MockOptions): Services {
 
       listRejected: (eventId) =>
         run('unknownGuests.listRejected', () => {
-          authorize(eventId, 'VIEW')
+          assertNotVenueSide(authorize(eventId, 'VIEW'))
           return state.unknownRsvps
             .filter(
               (unknown) => unknown.eventId === eventId && unknown.rejectedAt,
@@ -888,7 +1462,7 @@ export function createMockServices(options: MockOptions): Services {
 
       convertToGuest: (eventId, unknownId, input) =>
         run('unknownGuests.convertToGuest', () => {
-          const { event } = authorize(eventId, 'EDIT')
+          const { event } = authorize(eventId, 'EDIT_GUESTS')
           const unknown = pendingUnknown(eventId, unknownId)
           // The international form reads the same whatever the event's country.
           const { guest } = addGuest(
@@ -920,7 +1494,7 @@ export function createMockServices(options: MockOptions): Services {
 
       mergeIntoGuest: (eventId, unknownId, guestId) =>
         run('unknownGuests.mergeIntoGuest', () => {
-          const { event } = authorize(eventId, 'EDIT')
+          const { event } = authorize(eventId, 'EDIT_GUESTS')
           const unknown = pendingUnknown(eventId, unknownId)
           const guest = activeGuest(eventId, guestId)
           const updated: Guest = {
@@ -946,7 +1520,7 @@ export function createMockServices(options: MockOptions): Services {
 
       reject: (eventId, unknownId) =>
         run('unknownGuests.reject', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_GUESTS')
           const unknown = pendingUnknown(eventId, unknownId)
           commit(
             replaceUnknown({ ...unknown, rejectedAt: now().toISOString() }),
@@ -955,7 +1529,7 @@ export function createMockServices(options: MockOptions): Services {
 
       restore: (eventId, unknownId) =>
         run('unknownGuests.restore', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_GUESTS')
           const unknown = unknownOf(eventId, unknownId)
           if (!unknown.rejectedAt) {
             return notFound('unknownRsvp')
@@ -969,7 +1543,7 @@ export function createMockServices(options: MockOptions): Services {
     rsvp: {
       getSettings: (eventId) =>
         run('rsvp.getSettings', () => {
-          authorize(eventId, 'VIEW')
+          assertNotVenueSide(authorize(eventId, 'VIEW'))
           return (
             state.rsvpSettings.find(
               (settings) => settings.eventId === eventId,
@@ -979,7 +1553,7 @@ export function createMockServices(options: MockOptions): Services {
 
       updateSettings: (eventId, input) =>
         run('rsvp.updateSettings', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_RSVP_SETTINGS')
           const updated: RsvpSettings = {
             eventId,
             ...validateRsvpSettings(input),
@@ -1092,7 +1666,7 @@ export function createMockServices(options: MockOptions): Services {
     messages: {
       getTemplate: (eventId) =>
         run('messages.getTemplate', () => {
-          authorize(eventId, 'VIEW')
+          assertNotVenueSide(authorize(eventId, 'VIEW'))
           return (
             state.messageTemplates.find(
               (template) => template.eventId === eventId,
@@ -1102,7 +1676,7 @@ export function createMockServices(options: MockOptions): Services {
 
       updateTemplate: (eventId, body) =>
         run('messages.updateTemplate', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_MESSAGE')
           const updated = { eventId, body: validateTemplate(body) }
           commit({
             ...state,
@@ -1115,13 +1689,17 @@ export function createMockServices(options: MockOptions): Services {
 
       getDefaultTemplate: (eventId) =>
         run('messages.getDefaultTemplate', () => {
-          const { event } = authorize(eventId, 'VIEW')
+          const context = authorize(eventId, 'VIEW')
+          assertNotVenueSide(context)
+          const { event } = context
           return defaultMessageTemplate(event).body
         }),
 
       getValues: (eventId, guestId) =>
         run('messages.getValues', () => {
-          const { event } = authorize(eventId, 'VIEW')
+          const context = authorize(eventId, 'VIEW')
+          assertNotVenueSide(context)
+          const { event } = context
           return messageValuesFor(
             guestId === null
               ? SAMPLE_GUEST[event.rsvpLanguage]
@@ -1133,7 +1711,9 @@ export function createMockServices(options: MockOptions): Services {
 
       preview: (eventId, guestId) =>
         run('messages.preview', () => {
-          const { event } = authorize(eventId, 'VIEW')
+          const context = authorize(eventId, 'VIEW')
+          assertNotVenueSide(context)
+          const { event } = context
           return prepareMessage(event, activeGuest(eventId, guestId))
         }),
 
@@ -1159,7 +1739,7 @@ export function createMockServices(options: MockOptions): Services {
 
       listSends: (eventId) =>
         run('messages.listSends', () => {
-          authorize(eventId, 'VIEW')
+          assertNotVenueSide(authorize(eventId, 'VIEW'))
           const guestsById = new Map(
             eventGuests(eventId).map((guest) => [guest.id, guest]),
           )
@@ -1192,7 +1772,7 @@ export function createMockServices(options: MockOptions): Services {
 
       create: (eventId, input) =>
         run('tables.create', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_TABLES')
           const table: EventTable = {
             id: newId('tbl'),
             eventId,
@@ -1202,28 +1782,86 @@ export function createMockServices(options: MockOptions): Services {
           return table
         }),
 
-      update: (eventId, tableId, input) =>
+      update: (eventId, tableId, input, options) =>
         run('tables.update', () => {
-          authorize(eventId, 'EDIT')
+          const context = authorize(eventId, 'EDIT_TABLES')
+          const before = tableOf(eventId, tableId)
           const updated: EventTable = {
-            ...tableOf(eventId, tableId),
+            ...before,
             ...validateTableInput(input, eventTables(eventId), tableId),
           }
-          commit({
+          const guests = eventGuests(eventId)
+          const overBefore = overCapacity(before, guests)
+          const overAfter = overCapacity(updated, guests)
+          let next: DemoState = {
             ...state,
             tables: state.tables.map((table) =>
               table.id === tableId ? updated : table,
             ),
-          })
+          }
+          // Fewer chairs than the client's seated guests (D122): they stay,
+          // the table goes over capacity, and the client is told to act.
+          if (isVenueSide(context.role) && overAfter > overBefore) {
+            const note = validateVenueNote(options?.note)
+            if (!options?.acknowledgeSeated) {
+              throw new DomainError('VALIDATION', {
+                reason: 'seated',
+                over: overAfter,
+              })
+            }
+            const seated = seatedAt(tableId, guests)
+            next = withNotice(next, {
+              eventId,
+              kind: 'TABLE_OVER_CAPACITY',
+              tableId,
+              tableNumber: updated.number,
+              parties: seated.length,
+              people: seated.reduce(
+                (sum, guest) => sum + (guest.confirmedAttendees ?? 0),
+                0,
+              ),
+              guestIds: [],
+              changes: [],
+              note,
+            })
+          }
+          commit(next)
           return updated
         }),
 
-      remove: (eventId, tableId) =>
+      remove: (eventId, tableId, options) =>
         run('tables.remove', () => {
-          authorize(eventId, 'EDIT')
-          tableOf(eventId, tableId)
+          const context = authorize(eventId, 'EDIT_TABLES')
+          const removed = tableOf(eventId, tableId)
+          const seated = seatedAt(tableId, eventGuests(eventId))
+          let notice: DemoState = state
+          // A table with the client's guests (D114): they lose their seats,
+          // and the client is told to seat them again.
+          if (isVenueSide(context.role) && seated.length > 0) {
+            const note = validateVenueNote(options?.note)
+            if (!options?.acknowledgeSeated) {
+              throw new DomainError('VALIDATION', {
+                reason: 'seated',
+                parties: seated.length,
+              })
+            }
+            notice = withNotice(state, {
+              eventId,
+              kind: 'TABLE_REMOVED',
+              tableId,
+              tableNumber: removed.number,
+              parties: seated.length,
+              people: seated.reduce(
+                (sum, guest) => sum + (guest.confirmedAttendees ?? 0),
+                0,
+              ),
+              guestIds: seated.map((guest) => guest.id),
+              changes: [],
+              note,
+            })
+          }
           commit({
-            ...state,
+            ...notice,
             tables: state.tables.filter((table) => table.id !== tableId),
             guests: state.guests.map((guest) =>
               guest.tableId === tableId ? { ...guest, tableId: null } : guest,
@@ -1247,7 +1885,7 @@ export function createMockServices(options: MockOptions): Services {
 
       save: (eventId, input) =>
         run('layout.save', () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_LAYOUT')
           const current = layoutOf(eventId)
           assertLayoutVersion(input.version, current.version)
           // The demo keeps the picture itself, so its address is the picture.
@@ -1425,7 +2063,8 @@ export function createMockServices(options: MockOptions): Services {
     dashboard: {
       get: (eventId) =>
         run('dashboard.get', () => {
-          const { event } = authorize(eventId, 'VIEW')
+          const context = authorize(eventId, 'VIEW')
+          const { event } = context
           const guests = eventGuests(eventId)
           const tables = eventTables(eventId)
           const metrics = computeDashboardMetrics(guests, tables)
@@ -1440,7 +2079,10 @@ export function createMockServices(options: MockOptions): Services {
             warnings: computeDashboardWarnings(event, metrics, guests, tables),
             recentActivity: deriveRecentActivity(
               guests,
-              state.messageSends.filter((send) => send.eventId === eventId),
+              // Message history is the client's alone (D111).
+              isVenueSide(context.role)
+                ? []
+                : state.messageSends.filter((send) => send.eventId === eventId),
               RECENT_ACTIVITY_LIMIT,
             ).map((entry) => ({
               ...entry,
@@ -1453,13 +2095,13 @@ export function createMockServices(options: MockOptions): Services {
     files: {
       readGuestFile: (eventId, file) =>
         run('files.readGuestFile', async () => {
-          authorize(eventId, 'EDIT')
+          authorize(eventId, 'EDIT_GUESTS')
           return readSpreadsheet(file)
         }),
 
       exportGuests: (eventId, request) =>
         run('files.exportGuests', () => {
-          authorize(eventId, 'EXPORT')
+          authorize(eventId, 'EXPORT_GUESTS')
           const ids = new Set(request.guestIds)
           return spreadsheetBlob(
             buildGuestExportTable(
@@ -1475,7 +2117,7 @@ export function createMockServices(options: MockOptions): Services {
 
       exportSeating: (eventId, request) =>
         run('files.exportSeating', () => {
-          authorize(eventId, 'EXPORT')
+          const context = authorize(eventId, 'EXPORT')
           return spreadsheetBlob(
             buildSeatingExportTable(
               buildSeatingDetailRows(
@@ -1487,6 +2129,10 @@ export function createMockServices(options: MockOptions): Services {
                 ),
               ),
               request.headings,
+              // The venue's seating export has no phones (D118).
+              isVenueSide(context.role)
+                ? SEATING_EXPORT_COLUMNS_WITHOUT_PHONE
+                : undefined,
             ),
             request,
           )
@@ -1536,7 +2182,50 @@ export function createMockServices(options: MockOptions): Services {
 
           setRole: (role) =>
             run('demo.setRole', () => {
+              if (role !== null) {
+                assertRole(role)
+              }
               commit({ ...state, demoRole: role })
+            }),
+
+          getViewAs: () =>
+            run('demo.getViewAs', () => {
+              const client = demoClient()
+              const self = state.users.find(
+                (user) => user.id === state.currentUserId,
+              )
+              const venue = state.organizations?.find((organization) =>
+                state.venueMembers?.some(
+                  (member) =>
+                    member.organizationId === organization.id &&
+                    member.userId === state.currentUserId,
+                ),
+              )
+              if (!venues || !client || !self || !venue) {
+                return null
+              }
+              return {
+                view: state.viewAsClient ? 'CLIENT' : 'SELF',
+                self: { name: self.name, venueName: venue.name },
+                client: {
+                  name: client.name,
+                  eventId: client.eventId,
+                  eventName: client.eventName,
+                },
+              }
+            }),
+
+          setViewAs: (view) =>
+            run('demo.setViewAs', () => {
+              if (view === 'CLIENT' && (!venues || !demoClient())) {
+                throw new DomainError('NOT_FOUND', { entity: 'client' })
+              }
+              // The client has no personal role to simulate.
+              commit({
+                ...state,
+                viewAsClient: view === 'CLIENT',
+                demoRole: view === 'CLIENT' ? null : state.demoRole,
+              })
             }),
 
           reset: () =>
@@ -1554,5 +2243,19 @@ export function createMockServices(options: MockOptions): Services {
             return result
           },
         },
+
+    venues: venues
+      ? {
+          ...createMockVenues({
+            state: () => state,
+            commit,
+            newId,
+            run: (operation, action) => run(operation, action),
+            currentUserId,
+            now,
+          }),
+          ...clientTeamOperations(),
+        }
+      : null,
   }
 }

@@ -43,6 +43,7 @@
 **Goal:** establish an unambiguous foundation without implementing product backend or Docker services.
 
 ### Checklist
+
 - [x] Confirm root `AGENTS.md`, `CLAUDE.md`, and `PLAN.md` exist; ensure Claude redirects to AGENTS.
 - [x] Confirm `docs/PRD.md` exists and includes Demo Mode, event permissions, guests, RSVP, WhatsApp, tables, exports, and past-event behavior.
 - [x] Confirm `resources/mockups/README.md` indexes actual PNG filenames, pages, breakpoints, and tab variants.
@@ -54,6 +55,7 @@
 - [x] Define code quality, tests, formatting and review workflow; create root `.gitignore` and safe `.env.example` when relevant.
 
 ### Validation and exit criteria
+
 - [x] Instructions and requirements are consistent; conflicts are explicitly recorded.
 - [x] Agent can map each planned page/tab to exact mockups.
 - [x] No real customer data or secrets are committed.
@@ -65,6 +67,7 @@
 **Goal:** run a local React + TypeScript application independently of backend, database and Docker.
 
 ### Checklist
+
 - [x] Scaffold frontend using a lightweight React + TypeScript toolchain (prefer Vite unless existing code dictates otherwise).
 - [x] Set up strict TypeScript, lint, formatting, unit/component test runner, and browser end-to-end testing strategy.
 - [x] Set up frontend routing for Homepage/Events, Dashboard, Guests, Messages, RSVP Settings, Event Layout, Event Settings, Permissions, and public RSVP.
@@ -74,6 +77,7 @@
 - [x] Establish `.env.example` with a safe configuration switch for mock vs API providers (no secrets).
 
 ### Validation and exit criteria
+
 - [x] `npm` scripts for dev, build, typecheck, lint and tests work.
 - [x] App loads locally without NestJS, PostgreSQL or Docker.
 - [x] Unimplemented routes have clear placeholders, not silent crashes.
@@ -85,6 +89,7 @@
 **Goal:** establish one reusable visual language from the actual desktop/mobile mockups before creating feature pages.
 
 ### Checklist
+
 - [x] Read `resources/mockups/README.md`; inspect all supplied screen types to extract common patterns.
 - [x] Define design tokens: colors, typography, borders, radius, spacing, responsive breakpoints and semantic statuses.
 - [x] Create accessible reusable components: buttons, inputs, selects, tables, mobile cards, tabs, headers, dialogs, drawers, KPI cards, badges, notices, toasts, empty/loading/error states.
@@ -98,6 +103,7 @@
 - [x] Document any mockup gaps or conflicts; do not introduce unrelated visual patterns.
 
 ### Validation and exit criteria
+
 - [x] Components render at desktop/mobile widths and in English LTR/Hebrew RTL.
 - [x] Keyboard focus and labels work in common components.
 - [x] UI foundation visually resembles the reference images.
@@ -109,6 +115,7 @@
 **Goal:** build the interactive data engine once so every demo page uses consistent realistic data and behavior.
 
 ### Checklist
+
 - [x] Define TypeScript contracts for User, Event, EventPermission, Guest, Unknown RSVP, RSVP Settings, WhatsApp Settings, Table, Assignment, analytics and relevant export models.
 - [x] Define feature service interfaces for all CRUD and workflows, with Promise-based results and well-defined domain errors.
 - [x] Build deterministic, seeded fictional dataset generator with coherent event dates, permissions, guests, RSVPs, counters, tables and assignments.
@@ -128,6 +135,7 @@
 - [x] Supply the application shell with real data from the services: current event and event list for the selector, and the user's role for the avatar icon and for hiding Permissions (the shell accepts these as props; real pages currently pass none).
 
 ### Validation and exit criteria
+
 - [x] First Demo launch generates data without manual seeding.
 - [x] Demo CRUD affects related views; refresh preserves changes; Reset recreates baseline. Proven at the service level (for example: adding a guest changes the dashboard figures, and both survive a reload) and on screen for what the frame shows. Create and edit screens arrive in Phases 4–10, where this is confirmed page by page.
 - [x] Demo calculations and permissions follow approved product rules.
@@ -140,10 +148,12 @@
 **Goal:** make the first impression and event-selection flow fully interactive using mock services.
 
 ### Mockup mapping
+
 - Landing page — desktop: `landing_page.png`; mobile: `landing_page_mobile.png` (added 2026-10-13).
 - Homepage / My Events — desktop: `homepage.png`; mobile: `homepage_mobile.png`.
 
 ### Checklist
+
 - [x] Build the landing page from the mapped mockups, with the three entry flows: Sign Up → account created → My Events; Sign In → My Events; Try Demo → the populated demo.
 - [x] Build the Homepage/Events UI from the mapped mockups.
 - [x] Show event cards with event name, date/time, active/past state and accessible role where relevant.
@@ -156,6 +166,7 @@
 - [x] Build appropriate empty/loading/error and mobile states.
 
 ### Validation and exit criteria
+
 - [x] Visitor can launch demo without credentials and open a prepopulated event.
 - [x] Event create/open and role restrictions function with mock data.
 - [x] Pages compared against the landing and homepage PNGs, desktop and phone, LTR and RTL, by the agent from screenshots. The owner's own visual review is still to come.
@@ -167,9 +178,11 @@
 **Goal:** match Dashboard mockups while displaying computed statistics from demo state.
 
 ### Mockup mapping
+
 - Desktop: `dashboard.png`; mobile: `dashboard_mobile.png`.
 
 ### Checklist
+
 - [x] Build responsive KPI-card layout consistent with mockups.
 - [x] Compute Total Guests (active only), Invitations Sent (distinct sent guests), Invitations Not Sent, Awaiting Response, RSVP Approved/Not Sure/Declined, Confirmed Attendees, Seating Capacity and Unassigned Confirmed Attendees.
 - [x] Exclude Not Sure from confirmed/expected attendees and all soft-deleted guests from guest counts.
@@ -182,6 +195,7 @@
 - [x] Build Recent Guest Activity from the message history and each guest's latest response (decisions D11, P5).
 
 ### Validation and exit criteria
+
 - [x] Five sends to one guest count as one Invitations Sent guest.
 - [x] Approved party counts vs approved attendee totals are clearly distinct.
 - [x] Mobile/desktop mockups and Hebrew/RTL validated, by the agent from screenshots. The owner's own visual review is still to come.
@@ -193,11 +207,13 @@
 **Goal:** make both guest tabs functional with interactive data.
 
 ### Mockup mapping
+
 - Desktop: `guests.png`; mobile: `guests_mobile.png`.
 - Reuse visual language for Unknown Guests tab if separate mockup is unavailable.
 - Decisions for the controls the mockups do not explain: D13, D14, D31–D36 in `docs/DOMAIN.md`.
 
 ### Checklist
+
 - [x] Build desktop guest table and dedicated mobile card/list layout, with the KPI strip and the Guests / Unknown Guests tabs.
 - [x] Implement guest create/edit/soft-delete, find/search, sort, the three filters (RSVP status, invitation status, table) and pagination with rows per page.
 - [x] Enforce event-scoped normalized phone uniqueness; re-add soft-deleted phone restores its record.
@@ -217,6 +233,7 @@
 - [x] Refresh the event's data after every change, so the Dashboard and the event list show it.
 
 ### Validation and exit criteria
+
 - [x] Realistic guest CRUD, search, phone matching, restoration and Unknown Guest reconciliation work with mock data.
 - [x] Import handles invalid/duplicate rows safely; export opens correctly.
 - [x] Tab behavior, desktop/mobile and Hebrew/RTL validated, by the agent from screenshots and automated checks. The owner's own visual review is still to come.
@@ -228,9 +245,11 @@
 **Goal:** implement event settings interactions before wiring WhatsApp and RSVP pages.
 
 ### Mockup mapping
+
 - Desktop: `event_settings.png`; mobile: `event_settings_mobile.png`.
 
 ### Checklist
+
 - [x] Build Event Settings based on mapped mockups.
 - [x] Support required name, date/time and event timezone, and an optional location (D39). The RSVP language is not edited here; it belongs to RSVP Settings (D19).
 - [x] Enforce event max attendee integer minimum 50, default 300, maximum 3000.
@@ -244,6 +263,7 @@
 - [x] On a phone, put Save Changes in the pinned bottom action bar (`PageHeader` with `compactActions="bar"`), not beside the title as `event_settings_mobile.png` shows.
 
 ### Validation and exit criteria
+
 - [x] All invalid bounds produce clear feedback; valid edits update other demo screens.
 - [x] Mockups validated desktop/mobile, English/Hebrew RTL, by the agent from screenshots and automated checks. The owner's own visual review is still to come.
 
@@ -254,11 +274,13 @@
 **Goal:** implement a complete template editor and the WhatsApp send workflow.
 
 ### Mockup mapping
+
 - Desktop: `whatsapp_message.png`.
 - Mobile Editor tab: `whatsapp_message_editor_mobile.png`.
 - Mobile Preview tab: `whatsapp_message_preview_mobile.png`.
 
 ### Checklist
+
 - [x] Build desktop editor/preview layout and explicit mobile Editor and Preview tabs. On a phone the two actions of each tab go in the pinned bottom action bar, aligned with the content; do not reproduce the over-wide bar drawn in the mockups.
 - [x] Support configured message template and approved event/guest placeholders; template limits and warnings (D48).
 - [x] Formatting toolbar: Bold, Italic, Strikethrough, Emoji, as WhatsApp marks (D17); Reset to Default; Insert Variable.
@@ -273,6 +295,7 @@
 - [x] Enable the per-row WhatsApp button on the Guests page, which Phase 6 shows disabled (D36).
 
 ### Validation and exit criteria
+
 - [x] Editor and preview stay synchronized; mobile tabs work.
 - [x] Send attempts update counters, Dashboard and Awaiting Response state correctly.
 - [x] English/Hebrew RTL and desktop/mobile mockups validated, by the agent from screenshots and automated checks. The owner's own visual review is still to come.
@@ -284,12 +307,14 @@
 **Goal:** allow demo visitors to configure and exercise the complete guest RSVP flow.
 
 ### Mockup mapping
+
 - Desktop: `rsvp_settings.png`.
 - Mobile Settings tab: `rsvp_settings_settings_mobile.png`.
 - Mobile Preview tab: `rsvp_settings_preview_mobile.png`.
 - The public RSVP experience may require additional visual guidance; follow the approved PRD and established design language.
 
 ### Checklist
+
 - [x] Build desktop RSVP settings and mobile Settings/Preview tabs. On a phone the two actions of each tab go in the pinned bottom action bar, aligned with the content; do not reproduce the over-wide bar drawn in the mockups.
 - [x] Configure Welcome, Approved, Declined, and Not Sure messages; background image and transparency/overlay.
 - [x] Create one shared RSVP URL/identifier per event, not per guest; simulate deep links in mock mode.
@@ -310,6 +335,7 @@
 - [x] The public RSVP form reads a phone by the same rule as the rest of the product (decision D37): local Israeli forms accepted, a number from abroad needs `+` and its country code; say so beside the field.
 
 ### Validation and exit criteria
+
 - [x] Known/unknown flows, invalid counts, repeat RSVP, past event lock and seating conflicts work.
 - [x] UI follows desktop/mobile mockups, including mobile tab separation, LTR and RTL.
 
@@ -320,11 +346,13 @@
 **Goal:** complete the MVP seating workflow with interactive tables and guest assignments.
 
 ### Mockup mapping
+
 - Desktop: `event_layout.png`.
 - Mobile Tables tab: `event_layout_tables_mobile.png`.
 - Mobile Arrangements tab: `event_layout_arrangement_mobile.png` (visual guidance for future editor).
 
 ### Checklist
+
 - [x] Build Event Layout navigation/tabs consistent with mockups.
 - [x] Implement Table CRUD, unique number per event, positive chair capacity and Circle/Rectangle/Square shape. A table has no name (D52), although `event_layout.png` draws one. The tables list follows the table guidelines (D55).
 - [x] Display table occupancy, remaining seats, assigned guest parties and conflicts. Status labels per D22.
@@ -337,6 +365,7 @@
 - [x] Show the Table Arrangement tab with a "Soon" badge, disabled and not selectable, on desktop and mobile. Do not build the Arrangement Preview panel. **Do not claim the full drag/drop editor is implemented**.
 
 ### Validation and exit criteria
+
 - [x] Table rules, deletion, conflicts, assignments and exports work with demo state.
 - [x] Responsive Tables UI and relevant desktop/mobile visuals validated.
 - [x] Visual Arrangement full editor is explicitly tracked as a future phase (Phase 20, `docs/FUTURE_FEATURES.md`).
@@ -348,10 +377,12 @@
 **Goal:** exercise all roles and permission workflows in the demo before enforcing them in backend.
 
 ### Mockup mapping
+
 - Desktop: `permissions.png`; mobile: `permissions_mobile.png`.
 - Follow `docs/PRD.md` for navigation order and scope; the desktop mockup's sidebar shows out-of-scope entries (see `docs/MOCKUP_NOTES.md`).
 
 ### Checklist
+
 - [x] Build Permissions table with name, email, role and available actions, using shared visual design and the table guidelines (D55).
 - [x] Invite User by email: a member at once for an existing account, a pending invitation otherwise, which becomes a membership at sign-up (D4). Change and cancel a pending invitation.
 - [x] Implement Viewer: no Permissions page/API equivalents, read/export only, no mutations or WhatsApp actions.
@@ -364,6 +395,7 @@
 - [x] Ensure past-event read-only rules override normal write privileges. Permissions of a past event are changed by an Owner or Super User only (P1).
 
 ### Validation and exit criteria
+
 - [x] Full role/action matrix tested in mock layer; UI hides/restricts actions appropriately.
 - [x] Permissions cannot be modified by a Viewer or unauthorized Admin.
 - [x] English/Hebrew and desktop/mobile validated.
@@ -375,6 +407,7 @@
 **Goal:** finish a cohesive interactive prototype and obtain explicit acceptance before backend implementation.
 
 ### Checklist
+
 - [x] Walk through every mockup mapped in `resources/mockups/README.md`; compare implemented pages/tabs and record differences. Differences are in `docs/MOCKUP_NOTES.md`.
 - [x] Review all core workflows on desktop and mobile, English/LTR and Hebrew/RTL.
 - [x] Check demo setup, deterministic reset, local persistence and independent visitor data.
@@ -388,6 +421,7 @@
 - [x] **Request and record explicit user approval to proceed to the backend phase.** Approved by the owner on 2026-10-14.
 
 ### Validation and exit criteria
+
 - [x] Interactive frontend demonstrates the MVP without a backend.
 - [x] User has approved the frontend direction or explicitly authorized moving ahead with documented exceptions.
 
@@ -398,6 +432,7 @@
 **Goal:** establish real persistence and API architecture after frontend acceptance.
 
 ### Checklist
+
 - [x] Scaffold NestJS TypeScript backend independently of React UI.
 - [x] Moved to Phase 16, when the frontend uses the backend: when the public RSVP link is served by the backend, remove the "this link opens only in this browser" notice from RSVP Settings and the matching note on the unavailable-link page (D65), and move background images and event photos out of browser storage. Done in Phase 16: notices removed; a real account's pictures are files on the server (the demo keeps its own in the browser by design).
 - [x] Set up PostgreSQL development database (local install or temporary DB-only container is acceptable; full Compose deployment remains later).
@@ -411,6 +446,7 @@
 - [x] Add backend test and migration test setup.
 
 ### Validation and exit criteria
+
 - [x] Fresh database migrations work and schema tests pass.
 - [x] Health endpoint works; backend can access PostgreSQL.
 - [x] Backend can run independently of full Docker Compose packaging.
@@ -422,6 +458,7 @@
 **Goal:** replace the simulated core account/event/security workflows with secure backend services.
 
 ### Checklist
+
 - [x] Implement actual authentication/session handling and account API; no demo credentials accepted as real authentication.
 - [x] Implement Events list, creation, settings, duplicate and delete endpoints with explicit ownership rules.
 - [x] Automatically grant event creator Owner; enforce event max attendees 50–3000/default 300 and default guest allowance 1–10/default 5.
@@ -435,6 +472,7 @@
 - [x] Add authentication, authorization, soft-delete and validation integration tests.
 
 ### Validation and exit criteria
+
 - [x] Direct unauthorized API requests fail, regardless of frontend controls.
 - [x] Multi-event membership, own-role restrictions and restoration behavior pass tests.
 - [x] Demo Mode remains isolated and unaffected.
@@ -446,6 +484,7 @@
 **Goal:** complete event operational APIs and business rules.
 
 ### Checklist
+
 - [x] Implement WhatsApp template settings, placeholder substitution and recorded initiation endpoint.
 - [x] Increment send counter exactly once per accepted initiation; record timestamp and clarify that initiation is not confirmed delivery.
 - [x] Implement one public RSVP URL per event and its default language (the guest may switch, D19).
@@ -459,6 +498,7 @@
 - [x] Add backend unit/integration tests for each key invariant and edge case.
 
 ### Validation and exit criteria
+
 - [x] API behavior matches mock provider contracts and PRD rules. Closed in Phase 16: the shared contract suite passes on the API (`npm run test:api`, 57 tests; the 2 that move the clock run on the mock only).
 - [x] Permission and past-event restrictions hold for public and authenticated endpoints.
 - [x] Dashboard totals, conflicts, imports and exports reconcile with persisted records.
@@ -470,6 +510,7 @@
 **Goal:** make the same React application work with either isolated browser demo data or real backend data.
 
 ### Checklist
+
 - [x] Implement API provider(s) against the existing typed frontend service interfaces.
 - [x] Run the provider contract suite (`frontend/src/services/contracts/servicesContract.ts`) against the API provider (`npm run test:api`).
 - [x] Select Demo mock provider or authenticated API provider at application boundary, not individually within components.
@@ -484,6 +525,7 @@
 - [x] Replace the browser-local accounts workspace (`services/mock/mockBackend.ts`) with the API for Sign Up and Sign In; keep the demo workspace as it is. Remove the "Preview version" notice from the forms.
 
 ### Validation and exit criteria
+
 - [x] All MVP flows work against PostgreSQL-backed APIs.
 - [x] Switching between demo and authenticated real modes never leaks data or permissions.
 - [x] No duplication of page components between modes.
@@ -495,6 +537,7 @@
 **Goal:** validate the integrated product before packaging/deploying.
 
 ### Checklist
+
 - [x] E2E: real sign-in → event creation → Owner membership → invite users with roles.
 - [x] E2E: Admin/Viewer/Owner permissions and attempted forbidden API calls.
 - [x] E2E: Guests CRUD, soft-delete/restore, duplicates and import/export.
@@ -517,10 +560,12 @@
 - [ ] Hebrew texts reviewed by a Hebrew speaker (moved from Phase 12 by the owner, 2026-10-13; D74). **Ask the owner how to do the review before starting it**: a side-by-side sheet of English and Hebrew, or a walk through the pages in Hebrew. The owner chose the side-by-side sheet (2026-10-15): `docs/hebrew-review.xlsx` (`npm run hebrew-review` in `frontend/`) is ready; **waiting for the owner's corrections**, then apply them and re-check the Hebrew screenshots.
 
 ### Validation and exit criteria
+
 - [x] Critical E2E paths and regression tests pass.
 - [x] Known limitations documented; no blocking security or data integrity defects.
 
 ### Owner feedback (2026-10-15)
+
 - [x] RSVP Settings Save did nothing on a real account once a picture was stored (the stored picture's address failed the browser's upload check, and the message was out of view); fixed, and a failed save's message now scrolls into view on RSVP Settings, Event Settings and WhatsApp Messages.
 - [x] "Leave without saving?" offers Save and Leave (D98).
 - [x] Change RSVP: approving starts from the guest's Expected Attendees (D98).
@@ -542,6 +587,7 @@
 Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; the domain bought at GoDaddy, which keeps the DNS records; Amazon SES for email. Guide: `docs/DEPLOYMENT.md`.
 
 ### Checklist
+
 - [x] Build optimized production frontend static assets outside the target VM where practical. (`deploy/web/Dockerfile`, built on the Mac for arm64 by `deploy/scripts/build-images.sh`.)
 - [x] Build production NestJS container image outside the target VM where practical. (`backend/Dockerfile`; images streamed over SSH by `deploy.sh`, no registry.)
 - [x] Configure Nginx to serve React static files and reverse-proxy backend/public RSVP routes.
@@ -560,6 +606,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 - [ ] Connect email (D88): buy the domain (at GoDaddy, D101: its DNS records are added there by hand, `docs/DEPLOYMENT.md` step 12), verify it in Amazon SES with DKIM, SPF and DMARC, request production access (leave the SES sandbox), create SES SMTP credentials kept only in the server's environment, set `EMAIL_MODE=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `EMAIL_FROM`, then send a test email from the System page.
 
 ### Validation and exit criteria
+
 - [ ] Entire stack works on chosen small VM within observed resource limits.
 - [ ] HTTPS routes, public RSVP and authenticated app work.
 - [ ] Persistent data survives container restarts and application image updates.
@@ -571,6 +618,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 **Goal:** ensure the deployed public demo remains a safe, complete experience for anyone trying the application.
 
 ### Checklist
+
 - [ ] Confirm Try Demo is reachable without account creation in deployed frontend.
 - [ ] Confirm demo data appears automatically and supports interactive guest, RSVP, message, seating and permission exploration.
 - [ ] Confirm demo mutations persist across browser refresh and Reset restores baseline.
@@ -585,6 +633,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 - [ ] Demo-only site live on Netlify: the owner connects the repository (`docs/DEPLOYMENT.md`, "Demo-only site"); smoke tests pass against its address; checked on a phone.
 
 ### Validation and exit criteria
+
 - [ ] Public demo and real app can be demonstrated independently.
 - [ ] MVP POC is ready for stakeholder/user testing.
 
@@ -595,6 +644,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 **Goal:** add the persisted editable blueprint after MVP stability, unless scope is explicitly changed.
 
 ### Checklist
+
 - [x] Confirm the editor's scope and review `event_layout.png` and `event_layout_arrangement_mobile.png`. (Owner approved the plan 2026-10-16, adding the floor picture.)
 - [x] Design persisted layout schema/coordinate system and scale/rotation conventions. (D100: centimetres, centre plus 0–359°.)
 - [x] Support View and Edit modes, defaulting to View.
@@ -609,6 +659,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 - [x] Add geometry, persistence, permission and responsive tests.
 
 ### Validation and exit criteria
+
 - [ ] Floor plans remain consistent with seating data and survive reloads. (Verified by tests; awaits owner review.)
 
 ---
@@ -618,6 +669,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 **Goal:** make the product usable by Brazilian organizers and their guests, on the full product and the demo site (owner request 2026-10-16, D103). Spanish may follow, so each part is a list a further language or country joins.
 
 ### Checklist
+
 - [x] Portuguese (`pt`, `pt-BR` formatting) in the interface: every text, type-checked against English; languages other than English downloaded on first use; a first visit follows the browser's language.
 - [x] Portuguese on the public RSVP page, with a language menu offering every language; default RSVP and WhatsApp texts in Portuguese.
 - [x] Server: `pt` in the RSVP language enum (migration `20261017090000_portuguese_and_country`), request checks, emails in Portuguese, openapi.json.
@@ -628,6 +680,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 - [ ] Owner review on the demo site (Netlify preview of the pull request) and merge.
 
 ### Validation and exit criteria
+
 - [ ] A Brazilian organizer and guest can complete every core flow in Portuguese with local numbers, on desktop and phone. (Verified by tests and screenshots; awaits the review above.)
 
 ---
@@ -637,6 +690,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 **Goal:** the five issues reported by people who tried the product (owner, 2026-10-17).
 
 ### Checklist
+
 - [x] Answers limited by the event's Maximum Attendees per Guest, not by a guest's Expected Attendees: public RSVP page, Change RSVP, adding or matching an unknown response; Expected Attendees free of confirmations; lowering the maximum keeps answers given; database check relaxed (migration `20261017100000_confirmed_free_of_expected`).
 - [x] Change RSVP says "Up to N per invitation (Maximum Attendees per Guest in Event Settings)"; the field is named Maximum Attendees per Guest in Create Event and Event Settings.
 - [x] A field's error goes as soon as it is edited, in every form; focus moves only after a refused save.
@@ -651,6 +705,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 **Goal:** the owner's second set of 2026-10-17 requests for the Guests and Event Layout lists. (Item 1, Google location search, was already built in D104 and waits for the key.)
 
 ### Checklist
+
 - [x] Guest table column "RSVP Status" named Status.
 - [x] Status editable by double-click, Enter or F2 (RSVP answers, saved at once; seat-freed notice).
 - [x] Confirmed editable the same way for approved guests (1 to the event's maximum; message clears on typing).
@@ -665,6 +720,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 **Goal:** a tapped option is chosen on an iPhone. The owner found that tapping a Timezone result on an iPhone 16 chose nothing (a Galaxy S22 Ultra worked): Safari blurs the text box before the tap's click, and the blur closed the list.
 
 ### Checklist
+
 - [x] Timezone (searchable Select), Group (Combobox) and Location (PlaceField) keep their list open through a tap (`shared/ui/useListPress.ts`: `mousedown` stopped as well as `pointerdown`; a blur during a press in the list is ignored).
 - [ ] Owner retest on the iPhone 16 (Netlify preview): Timezone, Group, and Location once the Google key is set.
 
@@ -673,12 +729,228 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 **Goal:** the frontend and the backend each carry a version, starting at 1.0 and raised by one minor step for each merged pull request that changes them; the versions can be checked, by the owner only in the interface.
 
 ### Checklist
+
 - [x] `frontend/VERSION` and `backend/VERSION` at 1.0.
 - [x] Version workflow and `bump-versions.sh`: raise the changed side after a merge (1.9 → 1.10), keep a version set in the pull request, commit and tag.
 - [x] Backend: `GET /api/system/version` (public: version and commit); `VERSION` and `GIT_COMMIT` in the image; openapi.json.
 - [x] Frontend: `/version.json` in development and in the build; the build's version in the app; commit from `GIT_COMMIT`, Netlify or git; Netlify serves it uncached.
 - [x] System page: Versions card with both versions (Super Users only).
 - [ ] After the merge: the workflow tags `frontend-v1.0` and `backend-v1.0`; the next code pull request raises its side to 1.1.
+
+## V2.2 — Venues (D111–D118)
+
+**Goal:** venues set up spaces and table layouts, create events from them, and share each event with a client, who runs guests, RSVP, messages and seating. Personal events stay exactly as they are.
+
+**Sources:**
+
+- PRD §20;
+- decisions D111–D118;
+- mockups in `resources/mockups/v2/` (mapping in `resources/mockups/README.md`);
+- the plan and its reasoning in `v2_plannings/V2.2_IMPLEMENTATION_PLAN.md` (§7 merge and safety rules).
+
+**Order and branches (D116):**
+
+- **Demo first.** Every demo phase branches from `v2_ui_demo` and returns by pull request. `v2_ui_demo` merges into `main`, and so into the Netlify demo, when Phase 32 passes.
+- **The backend comes after,** on its own branch. It merges into `main` only when every test passes.
+
+**Every phase:**
+
+- tests reach ≥ 80% on new logic;
+- the whole existing suite stays green;
+- new screens are compared with the mapped mockup PNGs at desktop and phone width, in EN/HE/PT.
+
+### Phase 22 — Documents and mockups (Step A)
+
+- [x] Mockups filed: HTML in `resources/mockups/v2/html/` (3 early drafts deleted); PNGs of every state at 1440px and 390px in `resources/mockups/v2/` (134 images).
+- [x] V2.2 screens mapped in `resources/mockups/README.md`.
+- [x] Decisions D111–D118, the V2.2 terms and open decision O-H1 (hosting and email) in `docs/DOMAIN.md`.
+- [x] PRD §20 (approved, not built); `docs/FUTURE_FEATURES.md` "Venues (after V2.2)"; `docs/MOCKUP_NOTES.md` "V2.2 venue mockups".
+- [x] These phases added to `PLAN.md`.
+
+### Phase 23 — Safety net (Step A2)
+
+- [x] GitHub Actions on every pull request to `v2_ui_demo` and `main` (`.github/workflows/tests.yml`):
+  - frontend lint, typecheck, format, unit tests with the 80% minimum, build;
+  - backend lint, typecheck, format, unit and integration tests with the coverage minimum (PostgreSQL service), build;
+  - the API contract suite and Playwright desktop, phone and email (PostgreSQL and Mailpit services);
+  - "All tests passed" as the single required check (PR #41).
+- [x] Backend coverage minimum, set at today's level and only raised (`npm run test:coverage`: 95 / 88 / 97 / 96).
+- [x] Known vulnerable dependencies fixed (body-parser, multer, effect through an override, and others). `npm audit` now fails the run on high or critical issues.
+- [x] The browser tests install Inter on Linux; the fallback font there (DejaVu Sans) is much wider than any visitor's system font.
+- [ ] Require "All tests passed" before merging into `v2_ui_demo` (owner to choose: set by the agent, or by hand). `main` already requires pull requests (ruleset). Requiring the check there would block the Version workflow's own bump pull requests, so it needs a separate decision.
+
+### Phase 24 — Split permissions in the frontend (Step B, demo part)
+
+- [x] The domain permissions split `EDIT` into smaller actions:
+  - `EDIT_EVENT_SCHEDULE`, `EDIT_EVENT_SETTINGS`, `EDIT_LAYOUT`, `EDIT_TABLES`;
+  - `EDIT_GUESTS`, `ASSIGN_SEATING`, `EDIT_RSVP_SETTINGS`, `EDIT_MESSAGE`, `EXPORT_GUESTS`.
+  - One role table (`ROLE_ACTIONS`) replaces the ranking.
+  - `EDIT` stays for the backend until Phase 33.
+  - The backend's copy of `domain/` is updated, as `sameAsFrontend.test.ts` requires; backend services are unchanged.
+- [x] A matrix test proves every personal role behaves exactly as before: every role (and the Super User) × every action × upcoming/past, compared with a frozen copy of the earlier rules.
+- [x] Venue and client roles are added to the role table (D112, D113), with tests that neither side can change the other's part; the actor gets them in Phase 25.
+- [x] Every page asks for the action it needs (`canPerform`):
+  - Event Settings: schedule and settings fields;
+  - Event Layout: tables, floor plan, seating;
+  - Guests: guests, seating, WhatsApp, export;
+  - Messages, RSVP Settings, the event card, Permissions.
+- [x] The mock services check the same actions. An event update needs the action of each part it changes.
+
+### Phase 25 — Venue workspace (mockups #1–5, #7, #8)
+
+Delivered in two pull requests.
+
+**25a: venue data, switcher, venue My Events (#1, #2)**
+
+- [x] `domain/venues.ts`: organizations, members (Owner, Manager), spaces, venue events with the client invitation, `venueEventStatus` (D115, seven-day invitations) and `venueCan` (D112).
+- [x] Contract `VenuesService` (`listWorkspaces`, `getWorkspace`, `listSpaces`, `listEvents`). `services.venues` is null for real accounts and while `VITE_VENUES_ENABLED` is off.
+- [x] Deterministic demo venues for each market (D103):
+  - Grand Garden Hall, where the demo user is Owner: 2 spaces, 7 events covering every status;
+  - Seaside Terrace, where the demo user is Manager: 1 space, 1 event;
+  - fictional clients and a colleague per venue;
+  - Brazilian equivalents in Portuguese.
+
+  Venue events are ordinary events with guests, tables and floor plans. They stay out of the personal My Events and don't count against the demo's event limit. The dataset version is now 10.
+
+- [x] Workspace switcher (mockup #1), shown only to venue members.
+- [x] Venue My Events (mockup #2): All / Upcoming / Past with counts, a space filter, search by event or client name, grid/list, status badges, attendance or a note per status.
+- [x] `/venues/:organizationId/events` under `VenueLayout`; another venue, or any venue while venues are off, is not found.
+- [x] All behind `VITE_VENUES_ENABLED` (off by default), shown only in Demo Mode.
+- [ ] Open Event on a venue event is disabled until Phase 29, when an event opens with its venue and client sides.
+- [x] Create Event on a venue's My Events: Phase 27 (the wizard).
+
+**25b: spaces, team and settings (#3–5, #7, #8)**
+
+- [x] Rules in `domain/venues.ts`:
+  - layout templates (`LayoutTemplate`, `templateFigures`, with chairs and tables beyond the space only warning);
+  - `validateSpaceInput` (a unique name in the venue; people within the event limits);
+  - `validateOrganizationInput` (D117);
+  - `assertCanChangeVenueMember` (Owner only, never oneself, always an Owner).
+- [x] `VenuesService` operations, each with tests:
+  - space summaries and details, create/update/archive/restore a space;
+  - duplicate/archive a template;
+  - the team (list, invite, resend, cancel, change role, remove);
+  - the venue's settings.
+- [x] Demo data, dataset version 11:
+  - templates for each space, drawn from its events' floor plans; venue events linked to the template they came from;
+  - a space with no layouts (Rooftop Lounge) and an archived one (Winter Pavilion);
+  - join dates, two Managers and a pending invitation in Grand Garden Hall.
+- [x] My Spaces (#3): Active/Archived with counts, search, cards with figures and the next event or a "no layouts" warning, an Edit/Archive menu, and the empty states.
+- [x] The create/edit space dialog (#4), with the "Changes apply to new events" notice when editing.
+- [x] Space details (#5):
+  - header with Archive/Restore and Edit;
+  - the archived notice;
+  - 4 figures;
+  - layout cards with a floor-plan preview, figures and warnings, Duplicate and Archive/Restore;
+  - the upcoming events table, as cards on phones.
+- [x] Team (#7): roles notice, figures, members and pending invitations, search and role filter, invite / change role / remove / resend / cancel for the Owner. A Manager sees it read-only.
+- [x] Venue Settings (#8, no mockup): name, default language, contact email and phone. Owner only: hidden from a Manager, and "not found" by address.
+- [x] Edit and Add Layout open the layout editor (Phase 26); Create Event from This Layout opens the wizard (Phase 27).
+
+### Phase 26 — Layout template editor (mockup #6)
+
+- [x] The plan editor works on any plan:
+  - `ArrangementTab` takes a `LayoutSource` (`layoutQueries.ts`), and the event page supplies `useEventLayoutSource`;
+  - `TableDialog` takes an optional `TableSaver`;
+  - `ArrangementTab` takes optional View-mode hints.
+
+  The Event Layout tests are unchanged and pass (49).
+
+- [x] Templates hold the floor picture and a version. `templateAsLayout`, `templateTables` and `applyLayoutToTemplate` (domain/venues.ts) convert between a template and a plan; `validateTemplateName` keeps names unique within a space. Dataset version 12.
+- [x] `VenuesService`: `getTemplate`, `createTemplate`, `renameTemplate`, `saveTemplateLayout` (a stale version is refused, `LAYOUT_CHANGED`), and add/update/remove template tables, checked like an event's. A test proves an event made from a template is untouched (D111).
+- [x] `LayoutTemplatePage` at `/venues/:organizationId/spaces/:spaceId/layouts/:templateId`:
+  - back to the space; rename; last edited and how many upcoming events use it;
+  - Table Arrangement / Tables;
+  - 4 figures, and the warnings for chairs vs maximum people and tables vs the noted maximum;
+  - Add Table, the Selected Table card with Edit/Delete;
+  - archived templates read-only; another space or venue is not found.
+- [x] Edit on a layout card and Add Layout (on a space and on My Spaces) are turned on. Add Layout creates an empty template and opens it.
+
+### Phase 27 — Create venue event (mockup #9)
+
+- [x] Rules (`domain/venues.ts`): `VenueEventInput`, `sameDayEvents` (the space's own day; a warning only), `copyTemplateToEvent` (new table ids, same places, room, picture and objects; nothing linked after).
+- [x] `VenuesService.createEvent`, Owner and Manager (D112). The space gives the address, time zone and maximum people; an archived layout, one of another space, a past date or a bad email is refused. No guests, RSVP or seating copied (D111). With a client email, the invitation waits as sent (the demo sends no email); without one, the event waits for a client.
+- [x] `VenueCreateEventPage` at `/venues/:organizationId/events/new`: space (spaces with no layouts can't be chosen) → layout (active ones) → details (name, date, time in the space's zone, cover photo; the same-day warning) → review (Edit per row, figures, optional client email, the "own copy" note) → done. Step 3 says only the date, time and place are locked (D113).
+- [x] Create Event on the venue's My Events, and Create Event from This Layout on each layout card (opens at the details step).
+- [x] Tests: domain, mock and page tests; the wizard pages in the venue accessibility checks (EN/HE/PT, desktop and phone); a browser flow that creates an event, invites the client, and checks it stays out of the personal My Events.
+
+### Phase 28 — Client invitation in the demo (mockups #10, #12)
+
+- [x] Rules (`domain/venues.ts`): `ClientInvitation` gains `sentBy` and `timesSent`; `ClientInvitationLink` (a 128-bit random token, open/used/revoked), `clientLinkState` (expired after 7 days or once the event starts), `assertCanAcceptClientLink` (the invited email only), the client team records (`ClientTeamMember`, `ClientTeamInvitation`). Dataset version 13: links, senders and client teams in the demo data.
+- [x] `VenuesService`: `getEventPeople`, `inviteClient` (also "a different client"), `resendClientInvitation`, `revokeClientInvitation`, `getClientInvitation(token)`, `acceptClientInvitation(token)`, and the demo-only `acceptClientInvitationAsInvitee`. Every new link stops the earlier one; a joined client or a started event can't be changed; a venue member can't be its own client; another venue's event and an unknown token are not found. The client team is kept apart from the personal event memberships until Phase 29.
+- [x] `VenueEventPeoplePage` at `/venues/:organizationId/events/:eventId` (mockup #10), opened from the event card (Client, or the name in the list): the two-sides note; the client card in each status (Invite, Resend, Invite a Different Client, Revoke, Email the client, the expired and past notices); Client Team, view only; Venue Team with Open Team. The demo shows the open link, since it sends no email.
+- [x] `AcceptClientInvitationPage` at `/client-invitations/:token` (mockup #12): the event, who invited and until when; Accept for the invited email; another email (with the demo's "Accept as the Client"); a venue member refused; signed out; accepted; used; expired (with the venue contact); revoked or replaced; an unknown link.
+- [x] Tests: domain, mock (security cases included) and page tests; both pages in the venue accessibility checks; a browser flow that resends, opens the link, accepts and checks the old link no longer works.
+
+### Phase 29 — The shared event, two sides (mockups #13–17, #19; #18)
+
+Split in two, like Phase 25: **29a, the venue side** (done), then **29b, the client side**.
+
+**29a: the venue side (#15 venue, #17, #18, #19)**
+
+- [x] Venue roles reach the event pages:
+  - `EventAccess.role` and `EventAccessInfo.role` take any role (`AnyEventRole`);
+  - `EventAccessInfo.venue` names the venue, its contacts, the space, the status and the client;
+  - `isVenueSide` / `isClientSide` in `domain/roles.ts`, mirrored to the backend.
+- [x] The demo gives venue members `VENUE_OWNER` / `VENUE_MANAGER` on their venue's events (and the client team its roles). Personal memberships and the demo's role switcher don't apply there. Checks use `assertRoleCan` with that role.
+- [x] Privacy (D120): the venue reads guests without phones. It is refused the unknown answers, RSVP settings and message template, values, previews and history. The dashboard's activity leaves out sends. The seating export drops the phone column (`SEATING_EXPORT_COLUMNS_WITHOUT_PHONE`).
+- [x] Shell: Open Event on the venue's cards; no RSVP or Messages in the sidebar; the selector lists the venue's events; Back to My Events returns to the venue; no demo role switcher on a venue event.
+- [x] Dashboard (#19):
+  - the status, date, space and maximum under the title;
+  - one Warnings section: waiting for the client (with Manage Client), tables over capacity (with the client-seating note and Open Event Layout), people without a table, over the maximum;
+  - the venue's quick actions (Edit Event Layout, View Guests, Seating Export, Manage Client) and the privacy note.
+- [x] Guests (#17): the managed-by-client note with phones hidden, the venue's six KPIs, name/expected/confirmed/status/table/group only, filters without "invitation", no add/import/export/selection/details/unknown tab, and Seating Export.
+- [x] Permissions (#15, venue): the client card and both teams in the event; the Phase 28 address redirects there, and the card's Client link opens it.
+- [x] Event Layout (#18) and Event Settings already follow the actions (Phase 24): tables and map editable, seating view-only; schedule fields editable, name, photo and guest settings read-only.
+- [x] Tests: access, privacy and refusal tests in the demo; page tests; the venue event pages in the accessibility checks (EN/HE/PT, desktop and phone).
+
+**29b: the client side (#13, #14, #15 client, #16, #23)**
+
+- [x] The venue/client switcher (#23), brought forward from Phase 31 (owner, 2026-11-28):
+  - `DemoControl.getViewAs` / `setViewAs`; while viewing as the client, the demo's current user is the client lead of the venue's first shared event (Dana Levi; Ana Souza in Brazil);
+  - a "View as" select beside Reset Demo, and a banner with a switch button (on venue pages for the owner, everywhere for the client);
+  - switching stays on the shared event, and otherwise opens the client's event, or returns to My Events.
+- [x] The client's My Events (#13): their venue event with "Managed by", the space and venue, and Client Lead. The sidebar selector names the manager (the space, for the venue).
+- [x] Event Settings (#14): Venue Details as text, with the venue's email and phone and "Maintained by"; Your Settings (name, photo) and the guest settings editable.
+- [x] Event Layout (#16): "Managed by" with "The room and tables are arranged by …", View mode only, seating active, the client's own subtitle and hints.
+- [x] Dashboard: "Managed by" with the date, space and maximum under the title.
+- [x] Permissions (#15, client): the lead's team (Client Lead, Editors, Viewers, pending), Invite User, Change Role and Remove, with search and a role filter; the venue's team read-only with the privacy note. `VenuesService.getClientTeam`, `inviteToClientTeam`, `changeClientTeamRole` and `removeFromClientTeam`, checked by the event role (D121).
+- [x] Tests: the switcher, the client's reads and refusals, the team operations (lead, Editor, the venue refused); page tests; the client's pages in the browser accessibility checks.
+
+### Phase 30 — Changes that affect the client (mockup #20; #21)
+
+- [x] Rules (`domain/venues.ts`): `VenueNotice` (table removed, table over capacity, details changed), `isNoticeOpen` (an action closes when the table fits or its guests have seats or the client handled it; news when read), `overCapacity`, `noticeSeverity`, `validateVenueNote` (D122).
+- [x] Demo: in a venue event, `tables.update` with fewer chairs than the people seated and `tables.remove` of a table with guests need `acknowledgeSeated` and take an optional note; fewer chairs keep the guests (over capacity), removing unseats them. The venue's change of date, address or maximum records a normal notice. Notices are recorded once a client joined. `VenuesService.listNotices`, `markNoticesRead`, `handleNotice`.
+- [x] Venue (#20): the edit and delete dialogs show who is affected, what happens, the optional note and the "I understand" box; the action waits for the box. "Client notified · waiting for a fix" on the table.
+- [x] Client (#21): red "Action needed" banners on the Dashboard and Event Layout with the note, Fix Seating (opens the table) and, for a removed table, "I've Handled It"; news with Mark as Read on the Dashboard. In the bell, actions pinned in red and counted until fixed.
+- [x] Tests: rules, demo operations (acknowledgement, notices, closing, the venue refused), page tests, and a browser flow from the venue's warning to the client's banner with accessibility checks.
+- [ ] Later (backend): the "Action needed" email (mockup #25).
+
+### Phase 31 — Demo entry and landing (mockups #22–24)
+
+- [x] "Try Demo" with venues on asks "I'm planning my event" or "I own a venue" (#22, `DemoChooseDialog`). Both open the same sample data; the choice decides where the demo starts: My Events, or `/venues`, which opens the user's first venue (`VenueHome`). `enterDemo(landing)` and the signed-out guard carry the address. Without venues, Try Demo opens the demo as before.
+- [x] The landing page's "For Venues" section (#24, `ForVenuesSection`): the header link and the hero's "Do you run a venue?", the dark hero with a drawn preview, What You Get, Who Does What, How It Works and Try the Venue Demo. No pricing (D111).
+- [x] `Backend.venuesAvailable` (from the demo's venues) tells the signed-out landing page.
+- [x] Tests: the landing with and without venues, both choices, `/venues`; the venue demo's persistence across a reload, Reset Demo (back to the owner), no network request, and isolation between browsers; the landing page and the dialog in the browser accessibility checks.
+- (The venue/client switcher, #23, was brought forward to Phase 29b.) Venue demo isolation, reset and persistence tests.
+
+### Phase 32 — Demo review and release
+
+- [ ] Owner clicks through the whole venue → client flow, in EN/HE/PT, desktop and phone.
+- [ ] Merge `v2_ui_demo` into `main`; turn `VITE_VENUES_ENABLED` on for Netlify; check the live demo.
+
+### Phase 33+ — Backend (after the demo; D116)
+
+- [ ] Server side of the permission split, with the matrix test.
+- [ ] Database migration that only adds; existing events become personal; tested on a database with today's data shapes.
+- [ ] Organization, member, space and template APIs, with cross-organization tests.
+- [ ] Event creation that copies the layout in one transaction.
+- [ ] Client invitations with `EmailToken`-style links and the email from mockup #11 in EN/HE/PT.
+- [ ] The venue/client split enforced on every endpoint, with allowed-field tests (no phones to the venue).
+- [ ] Notifications, including the venue's changes as "Action needed" notices (Phase 30).
+- [ ] The "Action needed" email to the client (mockup #25, to be designed first) in EN/HE/PT, sent with the in-app notice; it needs the email provider (O-H1).
+- [ ] Switch the frontend to the real API.
+- [ ] Release: blocked on O-H1 (hosting and email). Back up before migrating.
 
 ---
 
@@ -689,7 +961,7 @@ Owner decisions 2026-10-16 (D101): AWS Free plan, one t4g.small in Frankfurt; th
 - [ ] WhatsApp Business API, actual delivery/read/failure tracking and automated reminders.
 - [ ] RSVP configurable deadline before event start.
 - [ ] Individual attendee identities and split groups across tables.
-- [ ] Per-seat assignment and venue templates.
+- [ ] Per-seat assignment. (Venue templates: V2.2, Phases 22+.)
 - [ ] Translation of organizer-written RSVP texts, guest-facing languages beyond English and Hebrew, and guest-specific invitation URLs.
 - [ ] Advanced analytics, audit history, reusable event templates.
 - [ ] Server-backed expiring demos only if browser-local Demo Mode proves insufficient.
@@ -849,7 +1121,7 @@ Done:
 - Domain layer (frontend/src/domain): models, shared error codes, and rules for phone normalization, event validation and time zones, the permission matrix, guests (create, edit, soft-delete, restore), RSVP, seating, dashboard metrics and warnings, recent activity, message rendering and export rows.
 - Service contracts for session, events, guests, unknown guests, RSVP, messages, tables, permissions, dashboard and demo control; a reusable contract test suite.
 - Seeded demo generator: six events (four upcoming, two past, one in Hebrew), 424 guests, the demo user as Owner, Admin and Viewer in different events, and every required state present. Stored size about 374 KB.
-- Mock provider enforcing the rules in the data layer, with browser persistence, dataset versioning, reset, simulated role (Owner, Admin, Viewer, Super User), simulated WhatsApp send, and simulated delay and failure through the address (?demoDelay=, ?demoFail=).
+- Mock provider enforcing the rules in the data layer, with browser persistence, dataset versioning, reset, simulated role (Owner, Admin, Viewer; Super User removed from the demo in D124), simulated WhatsApp send, and simulated delay and failure through the address (?demoDelay=, ?demoFail=).
 - Provider chosen once at the application boundary; `api` shows a not-available page.
 - Application frame now shows real data: event selector, user, role icon, Permissions only for Owner and Admin. Demo Mode badge, role switcher and Reset Demo with confirmation, in English and Hebrew. Placeholder pages show the read-only notice for Viewers and past events.
 Validation: from frontend/ — `npm run typecheck`, `npm run lint`, `npm run format:check` clean; `npm run test:coverage` 429 passed, coverage 97.41% statements, 92.39% branches, 96.62% functions, 97.37% lines; `npm run test:e2e` 94 passed, 12 skipped by design (tests that apply to only one of the two layouts), zero axe violations; `npm run build` succeeded. Checked by hand with a script: the `api` provider shows the not-available page and writes nothing to browser storage. Screenshots of the frame with demo data and the reset dialog, desktop and phone, English and Hebrew, reviewed by the agent.
@@ -1477,4 +1749,153 @@ Validation: frontend typecheck, lint, format; unit 1315 passed (new: `limits.tes
 Next: owner review.
 ```
 
+```text
+2026-11-27 — Phase 22 (V2.2 Step A) — V2.2 mockups filed and documented.
+- Removed the 3 early drafts of #2.
+- Moved 19 HTML mockups to resources/mockups/v2/html/.
+- Took PNGs of every mockup state at 1440px and 390px (134 images, mockup-state bar hidden) into resources/mockups/v2/.
+- Mapped them in resources/mockups/README.md.
+- Wrote D111–D118, the V2.2 terms and O-H1 in docs/DOMAIN.md, PRD §20, FUTURE_FEATURES "Venues (after V2.2)", MOCKUP_NOTES "V2.2 venue mockups", and these PLAN phases.
+Validation: every PNG and HTML file named in resources/mockups/README.md exists (script check); no reference to the deleted drafts remains outside the history notes; PNGs spot-checked by eye (switcher open, space dialog on a phone, delete warning, client Tables on a phone). No product code changed, so no test run was needed.
+Mockups reviewed: all 19 pages in resources/mockups/v2/html/.
+Follow-ups/risks: O-H1 (hosting and email) is open and blocks only the backend release. Two mockup items are not built as drawn: the PDF export (#17), and the step-3 wording (#9).
+Next: Phase 23, the safety net.
+```
+
+```text
+2026-11-27 — Phase 23 (V2.2 Step A2) — Safety net. Merged as PR #41.
+- Tests workflow on every pull request.
+- Backend coverage minimum.
+- Vulnerable dependencies fixed; the audit blocks.
+- Inter installed for the browser tests on Linux.
+Validation: all local checks and the GitHub run green.
+Follow-ups/risks: requiring "All tests passed" before merging is still the owner's choice (v2_ui_demo now; main needs a decision because of the Version workflow).
+```
+
+```text
+2026-11-27 — Phase 24 (V2.2 Step B, demo part) — Permissions split into actions; every page asks for its own.
+- domain/permissions.ts: specific actions, the ROLE_ACTIONS table (personal + venue/client roles), assertRoleCan/roleCan, eventUpdateActions.
+- domain/access.ts: canPerform replaces canEditEvent; the permission helpers use the table.
+- Pages: Event Settings, Event Layout, Guests, Messages, RSVP Settings, the event card, EditGate.
+- Mock services: each operation checks its action.
+- Backend: domain/ copy updated (sameAsFrontend); backend services unchanged and still check EDIT until Phase 33.
+Validation:
+- frontend: lint, typecheck, format, test:coverage (1534 passed, 219 new; 95.3% statements);
+- backend: lint, typecheck, format, test:coverage (1122 passed, the same 219 through the shared copy; 96.3% lines);
+- test:api 65 passed / 2 skipped;
+- Playwright desktop + mobile + email 528 passed / 32 skipped, as before. The matrix test compares 170 role × action × event-state cases with a frozen copy of the earlier rules.
+Mockups reviewed: none (no visible change).
+Follow-ups/risks: the actor carries only personal roles; Phase 25 gives it the venue and client roles when venue events exist in the demo.
+Next: Phase 25, the venue workspace.
+```
+
+```text
+2026-11-27 — Phase 25a (V2.2) — Venue data, workspace switcher, venue My Events (mockups #1, #2).
+- domain/venues.ts and its tests.
+- VenuesService contract, with services.venues null for real accounts.
+- mock/mockVenues.ts.
+- Demo venues per market in generator.ts (dataset version 10).
+- WorkspaceSwitcher in the shell; VenueLayout and the /venues/:organizationId/events route.
+- features/venues: VenueEventsPage and VenueEventCard.
+- EN/HE/PT texts; VITE_VENUES_ENABLED (off by default).
+- Venue events stay out of the personal My Events and the demo's event limit.
+Validation:
+- frontend: lint, typecheck, format, build, test:coverage (1571 passed, 95.2% statements);
+- backend unit: 818 passed (no backend change);
+- test:api 65 passed / 2 skipped;
+- Playwright: all projects, including the new venues-desktop and venues-mobile (13 venue tests in EN/HE/PT: switcher, filters across a reload, not found, axe, no sideways scroll at 320px). 540 passed / 33 skipped / 1 failed: the mobile guests "filters … across a reload" test. It passed 5 of 5 times when run alone, so it is flaky under the load of the extra dev server, unrelated to venues.
+Mockups reviewed: resources/mockups/v2/02_venue_events*.png, desktop and phone, EN and HE screenshots compared.
+Follow-ups/risks: Open Event on venue events waits for Phase 29; Create Event for Phase 27. Watch the flaky guests test on GitHub.
+Next: Phase 25b, spaces, team and settings.
+```
+
+```text
+2026-11-28 — Phase 25b (V2.2) — Spaces, layouts list, team and settings (mockups #3, #4, #5, #7; #8 without a mockup).
+- domain/venues.ts: templates and their figures, space and settings validation, team rules.
+- VenuesService: the 25b operations; mock/mockVenues.ts implements them.
+- Demo data: templates per space, an empty space, an archived space, members with join dates, a pending invitation (dataset version 11).
+- Pages under /venues/:organizationId: spaces, spaces/:spaceId, team, settings (Owner only).
+- SpaceDialog; LayoutPreview; SpaceCover; the photo field takes a label and a placeholder.
+- EN/HE/PT texts.
+Validation:
+- frontend: lint, typecheck, format, build, test:coverage (1615 passed; 95.1% statements; every venue file above 80% of statements, space details 79.5% of branches);
+- backend unit: 818 passed (no backend change);
+- test:api: 65 passed / 2 skipped;
+- Playwright venue projects alone: 47 passed (axe and no sideways scroll on every venue page in EN/HE/PT, desktop and phone; creating a space; the Manager's view). The full local Playwright run was not usable: the computer slept, so the run took 1.5 h and 28 unrelated tests timed out. The pull request's GitHub run is the check.
+Mockups reviewed: resources/mockups/v2/03_*, 05_*, 07_* (desktop and phone), compared with screenshots.
+Follow-ups/risks: Edit layout and Add Layout wait for Phase 26; Create Event from This Layout for Phase 27; the Team mockup's Events Created column is not built (MOCKUP_NOTES).
+Next: Phase 26, the layout template editor.
+```
+
+```text
+2026-11-28 — Phase 26 (V2.2) — Layout template editor (mockup #6).
+- The plan editor (ArrangementTab) and the table dialog work through LayoutSource and TableSaver; events are unchanged.
+- Templates gain a floor picture and a version, with conversions to and from a plan.
+- VenuesService: get, create, rename, save the plan, and add/update/remove tables.
+- LayoutTemplatePage and TemplateNameDialog; Edit and Add Layout turned on.
+- EN/HE/PT texts, including guest-free plan hints.
+Validation:
+- frontend: lint, typecheck, format, build;
+- unit: 1634 of 1635 passed. The failure is entry.test "returns to the landing page after 12 hours", which passed 3/3 alone and in every earlier full run, so it's a timing flake under load. That includes 9 editor page tests, 3 conversion tests and 4 template-operation tests;
+- the Event Layout tests (49) passed unchanged.
+- Playwright: the venue projects couldn't start locally, because port 5174 is held by a dev server running since 08:10 (likely the owner's, so it was left running). The PR's GitHub run is the check. New e2e: the editor in the accessibility/fit checks, and creating a layout, adding a table, placing it, saving, and reloading.
+Mockups reviewed: resources/mockups/v2/06_* (desktop), compared with screenshots in View and Edit modes.
+Follow-ups/risks: Export Tables and "edited by" not built (MOCKUP_NOTES). Create Event from This Layout is Phase 27.
+Next: Phase 27, the create-venue-event wizard.
+```
+
 **Do not claim a phase is complete merely because files were written or a screenshot looks correct.**
+
+```text
+2026-11-28 — Phase 27 (V2.2) — The create-venue-event wizard (#9): space → layout → details → review, with the same-day warning and an optional client email. The event gets its own copy of the layout (copyTemplateToEvent) and the space's address, zone and maximum people.
+Validation: lint, typecheck, format, build; unit tests for the domain, the mock and the page; the venue Playwright tests (desktop and phone) against a local venues dev server, 68 passed.
+Mockups reviewed: 09_venue_create_event (steps 1–4), desktop and phone, EN/HE.
+Follow-ups/risks: the calendar's "dots mark booked days" and the generated-cover colour choice are not built (MOCKUP_NOTES). Phase 26's CI failed twice on a phone Guests test that was already flaky before it (1 in 3 locally on the earlier code): the page-size menu was opened while the filtered list redrew. The test now waits for the filtered count; 10/10 alone and 51/51 for the whole file.
+Next: Phase 28 — client invitation in the demo (#10, #12).
+```
+
+```text
+2026-11-28 — Phase 28 (V2.2) — The client invitation in the demo (#10, #12): the venue's client card in every status with Invite, Resend, Invite a Different Client and Revoke, the client and venue teams, and the accept page in every state. Links are random, work once, expire after 7 days and stop when replaced.
+Validation: lint, typecheck, format; unit tests 1676 passed; the venue Playwright tests (desktop and phone, EN/HE/PT accessibility) against a local venues dev server, 76 passed.
+Mockups reviewed: 10_venue_event_client_* (awaiting, sent, expired, joined, past), 12_venue_accept_invitation_* (all states), desktop and phone, EN/HE.
+Follow-ups/risks: the client card sits on its own venue page until Phase 29 brings the event's pages to the venue; the accepted client can't open the event until then. The signed-out state can't show the event until the backend gives the link a public read.
+Next: Phase 29 — the shared event, two sides (#13–17, #19; #18).
+```
+
+```text
+2026-11-28 — Phase 29a (V2.2) — The venue opens its events: venue roles through the event pages, the Dashboard warnings (#19), the read-only Guests without phones (#17), the client card on Permissions (#15), Layout and Settings by action (#18). The venue never reads phones, messages, RSVP settings or unknown answers (D120).
+Validation: lint, typecheck, format, build; unit tests 1696 passed; backend domain tests 779 passed (mirrored roles/access/exports); the venue Playwright tests (desktop and phone, EN/HE/PT accessibility) against a local venues dev server, 101 passed.
+Mockups reviewed: 15_event_permissions_venue_owner, 17_venue_event_guests_*, 19_venue_event_dashboard_*, desktop.
+Follow-ups/risks: the per-table detail rows in the over-capacity warning and "Last change by the client" are not built; the status column still shows "Not Sent". Phase 29b is the client side.
+Next: Phase 29b — the client side (#13, #14, #15 client, #16).
+```
+
+```text
+2026-11-28 — Phase 29b (V2.2) — The client side: the venue/client switcher in the demo (#23, brought forward from Phase 31), the client's My Events with "Managed by" (#13), Event Settings with the venue's details as text (#14), Event Layout with seating only (#16), and the lead's own team on Permissions (#15, D121).
+Validation: lint, typecheck, format, build; unit tests 1716 passed; the venue Playwright tests (desktop and phone, EN/HE/PT accessibility, including the client's pages) against a local venues dev server, 102 passed.
+Mockups reviewed: 13_client_venue_event_card, 14_client_event_settings, 15_event_permissions_client_lead/editor, 16_client_event_layout_*, 23_demo_venue_switcher_*, desktop.
+Follow-ups/risks: the client's personal events (e.g. "Dana's 30th Birthday" in #23) aren't in the demo; the RSVP page language isn't on the client's Event Settings (it stays on RSVP). The backend is Phase 33+.
+Next: Phase 30 — changes that affect the client (#20; #21).
+```
+
+```text
+2026-11-28 — Phase 30 (V2.2) — Changes that affect the client (#20, #21; D114 revised, D122): fewer chairs keep guests seated and mark the table over capacity; deleting a table unseats its guests; both need "I understand" and may carry a note. The client gets an "Action needed" notice (bell, Dashboard, Layout) that stays until the seating is fixed; date/address/maximum changes are normal notices.
+Validation: lint, typecheck, format, build; unit tests 1737 passed; the venue Playwright tests (desktop and phone, EN/HE/PT accessibility, the new warning and banner) against a local venues dev server, 104 passed. A bell crash with venues off was caught by the full suite and fixed before the PR.
+Mockups reviewed: 20_venue_delete_table_warning_*, desktop.
+Follow-ups/risks: the "Action needed" email (mockup #25, to design) waits for the backend and the email provider (O-H1).
+Next: Phase 31 — demo entry and landing (#22, #24).
+```
+
+```text
+2026-11-28 — Phase 31 (V2.2) — Demo entry and landing (#22, #24): with venues on, Try Demo asks which demo (both open the same sample data; the choice is where it starts), and the landing page has a "For Venues" section with Try the Venue Demo. Venue demo persistence, reset, no-network and isolation tests.
+Validation: lint, typecheck, format, build; unit tests 1747 passed; the venue Playwright tests (desktop and phone, including the landing page and the dialog, signed out) against a local venues dev server, 108 passed. The suite caught the sign-in/sign-up demo links passing a click to enterDemo; fixed.
+Mockups reviewed: 22_demo_choose_*, 24_landing_page_venues_*, desktop and phone.
+Follow-ups/risks: "Demo Mode · Venue" on the badge is not shown (one demo holds both); the sample cards in #22 are worded without named events, which differ by market.
+Next: Phase 32 — demo review and release (owner clicks through EN/HE/PT, desktop and phone).
+
+2026-11-29 — Phase 31 fix — The owner found "I own a venue" landing on Page not found: a demo left in the client's view (#23) after Log out came back as the client, who has no venue. Entering the demo now starts again as the demo user.
+Validation: lint, typecheck; unit tests 1748 passed (a new test fails without the fix); reproduced and checked in a browser against the local venues server.
+
+2026-11-29 — Demo: Super User removed (D124) — Super User is internal; the demo's Simulated role offers Owner, Admin and Viewer only, refuses Super User, and a demo saved with it goes back to the user's own role. Super User is experienced with a real account (`npm run super-user`). Tests of what a Super User sees now start from a Super User account.
+Validation: see the pull request.
+```

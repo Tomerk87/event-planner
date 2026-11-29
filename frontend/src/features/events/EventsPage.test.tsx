@@ -6,8 +6,10 @@ import {
   createTestServices,
   DEMO_EVENTS,
   renderApp,
+  TEST_NOW,
 } from '../../test/renderApp.tsx'
 import { DEMO_LIMITS } from '../../services/mock/mockServices.ts'
+import { superUserPersistence } from '../../test/superUser.ts'
 import { change } from '../../test/controls.ts'
 
 const WEDDING = 'Maya & Daniel’s Wedding'
@@ -264,9 +266,10 @@ describe('My Events', () => {
     ])
   })
 
-  it('offers duplicate and delete everywhere to a simulated Super User, and nowhere to a Viewer', async () => {
-    const services = createTestServices()
-    await services.demo?.setRole('SUPER_USER')
+  it('offers duplicate and delete everywhere to a Super User, and nowhere to a Viewer', async () => {
+    const services = createTestServices({
+      persistence: superUserPersistence(TEST_NOW),
+    })
     await openEvents('/events', services)
 
     expect(

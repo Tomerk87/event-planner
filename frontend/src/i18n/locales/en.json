@@ -36,7 +36,12 @@
   "roles": {
     "OWNER": "Owner",
     "ADMIN": "Admin",
-    "VIEWER": "Viewer"
+    "VIEWER": "Viewer",
+    "VENUE_OWNER": "Venue Owner",
+    "VENUE_MANAGER": "Venue Manager",
+    "CLIENT_LEAD": "Client Lead",
+    "CLIENT_EDITOR": "Editor",
+    "CLIENT_VIEWER": "Viewer"
   },
   "eventSelector": {
     "label": "Current event: {{name}}. Switch event",
@@ -108,8 +113,7 @@
     "simulate": {
       "OWNER": "Simulate Owner",
       "ADMIN": "Simulate Admin",
-      "VIEWER": "Simulate Viewer",
-      "SUPER_USER": "Simulate Super User"
+      "VIEWER": "Simulate Viewer"
     },
     "reset": "Reset Demo",
     "resetTitle": "Reset the demo?",
@@ -121,7 +125,18 @@
       "lifetime": "A demo lasts 3 days, so its sample data was cleared. Try Demo starts a fresh one.",
       "idle": "The demo was not used for 12 hours, so its sample data was cleared. Try Demo starts a fresh one."
     },
-    "endsAt": "The demo ends on {{date}} at {{time}}, or after 12 hours without activity."
+    "endsAt": "The demo ends on {{date}} at {{time}}, or after 12 hours without activity.",
+    "viewAs": {
+      "label": "View the venue demo as",
+      "self": "View as {{name}} (venue owner)",
+      "client": "View as {{name}} (client)",
+      "asClientTitle": "You’re viewing as the client ({{name}})",
+      "asClientBody": "You are {{name}}. {{venue}} arranges the room and tables; you manage guests, RSVP, messages and seating.",
+      "asSelfTitle": "You’re viewing as the venue owner",
+      "asSelfBody": "You are {{name}}, owner of {{venue}}. Switch to see what {{client}} sees.",
+      "switchSelf": "View as venue owner",
+      "switchClient": "View as {{name}}"
+    }
   },
   "errors": {
     "UNAUTHENTICATED": "Your session has ended. Please sign in again.",
@@ -206,6 +221,119 @@
         "second": "Idan Maroz",
         "third": "Tali Sharvit",
         "fourth": "Omer Galron"
+      }
+    },
+    "choose": {
+      "title": "Try the Demo",
+      "lead": "Which describes you best? We’ll open a demo with sample data that fits.",
+      "new": "New",
+      "start": "Start Demo",
+      "safe": "Sample data only. Nothing is saved or sent.",
+      "switchNote": "Both open the same sample data. You can move between your events and the venue at any time from the sidebar.",
+      "event": {
+        "title": "I’m planning my event",
+        "who": "For couples, families and event organizers",
+        "point1": "Guest list and WhatsApp invitations",
+        "point2": "Public RSVP page and live dashboard",
+        "point3": "Floor plan with tables and seating",
+        "sample": "Opens My Events, with sample events"
+      },
+      "venue": {
+        "title": "I own a venue",
+        "who": "For venue owners and event managers",
+        "point1": "Spaces and table layouts for your venue",
+        "point2": "Create events and share each one with a client",
+        "point3": "See every event as the venue or as the client",
+        "sample": "Opens a sample venue, with spaces and events"
+      }
+    },
+    "venues": {
+      "link": "For Venues",
+      "ask": "Do you run a venue?",
+      "askLink": "See Event Planner for venues",
+      "tag": "For Venues",
+      "title": "Your room, your tables. Your clients handle the guests.",
+      "lead": "Set up your spaces and table layouts once. Create each event from them and share it with your client, who runs the guest list, RSVPs and seating on the layout you control.",
+      "point1": "Spaces and table layouts you reuse for every event",
+      "point2": "One invitation gives the couple their own event to manage",
+      "point3": "Live attendee counts and seating, so your team plans with real numbers",
+      "try": "Try the Venue Demo",
+      "how": "How It Works",
+      "note": "Sample venue, no sign-up. Nothing is saved or sent.",
+      "picture": {
+        "venue": "Sample venue",
+        "chairs": "chairs",
+        "confirmed": "confirmed",
+        "events": "upcoming events",
+        "event": "A wedding in the Main Hall"
+      },
+      "get": {
+        "kicker": "What You Get",
+        "title": "Everything a venue needs to run events with its clients",
+        "lead": "The same Event Planner your clients use, with a workspace for your venue on top.",
+        "spaces": {
+          "title": "Spaces and Layouts",
+          "body": "Add each hall or garden with its capacity, and save table layouts on a real floor plan: tables, chairs, stage, bar and entrance."
+        },
+        "events": {
+          "title": "Events in a Few Steps",
+          "body": "Pick a space and a layout, set the date and time, and the event is ready with every table already in place."
+        },
+        "share": {
+          "title": "Share with Your Client",
+          "body": "Invite the couple by email. They accept and get the event as their own: guests, RSVP, WhatsApp messages and seating."
+        },
+        "room": {
+          "title": "You Keep the Room",
+          "body": "Clients can’t move or delete your tables. If you change the layout, Event Planner tells you exactly which seated guests are affected."
+        },
+        "numbers": {
+          "title": "Live Numbers",
+          "body": "See confirmed attendees and seating for every event, so catering and staffing are based on real answers."
+        },
+        "team": {
+          "title": "Your Team",
+          "body": "Invite your event managers to the venue workspace. They see every space and every event."
+        }
+      },
+      "roles": {
+        "kicker": "Who Does What",
+        "title": "Clear roles on every event",
+        "lead": "Nobody steps on anybody’s work. Each side sees what the other changed.",
+        "venue": {
+          "title": "The venue",
+          "point1": "Spaces, table layouts and the floor plan",
+          "point2": "Event date, time and maximum attendees",
+          "point3": "Confirmed attendees and seating, to plan the evening",
+          "note": "Guest phone numbers stay private to the client."
+        },
+        "client": {
+          "title": "The client",
+          "point1": "Guest list and WhatsApp invitations",
+          "point2": "Public RSVP page and live dashboard",
+          "point3": "Seating every guest party at your tables",
+          "note": "The room and tables are arranged by the venue."
+        }
+      },
+      "steps": {
+        "kicker": "How It Works",
+        "title": "From empty hall to seated guests in three steps",
+        "step1": {
+          "title": "Set up your spaces",
+          "body": "Add your halls and gardens, then draw their table layouts once."
+        },
+        "step2": {
+          "title": "Create the event",
+          "body": "Choose a space and layout, and set the date. The tables come with it."
+        },
+        "step3": {
+          "title": "Invite your client",
+          "body": "The couple accepts by email and starts adding guests and seating them."
+        }
+      },
+      "cta": {
+        "title": "See it with a sample venue",
+        "body": "Explore a sample venue as its owner, then switch to the client’s view of one of its weddings."
       }
     }
   },
@@ -301,7 +429,9 @@
       "maxAttendees": "{{formatted}} maximum attendees",
       "confirmed": "{{formatted}} confirmed",
       "capacity": "{{formatted}} capacity",
-      "attendance": "Confirmed attendees of {{name}}"
+      "attendance": "Confirmed attendees of {{name}}",
+      "managedBy": "Managed by {{venue}}",
+      "venuePlace": "{{space}}, {{venue}}"
     },
     "create": {
       "action": "Create Event",
@@ -521,7 +651,8 @@
     },
     "search": {
       "label": "Search guests",
-      "placeholder": "Search by name, phone number or invitation name…"
+      "placeholder": "Search by name, phone number or invitation name…",
+      "placeholderVenue": "Search by guest or invitation name…"
     },
     "filters": {
       "rsvp": "RSVP Status",
@@ -1014,6 +1145,42 @@
         "rotate": "Rotate",
         "reset": "Reset Picture"
       }
+    },
+    "client": {
+      "arranged": "The room and tables are arranged by {{venue}}.",
+      "hint": "Drag to look around; zoom with the buttons or a trackpad pinch. Select a table to see and seat its guests.",
+      "hintTouch": "Drag to look around and pinch to zoom. Tap a table to see and seat its guests.",
+      "subtitle": "Seat your guests at the tables and see the room plan."
+    },
+    "venueWarning": {
+      "delete": {
+        "title": "Table {{number}} has {{parties}} guest parties ({{people}} people).",
+        "body": "They will become unassigned and {{client}} will be notified.",
+        "listTitle": "Guests Who Will Lose Their Seats",
+        "chairs": "Its chairs are removed. Only these guests lose their seats; everyone else stays where they are.",
+        "notified": "{{client}} gets an “Action needed” notice in the bell and on their Dashboard, and can seat these guests at another table.",
+        "confirm": "I understand that {{parties}} guest parties ({{people}} people) will lose their seats.",
+        "confirmHint": "This can’t be undone. Re-creating the table won’t seat them again.",
+        "done": "Table {{number}} was deleted. {{parties}} guest parties ({{people}} people) are now unassigned, and {{client}} was notified."
+      },
+      "shrink": {
+        "title": "Table {{number}} will have {{people}} people on {{chairs}} chairs: {{over}} over capacity.",
+        "body": "Nobody loses a seat. The table is marked over capacity until {{client}} moves guests, or you add chairs.",
+        "listTitle": "Guests Seated at This Table",
+        "chairs": "The table keeps its guests and shows as over capacity on the plan, the table list and your Dashboard.",
+        "notified": "{{client}} gets an “Action needed” notice in the bell and on their Dashboard until the table fits again.",
+        "confirm": "I understand that table {{number}} will be over capacity by {{over}}.",
+        "confirmHint": "You can add the chairs back at any time; the notice closes when the table fits.",
+        "done": "Table {{number}} now has {{chairs}} chairs for {{people}} people. {{client}} was notified."
+      },
+      "people_one": "{{formatted}} person",
+      "people_other": "{{formatted}} people",
+      "onlyThisEvent": "Only this event changes. The space’s layout template stays as it is.",
+      "note": "Note to the client (optional)",
+      "noteHint": "Shown to {{client}} with the notice. Up to {{max}} characters.",
+      "checkToDelete": "Check the box to delete.",
+      "waitingTitle": "Client notified · waiting for a fix",
+      "waitingBody": "{{client}} was told this table is {{over}} over capacity. It shows here until the table fits again."
     }
   },
   "messages": {
@@ -1167,6 +1334,25 @@
       "warnings": "Capacity warnings never block saving. They appear when confirmed attendance exceeds the maximum, or when the number of seats differs from it.",
       "date": "The event's date and time can be changed only to a time in the future.",
       "roles": "Owners and Admins can change the event. Viewers can view it and download exports."
+    },
+    "yours": {
+      "title": "Your Settings",
+      "subtitle": "You can change these at any time.",
+      "nameHint": "Shown to guests on the RSVP page and in your messages."
+    },
+    "venue": {
+      "title": "Venue Details",
+      "subtitle": "The date, place and size of your event.",
+      "maintained": "Maintained by {{venue}}. Contact them to change it.",
+      "maintainedBody": "These details are set by the venue for everyone planning this event.",
+      "dateTime": "Date and Time",
+      "timeZone": "Time zone: {{zone}}",
+      "space": "Space",
+      "address": "Address",
+      "addressNote": "Shown to guests on the RSVP page, with links to Google Maps and Waze.",
+      "maxAttendees": "Maximum Attendees",
+      "people_one": "{{formatted}} person",
+      "people_other": "{{formatted}} people"
     }
   },
   "permissions": {
@@ -1468,5 +1654,780 @@
       "accessRemoved": "{{actor}} removed your access to {{event}}.",
       "unknownRsvp": "New RSVP answers from phones not on the guest list wait for review in {{event}}."
     }
+  },
+  "workspace": {
+    "label": "Workspace: {{name}}. Switch workspace",
+    "switch": "Switch workspace",
+    "personal": "Personal",
+    "personalHint": "Your own events",
+    "venueHint": "Venue · {{role}}",
+    "current": "Current workspace"
+  },
+  "venueRoles": {
+    "VENUE_OWNER": "Owner",
+    "VENUE_MANAGER": "Manager"
+  },
+  "venueNav": {
+    "label": "Venue navigation",
+    "spaces": "My Spaces",
+    "team": "Team",
+    "settings": "Settings"
+  },
+  "venueEvents": {
+    "subtitle": "Create events in your spaces and share each one with your client.",
+    "allSpaces": "All spaces",
+    "spaceFilter": "Space",
+    "status": {
+      "AWAITING_CLIENT": "Awaiting client",
+      "INVITATION_SENT": "Invitation sent",
+      "INVITATION_EXPIRED": "Invitation expired",
+      "CLIENT_JOINED": "Client joined",
+      "PAST": "Past"
+    },
+    "space": "Space:",
+    "client": "Client: {{name}}",
+    "awaitingClient": "Awaiting client",
+    "note": {
+      "INVITATION_SENT": "Invitation sent on {{date}}. Guests appear once the client accepts.",
+      "INVITATION_EXPIRED": "Invitation expired on {{date}}. Resend it from the event’s Permissions page.",
+      "AWAITING_CLIENT": "No client invited yet. Invite one from the event’s Permissions page."
+    },
+    "empty": {
+      "title": "No events yet",
+      "body": "Events you create in your spaces appear here."
+    },
+    "noMatch": {
+      "title": "No matching events",
+      "body": "Try another search, space or filter."
+    },
+    "manageClient": "Client",
+    "manageClientNamed": "Client: {{name}}"
+  },
+  "venueSpaces": {
+    "title": "My Spaces",
+    "subtitle": "The rooms you rent out. Each space keeps its table layouts, ready for new events.",
+    "create": "Create Space",
+    "tabs": {
+      "label": "Show spaces",
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "search": {
+      "label": "Search spaces",
+      "placeholder": "Search spaces…"
+    },
+    "listLabel": "Spaces",
+    "card": {
+      "maxPeople": "max people",
+      "maxTables": "max tables",
+      "maxTablesHint": "For information only: a layout with more tables only shows a warning.",
+      "notSet": "Not set",
+      "layouts": "layouts",
+      "upcoming": "upcoming events",
+      "next": "Next:",
+      "noLayouts": "No layouts yet. Draw one before creating events here.",
+      "open": "Open Space",
+      "openNamed": "Open Space: {{name}}",
+      "addLayout": "Add Layout",
+      "actions": "Actions for {{name}}",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "photo": "Photo",
+      "archived": "Archived"
+    },
+    "empty": {
+      "title": "No spaces yet",
+      "body": "A space is a room or area you rent out, like a hall or a garden. Add one, draw its tables, and you’re ready to create events in it.",
+      "action": "Create your first space"
+    },
+    "archivedEmpty": {
+      "title": "No archived spaces",
+      "body": "Spaces you archive appear here. You can restore them at any time."
+    },
+    "noMatch": {
+      "title": "No matching spaces",
+      "body": "Try another search."
+    },
+    "archivedDone": "Space archived. Its events keep their details.",
+    "restoredDone": "Space restored."
+  },
+  "spaceDialog": {
+    "createTitle": "Create Space",
+    "editTitle": "Edit Space",
+    "intro": "A room you rent out. After you create it, you can draw its tables.",
+    "editNotice": {
+      "title": "Changes apply to new events",
+      "body": "Upcoming events in this space keep the address and maximum people they were created with. To change one, open it and edit its Event Settings."
+    },
+    "name": "Space Name",
+    "nameHint": "The name your team and clients see, e.g. Main Hall or Garden.",
+    "address": "Address",
+    "addressHint": "Copied to each new event in this space and shown to guests on the RSVP page.",
+    "maxPeople": "Maximum People",
+    "maxPeopleHint": "Between 1 and {{max}}. New events in this space start with this number.",
+    "maxTables": "Maximum Tables",
+    "forInformation": "For information",
+    "maxTablesHint": "Not a limit. A layout with more tables shows a warning; nothing is blocked.",
+    "timeZone": "Timezone",
+    "timeZoneHint": "Event dates and times in this space use this time zone.",
+    "timeZoneNoMatch": "No matching time zone",
+    "save": "Save Changes",
+    "create": "Create Space",
+    "created": "Space created.",
+    "saved": "Space saved.",
+    "errors": {
+      "name": "Enter a name of up to {{max}} characters",
+      "nameDuplicate": "Another space already has this name",
+      "address": "Enter the address",
+      "maxPeople": "Enter a whole number from 1 to {{max}}",
+      "maxTables": "Enter a whole number from 1 to {{max}}, or leave it empty"
+    },
+    "photo": "Space Photo"
+  },
+  "spaceDetails": {
+    "back": "My Spaces",
+    "breadcrumb": "Breadcrumb",
+    "archive": "Archive",
+    "restore": "Restore",
+    "edit": "Edit Space",
+    "archivedNotice": {
+      "title": "This space is archived",
+      "body": "It is hidden from creating events and from the Active list on My Spaces. Its events are not affected."
+    },
+    "kpi": {
+      "maxPeople": "Max People",
+      "people": "people",
+      "maxTables": "Max Tables",
+      "forInformation": "for information",
+      "notSet": "Not set",
+      "layouts": "Layouts",
+      "layoutsUnit": "layouts",
+      "upcoming": "Upcoming Events",
+      "events": "events"
+    },
+    "layouts": {
+      "title": "Layouts",
+      "subtitle": "Saved table arrangements for this room. Each new event gets its own copy, so editing a layout never changes existing events.",
+      "tabsLabel": "Show layouts",
+      "active": "Active",
+      "archived": "Archived",
+      "add": "Add Layout",
+      "listLabel": "Layouts",
+      "empty": {
+        "title": "No layouts yet",
+        "body": "Draw the room and its tables to create events here."
+      },
+      "archivedEmpty": {
+        "title": "No archived layouts",
+        "body": "Layouts you archive appear here. Events made from them keep their own copy."
+      }
+    },
+    "template": {
+      "used": "Upcoming events using it: {{count}}",
+      "unused": "Not used by upcoming events",
+      "tables": "tables",
+      "chairs": "total chairs",
+      "edited": "last edited",
+      "moreChairs": "{{count}} more chairs than max people",
+      "chairsFor": "{{chairs}} chairs for {{people}} people.",
+      "moreTables": "More tables than noted",
+      "tablesNote": "{{tables}} tables; the space notes {{max}} (for information).",
+      "nothingBlocked": "Nothing is blocked.",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "duplicated": "Layout duplicated as “{{name}}”.",
+      "archive": "Archive layout {{name}}",
+      "restore": "Restore layout {{name}}",
+      "archivedDone": "Layout archived.",
+      "restoredDone": "Layout restored.",
+      "createEvent": "Create Event from This Layout",
+      "preview": "Floor plan of {{name}}"
+    },
+    "upcoming": {
+      "title": "Upcoming Events in This Space",
+      "subtitle": "Events keep the copy of the layout they were created from.",
+      "viewAll": "View All in My Events",
+      "caption": "Upcoming events in this space",
+      "columns": {
+        "event": "Event",
+        "date": "Date",
+        "layout": "Layout",
+        "client": "Client",
+        "maxPeople": "Max People",
+        "status": "Status"
+      },
+      "ownCopy": "Own copy",
+      "noLayout": "No layout",
+      "noClient": "No client yet",
+      "empty": "No upcoming events in this space yet."
+    }
+  },
+  "venueTeam": {
+    "subtitle": "Manage who can work in {{name}} and what they can do.",
+    "invite": "Invite Member",
+    "rolesNotice": {
+      "title": "About venue roles",
+      "body": "An Owner can do everything, including managing the team and venue settings. A Manager can create and edit spaces, layouts and events, and invite clients, but cannot delete events, manage the team or change venue settings."
+    },
+    "readOnly": "Only the venue owner can manage the team.",
+    "kpi": {
+      "owners": "Owners",
+      "managers": "Managers",
+      "pending": "Pending Invitations",
+      "people": "people",
+      "notAccepted": "not accepted yet"
+    },
+    "members": {
+      "title": "Venue Members",
+      "subtitle": "Members can see every space and event in this venue.",
+      "caption": "Venue members",
+      "search": {
+        "label": "Search members",
+        "placeholder": "Search members by name or email…"
+      },
+      "roleFilter": "Role",
+      "allRoles": "All Roles",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "since": "Member Since",
+        "actions": "Actions"
+      },
+      "you": "You",
+      "pending": "Pending",
+      "noAccount": "No account yet",
+      "invited": "Invited {{date}}",
+      "changeRole": "Change Role",
+      "changeRoleNamed": "Change role of {{name}}",
+      "remove": "Remove {{name}}",
+      "resend": "Resend",
+      "resendNamed": "Resend the invitation to {{email}}",
+      "cancel": "Cancel the invitation to {{email}}",
+      "showing": "Showing {{shown}} of {{total}} people",
+      "noMatch": "No members match your search."
+    },
+    "inviteDialog": {
+      "title": "Invite Member",
+      "email": "Email",
+      "role": "Role",
+      "send": "Send Invitation",
+      "sent": "Invitation sent to {{email}}.",
+      "demoNote": "The demo sends no email; the invitation waits as pending.",
+      "alreadyMember": "This person is already on the venue’s team.",
+      "alreadyInvited": "This email is already invited to the team."
+    },
+    "roleDialog": {
+      "title": "Change Role",
+      "role": "Role for {{name}}",
+      "save": "Save Role",
+      "saved": "Role changed."
+    },
+    "removeDialog": {
+      "title": "Remove member",
+      "body": "{{name}} will no longer be able to open this venue.",
+      "confirm": "Remove",
+      "done": "Member removed."
+    },
+    "cancelDialog": {
+      "title": "Cancel invitation",
+      "body": "The invitation to {{email}} will stop working.",
+      "confirm": "Cancel Invitation",
+      "done": "Invitation cancelled."
+    },
+    "resent": "Invitation sent again to {{email}}."
+  },
+  "venueSettings": {
+    "subtitle": "Your venue’s details. Clients see the contact details on their event.",
+    "general": "Venue",
+    "name": "Venue Name",
+    "language": "Default Language",
+    "languageHint": "New events start with this RSVP language.",
+    "contact": "Contact for Clients",
+    "contactHint": "Shown to your clients in “Contact the venue”.",
+    "email": "Contact Email",
+    "phone": "Contact Phone",
+    "save": "Save Changes",
+    "saved": "Settings saved.",
+    "errors": {
+      "name": "Enter a name of up to {{max}} characters",
+      "contactEmail": "Enter an email address, or leave it empty",
+      "contactPhone": "Use up to {{max}} characters"
+    }
+  },
+  "templateEditor": {
+    "back": "Back to {{space}}",
+    "rename": "Rename",
+    "renamed": "Layout renamed.",
+    "lastEdited": "Last edited {{date}}",
+    "unused": "Not used by upcoming events. Each new event gets its own copy.",
+    "used": "Upcoming events made from it: {{count}}. Each keeps its own copy.",
+    "addTable": "Add Table",
+    "kpi": {
+      "tables": "Total Tables",
+      "tablesHint": "tables",
+      "tablesNoted": "tables · {{max}} noted",
+      "capacity": "Seating Capacity",
+      "chairs": "chairs",
+      "maxPeople": "Max People",
+      "peopleIn": "people in {{space}}",
+      "diff": "Chairs vs Max People",
+      "more": "more chairs than people",
+      "fewer": "fewer chairs than people",
+      "equal": "chairs match the people"
+    },
+    "warnings": {
+      "moreChairsTitle": "{{count}} more chairs than max people",
+      "moreChairsBody": "{{chairs}} chairs for {{people}} people in {{space}}. Remove chairs or tables if the room can’t hold them. Nothing is blocked.",
+      "moreTablesTitle": "More tables than noted",
+      "moreTablesBody": "{{tables}} tables; {{space}} notes {{max}} (for information only)."
+    },
+    "archived": {
+      "title": "This layout is archived",
+      "body": "Restore it on the space’s page to change it. Events made from it keep their own copy."
+    },
+    "selected": {
+      "title": "Selected Table",
+      "hint": "Select a table on the plan to see its details here.",
+      "edit": "Edit Table",
+      "delete": "Delete Table"
+    },
+    "list": {
+      "caption": "Tables of this layout",
+      "empty": "No tables yet. Add the first one, then place it on the plan."
+    },
+    "deleteDialog": {
+      "title": "Delete table {{number}}?",
+      "body": "It is removed from this layout. Events already made from it keep their own copy.",
+      "confirm": "Delete Table",
+      "done": "Table {{number}} deleted."
+    },
+    "createDialog": {
+      "title": "Add Layout",
+      "name": "Layout Name",
+      "hint": "Start from an empty room, then add its tables and objects.",
+      "create": "Create Layout",
+      "created": "Layout “{{name}}” created."
+    },
+    "renameDialog": {
+      "title": "Rename Layout",
+      "name": "Layout Name",
+      "save": "Save Name"
+    },
+    "errors": {
+      "name": "Enter a name of up to {{max}} characters",
+      "nameDuplicate": "Another layout of this space has this name"
+    },
+    "planHint": "Drag to look around; zoom with the buttons or a trackpad pinch. Select a table to see its details.",
+    "planHintTouch": "Pinch to zoom and drag to explore the layout. Tap a table to see its details."
+  },
+  "createVenueEvent": {
+    "title": "Create Event",
+    "subtitle": "Set up an event in one of your spaces, then share it with your client.",
+    "back": "My Events",
+    "breadcrumb": "Breadcrumb",
+    "action": "Create Event",
+    "steps": {
+      "label": "Steps",
+      "space": "Space",
+      "spaceHint": "Choose a space",
+      "layout": "Layout",
+      "layoutHint": "Choose a layout",
+      "details": "Details",
+      "detailsHint": "Name, date, time",
+      "review": "Review",
+      "reviewHint": "Check and create",
+      "done": "Done",
+      "current": "Current step"
+    },
+    "space": {
+      "title": "Choose a Space",
+      "subtitle": "Where will the event take place? The event gets this space’s address and max people.",
+      "noLayouts": "No layouts yet",
+      "people": "{{count}} max people",
+      "layouts": "Layouts: {{count}}",
+      "empty": "No active spaces. Create a space and draw a layout first."
+    },
+    "layout": {
+      "title": "Choose a Layout",
+      "subtitle": "The event gets its own copy of this layout. You can change its tables later without touching the saved layout.",
+      "figures": "{{tables}} tables · {{chairs}} chairs",
+      "moreChairs": "{{count}} more chairs than max people"
+    },
+    "details": {
+      "title": "Event Details",
+      "subtitle": "Your client sees the date, time and place but can’t change them. You can change them later in Event Settings.",
+      "summary": "{{address}} · {{people}} max people · {{tables}} tables · {{chairs}} chairs",
+      "change": "Change",
+      "name": "Event Name",
+      "nameHint": "Shown to the client, on the event card and on the public RSVP page. Your client can change it later.",
+      "date": "Date",
+      "time": "Start Time",
+      "timeHint": "In the space’s time zone ({{zone}}).",
+      "photo": "Cover Photo"
+    },
+    "review": {
+      "title": "Review and Create",
+      "subtitle": "Check the details. The event is created with its own copy of the layout, ready for your client.",
+      "space": "Space",
+      "address": "Address",
+      "dateTime": "Date and Time",
+      "layout": "Layout",
+      "ownCopy": "The event gets its own copy",
+      "eventName": "Event Name",
+      "edit": "Edit",
+      "maxPeople": "Max People",
+      "people": "people",
+      "tables": "Tables",
+      "chairs": "Chairs",
+      "client": "Client",
+      "optional": "Optional",
+      "clientIntro": "Invite the person you’re planning with, for example the couple. They get an email and sign in with this address.",
+      "clientEmail": "Client Email",
+      "clientHint": "Leave it empty to invite them later from the event’s Permissions page.",
+      "clientCan1": "Guests, RSVP, WhatsApp messages and seating",
+      "clientCan2": "Invite family or a planner as Editor or Viewer",
+      "clientCannot": "The date, address, room and tables stay with {{venue}}",
+      "copyTitle": "The event gets its own copy of {{layout}}",
+      "copyBody": "Later changes to the saved layout or to {{space}} don’t change this event. No guests are copied.",
+      "willInvite": "An invitation will be emailed to the client",
+      "demoNote": "The demo sends no email.",
+      "create": "Create Event"
+    },
+    "sameDay": {
+      "title": "Same-day booking",
+      "body": "{{space}} already has {{name}} at {{time}} on {{date}}."
+    },
+    "created": {
+      "title": "Event created",
+      "body": "{{name}} is ready in {{space}}, with its own copy of {{layout}}.",
+      "invited": "An invitation is waiting for {{email}}.",
+      "noClient": "Invite the client from the event’s Permissions page when you’re ready.",
+      "toEvents": "Back to My Events",
+      "another": "Create Another"
+    },
+    "errors": {
+      "name": "Enter a name of up to {{max}} characters",
+      "date": "Choose a date",
+      "time": "Choose a start time",
+      "past": "Choose a date and time that haven’t passed",
+      "email": "Enter an email address, or leave it empty"
+    },
+    "next": "Next",
+    "backStep": "Back"
+  },
+  "clientRoles": {
+    "CLIENT_LEAD": "Client Lead",
+    "CLIENT_EDITOR": "Editor",
+    "CLIENT_VIEWER": "Viewer"
+  },
+  "venueEventPeople": {
+    "title": "Permissions",
+    "subtitle": "See who works on this event and manage your client.",
+    "breadcrumb": "Breadcrumb",
+    "back": "My Events",
+    "twoSides": {
+      "title": "Two sides work on this event",
+      "body": "{{venue}} controls the date, address, room and tables. The client manages guests, RSVP, messages and seating, and invites their own team."
+    },
+    "client": {
+      "title": "Client",
+      "subtitle": "The person you shared this event with. They manage the guest side of the event.",
+      "noneTitle": "No client yet",
+      "noneBody": "Invite your client by email. Until they accept, the guest list, RSVP and seating stay empty, and only your team can open this event.",
+      "invite": "Invite Client",
+      "canDo": "What the client can do",
+      "can1": "Guests, RSVP, WhatsApp messages and seating",
+      "can2": "Invite family or a planner as Editor or Viewer",
+      "cannot": "The date, address, room and tables stay with {{venue}}",
+      "notAccepted": "Hasn’t accepted yet",
+      "didNotAccept": "Did not accept in time",
+      "resend": "Resend",
+      "different": "Invite a Different Client",
+      "revoke": "Revoke Invitation",
+      "sentOn": "Invitation sent on",
+      "sentBy": "Sent by",
+      "expiresOn": "Link expires on",
+      "expiredOn": "Link expired on",
+      "timesSent": "Times sent",
+      "sentNote": "The event shows Invitation sent in your My Events until the client accepts. Each link works once and expires after 7 days.",
+      "expiredTitle": "The invitation link expired",
+      "expiredBody": "Nobody accepted it within 7 days. Resend it to send a new link to the same address, or invite a different client.",
+      "demoLink": "The demo sends no email. Open the link your client would get:",
+      "openLink": "Open Invitation Link",
+      "email": "Email {{name}}",
+      "joinedOn": "Joined on",
+      "invitedBy": "Invited by",
+      "clientTeam": "Client team",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people",
+      "guests": "Guests on the list",
+      "guestsCount_one": "{{count}} guest",
+      "guestsCount_other": "{{count}} guests",
+      "joinedNote": "{{name}} now runs guests, RSVP, messages and seating. The date, room and tables stay with {{venue}}. To hand the event to someone else after they joined, contact Event Planner support.",
+      "pastTitle": "This event has ended",
+      "pastBody": "Everything is read-only for you and for {{name}}. Both sides can still view the event and download exports.",
+      "pastNoClient": "The event ended without a client.",
+      "unknown": "—"
+    },
+    "clientTeam": {
+      "title": "Client Team",
+      "subtitle": "The client invites their own team after they join.",
+      "subtitleJoined": "People {{name}} invited to help with guests, RSVP and seating. Managed by the client.",
+      "viewOnly": "View only",
+      "empty": "The client’s team appears here after the client joins.",
+      "caption": "The client’s team",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "since": "Member Since",
+      "noAccount": "No account yet",
+      "pending": "Pending",
+      "invited": "Invited {{date}}"
+    },
+    "venueTeam": {
+      "title": "Venue Team",
+      "subtitle": "Everyone on the {{venue}} team can open this event. Managed on the Team page.",
+      "open": "Open Team",
+      "caption": "The venue’s team",
+      "you": "You"
+    },
+    "inviteDialog": {
+      "title": "Invite Client",
+      "titleDifferent": "Invite a Different Client",
+      "intro": "They get an email and sign in with this address to accept.",
+      "introDifferent": "The link sent to {{email}} stops working, and a new one goes to this address.",
+      "email": "Client Email",
+      "send": "Send Invitation",
+      "sent": "Invitation sent to {{email}}",
+      "demoNote": "The demo sends no email; open the link from the client card.",
+      "joined": "The client already joined; this can’t be changed."
+    },
+    "revokeDialog": {
+      "title": "Revoke the invitation?",
+      "body": "The link sent to {{email}} stops working, and the event waits for a client again. You can invite someone later.",
+      "confirm": "Revoke Invitation",
+      "done": "The invitation was revoked"
+    },
+    "resent": "A new link was sent to {{email}}"
+  },
+  "acceptInvitation": {
+    "managedBy": "Managed by {{venue}}",
+    "invitedYou": "{{venue}} invited you to plan",
+    "date": "Date",
+    "time": "Time",
+    "space": "Space",
+    "spaceValue": "{{space}} · {{venue}}",
+    "address": "Address",
+    "invitedBy": "Invited by {{name}}, {{venue}}",
+    "expires": "Expires {{date}}",
+    "canDo": {
+      "title": "What You Can Do",
+      "subtitle": "After you accept, the event appears in your My Events.",
+      "guests": "Guests",
+      "guestsBody": "Add your guests, or import them from a spreadsheet.",
+      "rsvp": "Invitations and RSVP",
+      "rsvpBody": "Send WhatsApp invitations and follow the replies.",
+      "seating": "Seating",
+      "seatingBody": "Seat your guests at the tables the venue arranged.",
+      "team": "Your Team",
+      "teamBody": "Invite family or a planner as an Editor or Viewer.",
+      "maintained": "Maintained by {{venue}}: the room, the tables and the event details (date, time, address and max people)."
+    },
+    "accept": {
+      "title": "Accept Invitation",
+      "subtitle": "You’ll join as the event’s lead. You can invite your own team afterwards.",
+      "signedInAs": "Signed in as",
+      "matches": "Email matches",
+      "different": "Different email",
+      "button": "Accept Invitation",
+      "notYou": "Not you?",
+      "switch": "Switch account",
+      "expiresNote": "This invitation expires on {{date}}.",
+      "otherTitle": "This invitation is for another email",
+      "otherBody": "It was sent to {{invited}}. You can’t accept it while signed in as {{current}}.",
+      "otherHelp": "Switch to the account that uses {{invited}}, or create one with that email. If the invitation should go to {{current}}, ask {{name}} at {{venue}} to send a new one.",
+      "signInTitle": "Sign in to accept",
+      "signInBody": "This invitation is for {{email}}. Sign in with that address, or create an account with it.",
+      "signIn": "Sign In",
+      "createAccount": "Create Account",
+      "venueMember": "You’re on the {{venue}} team, so you can’t be this event’s client too. The client needs an account of their own.",
+      "demoTitle": "Demo",
+      "demoBody": "The demo has one account, so it can’t sign in as {{email}}. See what happens when the client accepts:",
+      "demoAccept": "Accept as the Client"
+    },
+    "goToEvents": "Go to My Events",
+    "accepted": {
+      "title": "Invitation Accepted",
+      "body": "{{name}} is now in your My Events. Start with your guest list whenever you’re ready.",
+      "bodyDemo": "{{email}} accepted, and {{venue}} sees the client joined. Opening the event as the client comes with the event’s two sides.",
+      "next": "Next Steps",
+      "guests": "Add your guests",
+      "guestsBody": "Guests: add them one by one or import a spreadsheet",
+      "rsvp": "Set up your RSVP page",
+      "rsvpBody": "RSVP: the page your guests answer on",
+      "team": "Invite your team",
+      "teamBody": "Permissions: add family or a planner",
+      "backToVenue": "Back to {{venue}}"
+    },
+    "used": {
+      "title": "This Invitation Was Already Used",
+      "body": "The invitation to plan {{name}} was accepted, and each link works once. If that was you, the event is in your My Events."
+    },
+    "expired": {
+      "title": "This Invitation Has Expired",
+      "body": "The invitation to plan {{name}} expired on {{date}}. Invitations last 7 days. Ask {{venue}} to send you a new one."
+    },
+    "revoked": {
+      "title": "This Invitation Is No Longer Valid",
+      "body": "{{venue}} withdrew the invitation to plan {{name}}, or sent a newer link. Ask them for the latest one."
+    },
+    "contact": "{{name}}, {{venue}}",
+    "contactRole": "Your contact at the venue",
+    "emailVenue": "Email {{venue}}",
+    "notFound": "This invitation link isn’t valid. Check that you copied the whole link from the email."
+  },
+  "venueGuests": {
+    "subtitle": "See who’s coming and where they sit.",
+    "noteTitle": "The guest list is managed by the client",
+    "noteBody": "{{client}} adds guests, sends invitations and seats people. You can view the list and export seating, but not change it.",
+    "noteBodyNoClient": "Your client adds guests, sends invitations and seats people once they accept. You can view the list and export seating, but not change it.",
+    "phonesHidden": "Phone numbers are hidden from {{venue}}",
+    "seatingExport": "Seating Export",
+    "kpis": {
+      "label": "Guest figures",
+      "total": "Total Guests",
+      "approved": "Approved",
+      "awaiting": "Awaiting Response",
+      "notSure": "Not Sure",
+      "declined": "Declined",
+      "withoutTable": "Without Table",
+      "invitations": "invitations",
+      "attendees": "attendees",
+      "guests": "guests"
+    }
+  },
+  "venueDashboard": {
+    "subtitle": "Overview of guests, RSVPs and seating for this event.",
+    "maxPeople": "Max {{count}} people",
+    "meta": "Event details",
+    "warnings": {
+      "title": "Warnings",
+      "count_one": "{{count}} to review",
+      "count_other": "{{count}} to review",
+      "subtitle": "Client status and seating conflicts for this event. They update when guests or tables change.",
+      "noneTitle": "No warnings",
+      "noneBody": "The client joined, and every confirmed guest has a seat at a table with room.",
+      "awaitingTitle": "Waiting for the client",
+      "awaitingBody_AWAITING_CLIENT": "No client is invited yet. Until one joins, the guest list, RSVP and seating stay empty.",
+      "awaitingBody_INVITATION_SENT": "The invitation was sent and hasn’t been accepted yet. Until the client joins, the guest list, RSVP and seating stay empty.",
+      "awaitingBody_INVITATION_EXPIRED": "The invitation expired before anyone accepted it. Resend it, or invite a different client.",
+      "manageClient": "Manage Client",
+      "openLayout": "Open Event Layout",
+      "openSettings": "Open Event Settings",
+      "tablesHelp": "Add chairs to these tables in Event Layout, or ask {{client}} to move guests. Seating is managed by the client.",
+      "tablesHelpNoClient": "Add chairs to these tables in Event Layout. Seating is managed by the client."
+    },
+    "actions": {
+      "layout": {
+        "title": "Edit Event Layout",
+        "body": "Arrange the room, tables and chairs"
+      },
+      "guests": {
+        "title": "View Guests",
+        "body": "Names, RSVPs and tables (read-only)"
+      },
+      "export": {
+        "title": "Seating Export",
+        "body": "Guest list by table, no phones"
+      },
+      "client": {
+        "title": "Manage Client",
+        "body": "Resend, revoke or change the client"
+      }
+    },
+    "privacy": "RSVP settings, WhatsApp messages and phone numbers are managed by {{client}} and aren’t shown to {{venue}}.",
+    "theClient": "the client",
+    "rsvpEmptyBody": "The client adds guests after they join.",
+    "activitySubtitle": "Latest RSVP responses from the client’s guests."
+  },
+  "clientTeam": {
+    "subtitle": "Manage who can help you plan this event and what they can do.",
+    "about": {
+      "title": "About roles on your side",
+      "body": "The Client Lead manages guests, RSVP, messages and seating, and decides who is on the team. An Editor can do the same, but can’t change the team. A Viewer can view the event and download exports. The date, room and tables are managed by {{venue}}."
+    },
+    "kpis": "Your team by role",
+    "editors": "Editors",
+    "viewers": "Viewers",
+    "yours": {
+      "title": "Your Team",
+      "side": "Client side",
+      "subtitle": "The people helping you plan. You decide who joins and what they can do.",
+      "subtitleView": "The people helping plan this event. The Client Lead decides who joins."
+    },
+    "venue": {
+      "title": "{{venue}} Team",
+      "side": "Venue side",
+      "subtitle": "The venue’s people who can open this event. They are managed by {{venue}}, not by you.",
+      "privacy": "They see guest names, RSVP status, attendees and tables so they can prepare the room. They never see phone numbers or your messages."
+    },
+    "search": "Search by name or email",
+    "roleFilter": "Role",
+    "allRoles": "All Roles",
+    "noMatch": "No one matches this search.",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "since": "Member Since",
+    "actions": "Actions",
+    "noAccount": "No account yet",
+    "pending": "Pending",
+    "invited": "Invited {{date}}",
+    "you": "You",
+    "invite": {
+      "button": "Invite User",
+      "title": "Invite to Your Team",
+      "email": "Email",
+      "send": "Send Invitation",
+      "sent": "{{email}} was added to your team",
+      "note": "Someone with an account joins at once; anyone else joins when they sign up with this address. The demo sends no email.",
+      "alreadyMember": "This person is already on your team",
+      "alreadyInvited": "This address is already invited",
+      "venueMember": "This person is on the venue’s team, so they can’t join yours"
+    },
+    "changeRole": {
+      "button": "Change Role",
+      "named": "Change Role: {{name}}",
+      "title": "Change the role of {{name}}",
+      "save": "Save Role"
+    },
+    "remove": {
+      "named": "Remove: {{name}}",
+      "title": "Remove {{name}}?",
+      "body": "{{name}} will no longer be able to open this event. You can invite them again later.",
+      "confirm": "Remove"
+    }
+  },
+  "venueNotices": {
+    "label": "Changes by the venue",
+    "actionNeeded": "Action needed",
+    "actionTitle": "Action needed in {{event}}",
+    "infoTitle": "{{venue}} updated {{event}}",
+    "overCapacity": "Table {{table}} now has fewer chairs than the people seated there: move {{over}} people to another table.",
+    "overCapacityFixed": "Table {{table}} fits again.",
+    "removed_one": "{{venue}} removed table {{table}}: {{parties}} guest party ({{people}} people) needs a new seat.",
+    "removed_other": "{{venue}} removed table {{table}}: {{parties}} guest parties ({{people}} people) need new seats.",
+    "details": "They changed the {{changes}}. Your guests see it on the RSVP page.",
+    "changes": {
+      "date": "date and time",
+      "address": "address",
+      "maxAttendees": "maximum attendees"
+    },
+    "noteFrom": "Note from {{name}}",
+    "fix": "Fix Seating",
+    "handled": "I’ve Handled It",
+    "markRead": "Mark as Read"
   }
 }

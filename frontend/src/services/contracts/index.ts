@@ -32,9 +32,25 @@ import type {
   UnknownRsvp,
   User,
 } from '../../domain/models.ts'
-import type { EventRole } from '../../domain/roles.ts'
+import type { AnyEventRole, EventRole } from '../../domain/roles.ts'
 import type { PublicRsvpInput } from '../../domain/rsvp.ts'
 import type { TableInput } from '../../domain/seating.ts'
+import type {
+  LayoutTemplate,
+  OrganizationInput,
+  SpaceInput,
+  ClientLinkState,
+  ClientTeamRole,
+  TemplateFigures,
+  VenueDetailChange,
+  VenueEventInput,
+  VenueNotice,
+  VenueEventStatus,
+  VenueMemberInvitation,
+  VenueMemberRole,
+  VenueOrganization,
+  VenueSpace,
+} from '../../domain/venues.ts'
 
 /**
  * The data operations the application depends on. Pages use these interfaces
@@ -46,9 +62,29 @@ import type { TableInput } from '../../domain/seating.ts'
 
 export interface EventAccessInfo {
   event: Event
-  /** The current user's effective role (a Super User counts as Owner). */
-  role: EventRole
+  /**
+   * The current user's effective role (a Super User counts as Owner). In a
+   * venue-managed event, a venue or client role (D112, D113).
+   */
+  role: AnyEventRole
   isPast: boolean
+  /**
+   * Who manages the event, for a venue-managed one. Absent or null for a
+   * personal event (the server has only personal events until Phase 33+).
+   */
+  venue?: EventVenueInfo | null
+}
+
+/** The venue behind a venue-managed event, as its event pages show it. */
+export interface EventVenueInfo {
+  organizationId: Id
+  name: string
+  contactEmail: string | null
+  contactPhone: string | null
+  space: { id: Id; name: string }
+  status: VenueEventStatus
+  /** The client lead's name once they joined, else null. */
+  clientName: string | null
 }
 
 export interface EventSummary extends EventAccessInfo {
@@ -235,12 +271,35 @@ export interface TableWithOccupancy {
   available: number
 }
 
+/**
+ * How the venue changes the room under the client's seated guests (D114,
+ * D122): it says it understood, and may add a word for the client.
+ */
+export interface TableChangeOptions {
+  acknowledgeSeated?: boolean
+  note?: string | null
+}
+
 export interface TablesService {
   list(eventId: Id): Promise<TableWithOccupancy[]>
   create(eventId: Id, input: TableInput): Promise<EventTable>
-  update(eventId: Id, tableId: Id, input: TableInput): Promise<EventTable>
-  /** Deletes the table and unassigns its guests; guests are never deleted. */
-  remove(eventId: Id, tableId: Id): Promise<void>
+  /**
+   * In a venue event, chairs below the people seated need
+   * `acknowledgeSeated`: the guests stay, the table goes over capacity and
+   * the client is told to act (D122).
+   */
+  update(
+    eventId: Id,
+    tableId: Id,
+    input: TableInput,
+    options?: TableChangeOptions,
+  ): Promise<EventTable>
+  /**
+   * Deletes the table and unassigns its guests; guests are never deleted.
+   * In a venue event, a table with guests needs `acknowledgeSeated`, and the
+   * client is told to seat them again (D114).
+   */
+  remove(eventId: Id, tableId: Id, options?: TableChangeOptions): Promise<void>
 }
 
 /** The event's floor plan (D100). */
@@ -303,7 +362,20 @@ export interface DashboardService {
   get(eventId: Id): Promise<Dashboard>
 }
 
-export type DemoRole = EventRole | 'SUPER_USER'
+/**
+ * A role the demo can simulate. Super User is internal and is never offered
+ * to visitors; a real account is made one on the server (`npm run super-user`).
+ */
+export type DemoRole = EventRole
+
+/** The demo user themself, or the client of a shared event (#23). */
+export type DemoView = 'SELF' | 'CLIENT'
+
+export interface DemoViewAs {
+  view: DemoView
+  self: { name: string; venueName: string }
+  client: { name: string; eventId: Id; eventName: string }
+}
 
 /**
  * Controls that exist only in Demo Mode. A simulated role changes what the
@@ -313,6 +385,13 @@ export interface DemoControl {
   /** The simulated role, or null when the user's own memberships apply. */
   getRole(): Promise<DemoRole | null>
   setRole(role: DemoRole | null): Promise<void>
+  /**
+   * Who the venue demo shows (#23, Phase 29b): the demo user, who owns a
+   * venue, or the client lead of its first shared event. Null when the demo
+   * has no venues.
+   */
+  getViewAs(): Promise<DemoViewAs | null>
+  setViewAs(view: DemoView): Promise<void>
   /** Discards all changes and restores the initial generated dataset. */
   reset(): Promise<void>
   /** When the demo ends at the latest (D99); null when unknown. */
@@ -453,6 +532,8 @@ export interface Backend {
    * (`VITE_ACCOUNTS_ENABLED`); false on a demo-only site (D102).
    */
   accountsAvailable: boolean
+  /** Whether the demo has the venues of V2.2 (`VITE_VENUES_ENABLED`). */
+  venuesAvailable: boolean
   auth: AuthService
   accountEmail: AccountEmailService
   /** The data operations available to a session. */
@@ -497,6 +578,309 @@ export interface DemoTime {
   consumeEndedAtStart(): DemoEndReason | null
 }
 
+/** A venue the user belongs to, with their role in it (D112). */
+export interface VenueWorkspace {
+  organization: VenueOrganization
+  role: VenueMemberRole
+}
+
+/** One event of a venue, as its My Events page shows it (D115). */
+export interface VenueEventSummary {
+  event: Event
+  space: Pick<VenueSpace, 'id' | 'name'>
+  status: VenueEventStatus
+  /** The invited client, accepted or not; null before anyone is invited. */
+  client: { name: string; email: string } | null
+  invitationSentAt: IsoDateTime | null
+  /** When the invitation stops (or stopped) being accepted. */
+  invitationExpiresAt: IsoDateTime | null
+  confirmedAttendees: number
+  isPast: boolean
+}
+
+/** A space on My Spaces (mockup #3). */
+export interface SpaceSummary {
+  space: VenueSpace
+  /** Its layout templates that are not archived. */
+  layoutCount: number
+  upcomingEventCount: number
+  /** The soonest upcoming event in it, if any. */
+  nextEvent: Pick<Event, 'id' | 'name' | 'startsAt' | 'timeZone'> | null
+}
+
+/** A layout template on its space's page (mockup #5). */
+export interface TemplateSummary {
+  template: LayoutTemplate
+  figures: TemplateFigures
+  /** Upcoming events created from it. */
+  upcomingEventCount: number
+}
+
+/** A template in its editor (mockup #6). */
+export interface TemplateDetails {
+  template: LayoutTemplate
+  space: VenueSpace
+  /** Upcoming events created from it; they keep their own copy. */
+  upcomingEventCount: number
+}
+
+/** A space with its templates and upcoming events (mockup #5). */
+export interface SpaceDetails {
+  space: VenueSpace
+  templates: TemplateSummary[]
+  upcomingEvents: (VenueEventSummary & { templateName: string | null })[]
+}
+
+/** A member of a venue's team (mockup #7). */
+export interface VenueMemberSummary {
+  userId: Id
+  name: string
+  email: string
+  role: VenueMemberRole
+  since: IsoDateTime | null
+  isYou: boolean
+}
+
+export interface VenueTeam {
+  members: VenueMemberSummary[]
+  invitations: VenueMemberInvitation[]
+}
+
+/** Someone on the client side of a venue event (mockup #10). */
+export interface ClientTeamEntry {
+  /** Null for someone invited who has no account yet. */
+  name: string | null
+  email: string
+  role: ClientTeamRole
+  /** Joined, or (pending) invited, on this date. */
+  since: IsoDateTime
+  pending: boolean
+}
+
+/** A venue change as the client (or the venue) sees it now (D122). */
+export interface VenueNoticeView {
+  id: Id
+  eventId: Id
+  eventName: string
+  venueName: string
+  kind: VenueNotice['kind']
+  severity: 'ACTION' | 'INFO'
+  /** Still needs the client: the table doesn't fit, guests lack seats, unread. */
+  open: boolean
+  read: boolean
+  tableId: Id | null
+  tableNumber: number | null
+  parties: number
+  people: number
+  /** People still beyond the chairs, for an over-capacity table. */
+  overBy: number
+  changes: VenueDetailChange[]
+  note: string | null
+  actorName: string | null
+  createdAt: IsoDateTime
+}
+
+/** A role the client lead gives (D113): never a second lead. */
+export type ClientInviteRole = Exclude<ClientTeamRole, 'CLIENT_LEAD'>
+
+/** The client side's own Permissions page (mockup #15, client). */
+export interface ClientTeamView {
+  members: (ClientTeamEntry & { isYou: boolean })[]
+  venueName: string
+  /** The venue's people, shown read-only: names, emails and roles. */
+  venueTeam: { name: string; email: string; role: VenueMemberRole }[]
+}
+
+/** Who works on a venue event, as the venue sees it (mockup #10). */
+export interface VenueEventPeople {
+  summary: VenueEventSummary
+  venue: VenueOrganization
+  client: {
+    name: string
+    email: string
+    sentAt: IsoDateTime
+    acceptedAt: IsoDateTime | null
+    sentByName: string | null
+    timesSent: number
+    expiresAt: IsoDateTime
+  } | null
+  /**
+   * The demo sends no email, so it shows the open link instead (D116). The
+   * real service never returns it: only the client's inbox has the link.
+   */
+  demoLinkToken: string | null
+  /** The client lead first, then their team; empty before the client joins. */
+  clientTeam: ClientTeamEntry[]
+  guestCount: number
+  venueTeam: VenueMemberSummary[]
+}
+
+/** A client invitation link, as whoever opens it sees it (mockup #12). */
+export interface ClientInvitationView {
+  state: ClientLinkState
+  email: string
+  expiresAt: IsoDateTime
+  event: Pick<Event, 'id' | 'name' | 'startsAt' | 'timeZone' | 'coverImage'>
+  venueId: Id
+  venueName: string
+  space: Pick<VenueSpace, 'name' | 'address'>
+  invitedBy: { name: string; email: string } | null
+  /** The signed-in account, or null when no one is signed in. */
+  signedInAs: { name: string; email: string } | null
+  emailMatches: boolean
+  /** The signed-in account is the event's client lead. */
+  isYours: boolean
+}
+
+/**
+ * Venues (V2.2, PRD section 20). Only members of a venue reach its data;
+ * anything else is "not found", so a venue's existence is not revealed.
+ * Changing spaces and events needs a member; the team and the settings need
+ * the Owner (D112).
+ */
+export interface VenuesService {
+  /** The venues the current user belongs to, by name. */
+  listWorkspaces(): Promise<VenueWorkspace[]>
+  getWorkspace(organizationId: Id): Promise<VenueWorkspace>
+  /** The venue's own details (Venue Settings, D117); the Owner only. */
+  updateOrganization(
+    organizationId: Id,
+    input: OrganizationInput,
+  ): Promise<VenueOrganization>
+  /** The venue's spaces, archived ones included, by name. */
+  listSpaces(organizationId: Id): Promise<SpaceSummary[]>
+  getSpace(organizationId: Id, spaceId: Id): Promise<SpaceDetails>
+  createSpace(organizationId: Id, input: SpaceInput): Promise<VenueSpace>
+  /** Changes apply to new events; existing events keep their copy (D111). */
+  updateSpace(
+    organizationId: Id,
+    spaceId: Id,
+    input: SpaceInput,
+  ): Promise<VenueSpace>
+  /** Archiving hides a space from new events; it never touches events. */
+  setSpaceArchived(
+    organizationId: Id,
+    spaceId: Id,
+    archived: boolean,
+  ): Promise<VenueSpace>
+  /** A copy of a template in the same space, named as a copy. */
+  duplicateTemplate(organizationId: Id, templateId: Id): Promise<LayoutTemplate>
+  setTemplateArchived(
+    organizationId: Id,
+    templateId: Id,
+    archived: boolean,
+  ): Promise<LayoutTemplate>
+  /** A template, its space, and how many upcoming events were made from it. */
+  getTemplate(organizationId: Id, templateId: Id): Promise<TemplateDetails>
+  /** A new, empty template in a space (Add Layout). */
+  createTemplate(
+    organizationId: Id,
+    spaceId: Id,
+    name: string,
+  ): Promise<LayoutTemplate>
+  renameTemplate(
+    organizationId: Id,
+    templateId: Id,
+    name: string,
+  ): Promise<LayoutTemplate>
+  /**
+   * Saves the template's floor plan as the plan editor gives it. A plan made
+   * on an older version is refused (LAYOUT_CHANGED), as for events.
+   */
+  saveTemplateLayout(
+    organizationId: Id,
+    templateId: Id,
+    input: LayoutInput,
+  ): Promise<LayoutTemplate>
+  /** Tables are changed one by one, like an event's; the plan places them. */
+  addTemplateTable(
+    organizationId: Id,
+    templateId: Id,
+    input: TableInput,
+  ): Promise<LayoutTemplate>
+  updateTemplateTable(
+    organizationId: Id,
+    templateId: Id,
+    number: number,
+    input: TableInput,
+  ): Promise<LayoutTemplate>
+  removeTemplateTable(
+    organizationId: Id,
+    templateId: Id,
+    number: number,
+  ): Promise<LayoutTemplate>
+  /** The venue's events: upcoming soonest first, then past most recent first. */
+  listEvents(organizationId: Id): Promise<VenueEventSummary[]>
+  /**
+   * Creates an event in a space from one of its layouts (the wizard, mockup
+   * #9). It gets its own copy of the layout and the space's address, time
+   * zone and maximum people; no guests (D111). With a client email, the
+   * client is invited at once.
+   */
+  createEvent(organizationId: Id, input: VenueEventInput): Promise<Event>
+  /** Who works on a venue event: the client, their team and the venue team. */
+  getEventPeople(organizationId: Id, eventId: Id): Promise<VenueEventPeople>
+  /**
+   * Invites a client, or a different one in place of a client who hasn't
+   * joined; the earlier link stops working. Refused once a client joined.
+   */
+  inviteClient(organizationId: Id, eventId: Id, email: string): Promise<void>
+  /** A new seven-day link to the same address; the earlier one stops working. */
+  resendClientInvitation(organizationId: Id, eventId: Id): Promise<void>
+  /** Withdraws an invitation not yet accepted; the event awaits a client. */
+  revokeClientInvitation(organizationId: Id, eventId: Id): Promise<void>
+  /** What a link shows to whoever opens it; an unknown token is not found. */
+  getClientInvitation(token: string): Promise<ClientInvitationView>
+  /** Accepts as the signed-in account, which must have the invited email. */
+  acceptClientInvitation(token: string): Promise<void>
+  /**
+   * The client side's team (#15): read with VIEW_PERMISSIONS, changed by
+   * the client lead (MANAGE_PERMISSIONS). An address with an account joins
+   * at once; any other waits as invited. The lead can't be changed here.
+   */
+  getClientTeam(eventId: Id): Promise<ClientTeamView>
+  /**
+   * The venue's changes (D122): one event's, for either side of it; or,
+   * with no event, every one the user's client side should see (the bell).
+   */
+  listNotices(eventId?: Id): Promise<VenueNoticeView[]>
+  /** The client side marks notices read; an action stays until it is done. */
+  markNoticesRead(ids: Id[]): Promise<void>
+  /** The client closes a removed table's notice by hand ("I've handled it"). */
+  handleNotice(eventId: Id, noticeId: Id): Promise<void>
+  inviteToClientTeam(
+    eventId: Id,
+    email: string,
+    role: ClientInviteRole,
+  ): Promise<void>
+  changeClientTeamRole(
+    eventId: Id,
+    email: string,
+    role: ClientInviteRole,
+  ): Promise<void>
+  removeFromClientTeam(eventId: Id, email: string): Promise<void>
+  /**
+   * Demo only: the invited client accepts, since the demo has one account.
+   * Absent from the real service.
+   */
+  acceptClientInvitationAsInvitee?: (token: string) => Promise<void>
+  /** Members and pending invitations; every member can see them. */
+  getTeam(organizationId: Id): Promise<VenueTeam>
+  /** Invites someone by email (the Owner only). */
+  inviteMember(
+    organizationId: Id,
+    input: { email: string; role: VenueMemberRole },
+  ): Promise<void>
+  changeMemberRole(
+    organizationId: Id,
+    userId: Id,
+    role: VenueMemberRole,
+  ): Promise<void>
+  removeMember(organizationId: Id, userId: Id): Promise<void>
+  resendMemberInvitation(organizationId: Id, email: string): Promise<void>
+  cancelMemberInvitation(organizationId: Id, email: string): Promise<void>
+}
+
 /** The data operations of one session. */
 export interface Services {
   session: SessionService
@@ -515,4 +899,9 @@ export interface Services {
   preferences: PreferencesService
   /** Present only when the application runs on demo data. */
   demo: DemoControl | null
+  /**
+   * Venues (V2.2); present only in the demo with `VITE_VENUES_ENABLED`, until
+   * the backend has them (D116).
+   */
+  venues: VenuesService | null
 }

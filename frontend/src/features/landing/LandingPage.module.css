@@ -291,3 +291,11 @@
     margin-inline: var(--space-6);
   }
 }
+
+/* The header's link to the venues section (#24). */
+.linkIcon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-end: var(--space-1);
+  vertical-align: text-bottom;
+}

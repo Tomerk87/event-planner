@@ -36,7 +36,12 @@
   "roles": {
     "OWNER": "Proprietário",
     "ADMIN": "Administrador",
-    "VIEWER": "Visualizador"
+    "VIEWER": "Visualizador",
+    "VENUE_OWNER": "Dono do Espaço",
+    "VENUE_MANAGER": "Gerente do Espaço",
+    "CLIENT_LEAD": "Cliente Principal",
+    "CLIENT_EDITOR": "Editor",
+    "CLIENT_VIEWER": "Visualizador"
   },
   "eventSelector": {
     "label": "Evento atual: {{name}}. Trocar de evento",
@@ -108,8 +113,7 @@
     "simulate": {
       "OWNER": "Simular Proprietário",
       "ADMIN": "Simular Administrador",
-      "VIEWER": "Simular Visualizador",
-      "SUPER_USER": "Simular Superusuário"
+      "VIEWER": "Simular Visualizador"
     },
     "reset": "Reiniciar demonstração",
     "resetTitle": "Reiniciar a demonstração?",
@@ -121,7 +125,18 @@
       "lifetime": "A demonstração dura 3 dias. Por isso, os dados de exemplo foram apagados. Selecione “Experimentar demo” para iniciar uma nova demonstração.",
       "idle": "Os dados de exemplo foram apagados após 12 horas sem atividade. Selecione “Experimentar demo” para iniciar uma nova demonstração."
     },
-    "endsAt": "A demonstração termina em {{date}} às {{time}}, ou após 12 horas sem atividade."
+    "endsAt": "A demonstração termina em {{date}} às {{time}}, ou após 12 horas sem atividade.",
+    "viewAs": {
+      "label": "Ver a demonstração do espaço como",
+      "self": "Ver como {{name}} (dono do espaço)",
+      "client": "Ver como {{name}} (cliente)",
+      "asClientTitle": "Você está vendo como o cliente ({{name}})",
+      "asClientBody": "Você é {{name}}. {{venue}} organiza o espaço e as mesas; você cuida dos convidados, do RSVP, das mensagens e das mesas.",
+      "asSelfTitle": "Você está vendo como o dono do espaço",
+      "asSelfBody": "Você é {{name}}, dono de {{venue}}. Troque para ver o que {{client}} vê.",
+      "switchSelf": "Ver como dono do espaço",
+      "switchClient": "Ver como {{name}}"
+    }
   },
   "errors": {
     "UNAUTHENTICATED": "Sua sessão terminou. Entre novamente.",
@@ -206,6 +221,119 @@
         "second": "Caio Teixeira",
         "third": "Lívia Andrade",
         "fourth": "Otávio Campos"
+      }
+    },
+    "choose": {
+      "title": "Experimente a Demonstração",
+      "lead": "O que melhor descreve você? Vamos abrir uma demonstração com dados de exemplo adequados.",
+      "new": "Novo",
+      "start": "Começar a Demonstração",
+      "safe": "Só dados de exemplo. Nada é salvo nem enviado.",
+      "switchNote": "As duas abrem os mesmos dados de exemplo. Você pode alternar entre seus eventos e o espaço a qualquer momento pelo menu lateral.",
+      "event": {
+        "title": "Estou planejando meu evento",
+        "who": "Para casais, famílias e organizadores de eventos",
+        "point1": "Lista de convidados e convites pelo WhatsApp",
+        "point2": "Página pública de RSVP e painel ao vivo",
+        "point3": "Planta com mesas e distribuição dos convidados",
+        "sample": "Abre Meus Eventos, com eventos de exemplo"
+      },
+      "venue": {
+        "title": "Tenho um espaço de eventos",
+        "who": "Para donos de espaços e gerentes de eventos",
+        "point1": "Espaços e layouts de mesas para o seu local",
+        "point2": "Crie eventos e compartilhe cada um com um cliente",
+        "point3": "Veja cada evento como o espaço ou como o cliente",
+        "sample": "Abre um espaço de exemplo, com salões e eventos"
+      }
+    },
+    "venues": {
+      "link": "Para Espaços",
+      "ask": "Você tem um espaço de eventos?",
+      "askLink": "Conheça o Event Planner para espaços",
+      "tag": "Para Espaços",
+      "title": "Seu salão, suas mesas. Seus clientes cuidam dos convidados.",
+      "lead": "Configure seus espaços e layouts de mesas uma vez. Crie cada evento a partir deles e compartilhe com o seu cliente, que cuida da lista de convidados, do RSVP e das mesas no layout que você controla.",
+      "point1": "Espaços e layouts de mesas reutilizados em todo evento",
+      "point2": "Um convite dá ao casal o próprio evento para gerenciar",
+      "point3": "Contagem de pessoas e mesas ao vivo, para sua equipe planejar com números reais",
+      "try": "Experimente a Demonstração do Espaço",
+      "how": "Como Funciona",
+      "note": "Espaço de exemplo, sem cadastro. Nada é salvo nem enviado.",
+      "picture": {
+        "venue": "Espaço de exemplo",
+        "chairs": "cadeiras",
+        "confirmed": "confirmados",
+        "events": "próximos eventos",
+        "event": "Um casamento no Salão Principal"
+      },
+      "get": {
+        "kicker": "O Que Você Recebe",
+        "title": "Tudo o que um espaço precisa para fazer eventos com seus clientes",
+        "lead": "O mesmo Event Planner que seus clientes usam, com uma área de trabalho para o seu espaço.",
+        "spaces": {
+          "title": "Espaços e Layouts",
+          "body": "Adicione cada salão ou jardim com sua capacidade e salve layouts de mesas numa planta real: mesas, cadeiras, palco, bar e entrada."
+        },
+        "events": {
+          "title": "Eventos em Poucos Passos",
+          "body": "Escolha um espaço e um layout, defina a data e o horário, e o evento fica pronto com todas as mesas no lugar."
+        },
+        "share": {
+          "title": "Compartilhe com o Cliente",
+          "body": "Convide o casal por e-mail. Eles aceitam e recebem o evento como deles: convidados, RSVP, mensagens de WhatsApp e mesas."
+        },
+        "room": {
+          "title": "O Salão Continua Seu",
+          "body": "Os clientes não podem mover nem excluir suas mesas. Se você mudar o layout, o Event Planner mostra exatamente quais convidados acomodados são afetados."
+        },
+        "numbers": {
+          "title": "Números ao Vivo",
+          "body": "Veja os confirmados e as mesas de cada evento, para buffet e equipe se basearem em respostas reais."
+        },
+        "team": {
+          "title": "Sua Equipe",
+          "body": "Convide seus gerentes de eventos para a área do espaço. Eles veem todos os salões e todos os eventos."
+        }
+      },
+      "roles": {
+        "kicker": "Quem Faz o Quê",
+        "title": "Funções claras em cada evento",
+        "lead": "Ninguém atrapalha o trabalho do outro. Cada lado vê o que o outro mudou.",
+        "venue": {
+          "title": "O espaço",
+          "point1": "Salões, layouts de mesas e a planta",
+          "point2": "Data, horário e máximo de pessoas do evento",
+          "point3": "Confirmados e mesas, para planejar a noite",
+          "note": "Os telefones dos convidados ficam privados para o cliente."
+        },
+        "client": {
+          "title": "O cliente",
+          "point1": "Lista de convidados e convites pelo WhatsApp",
+          "point2": "Página pública de RSVP e painel ao vivo",
+          "point3": "Acomodar cada convite nas suas mesas",
+          "note": "O salão e as mesas são organizados pelo espaço."
+        }
+      },
+      "steps": {
+        "kicker": "Como Funciona",
+        "title": "Do salão vazio aos convidados acomodados em três passos",
+        "step1": {
+          "title": "Configure seus espaços",
+          "body": "Adicione seus salões e jardins e desenhe os layouts de mesas uma vez."
+        },
+        "step2": {
+          "title": "Crie o evento",
+          "body": "Escolha um espaço e um layout e defina a data. As mesas vêm junto."
+        },
+        "step3": {
+          "title": "Convide o cliente",
+          "body": "O casal aceita por e-mail e começa a adicionar e acomodar convidados."
+        }
+      },
+      "cta": {
+        "title": "Veja com um espaço de exemplo",
+        "body": "Explore um espaço de exemplo como dono e depois troque para a visão do cliente de um dos casamentos."
       }
     }
   },
@@ -301,7 +429,9 @@
       "maxAttendees": "Máximo de {{formatted}} pessoas",
       "confirmed": "{{formatted}} pessoas confirmadas",
       "capacity": "Capacidade: {{formatted}} pessoas",
-      "attendance": "Pessoas confirmadas em {{name}}"
+      "attendance": "Pessoas confirmadas em {{name}}",
+      "managedBy": "Gerenciado por {{venue}}",
+      "venuePlace": "{{space}}, {{venue}}"
     },
     "create": {
       "action": "Criar evento",
@@ -521,7 +651,8 @@
     },
     "search": {
       "label": "Buscar convidados",
-      "placeholder": "Buscar por nome, telefone ou nome no convite…"
+      "placeholder": "Buscar por nome, telefone ou nome no convite…",
+      "placeholderVenue": "Buscar por nome do convidado ou do convite…"
     },
     "filters": {
       "rsvp": "Situação da confirmação",
@@ -1014,6 +1145,42 @@
         "rotate": "Girar",
         "reset": "Redefinir imagem"
       }
+    },
+    "client": {
+      "arranged": "O espaço e as mesas são organizados por {{venue}}.",
+      "hint": "Arraste para olhar em volta; aproxime com os botões ou com pinça no trackpad. Selecione uma mesa para ver e acomodar os convidados.",
+      "hintTouch": "Arraste para olhar em volta e use pinça para aproximar. Toque numa mesa para ver e acomodar os convidados.",
+      "subtitle": "Acomode os convidados nas mesas e veja a planta do espaço."
+    },
+    "venueWarning": {
+      "delete": {
+        "title": "A mesa {{number}} tem {{parties}} convites ({{people}} pessoas).",
+        "body": "Eles ficarão sem mesa e {{client}} será avisado.",
+        "listTitle": "Convidados Que Perderão o Lugar",
+        "chairs": "As cadeiras da mesa são removidas. Só estes convidados perdem o lugar; os demais ficam onde estão.",
+        "notified": "{{client}} recebe um aviso de “Ação necessária” no sino e no Painel, e pode acomodar estes convidados em outra mesa.",
+        "confirm": "Entendo que {{parties}} convites ({{people}} pessoas) perderão o lugar.",
+        "confirmHint": "Não dá para desfazer. Recriar a mesa não os acomoda de novo.",
+        "done": "A mesa {{number}} foi excluída. {{parties}} convites ({{people}} pessoas) ficaram sem mesa, e {{client}} foi avisado."
+      },
+      "shrink": {
+        "title": "A mesa {{number}} terá {{people}} pessoas em {{chairs}} cadeiras: {{over}} acima da capacidade.",
+        "body": "Ninguém perde o lugar. A mesa fica marcada acima da capacidade até {{client}} mover convidados, ou você adicionar cadeiras.",
+        "listTitle": "Convidados Nesta Mesa",
+        "chairs": "A mesa mantém os convidados e aparece acima da capacidade na planta, na lista de mesas e no seu Painel.",
+        "notified": "{{client}} recebe um aviso de “Ação necessária” no sino e no Painel até a mesa caber de novo.",
+        "confirm": "Entendo que a mesa {{number}} ficará {{over}} acima da capacidade.",
+        "confirmHint": "Você pode devolver as cadeiras quando quiser; o aviso se fecha quando a mesa couber.",
+        "done": "A mesa {{number}} agora tem {{chairs}} cadeiras para {{people}} pessoas. {{client}} foi avisado."
+      },
+      "people_one": "{{formatted}} pessoa",
+      "people_other": "{{formatted}} pessoas",
+      "onlyThisEvent": "Só este evento muda. O modelo de layout do espaço continua igual.",
+      "note": "Recado para o cliente (opcional)",
+      "noteHint": "Mostrado para {{client}} com o aviso. Até {{max}} caracteres.",
+      "checkToDelete": "Marque a caixa para excluir.",
+      "waitingTitle": "Cliente avisado · aguardando ajuste",
+      "waitingBody": "{{client}} foi avisado de que esta mesa está {{over}} acima da capacidade. Isto aparece aqui até a mesa caber de novo."
     }
   },
   "messages": {
@@ -1167,6 +1334,25 @@
       "warnings": "Os avisos de capacidade nunca impedem que você salve as alterações. Eles aparecem quando o número de pessoas confirmadas excede o máximo ou quando o número de lugares é diferente desse máximo.",
       "date": "A data e o horário do evento só podem ser alterados para um momento no futuro.",
       "roles": "Proprietários e Administradores podem alterar o evento. Visualizadores podem consultar o evento e baixar os arquivos exportados."
+    },
+    "yours": {
+      "title": "Suas Configurações",
+      "subtitle": "Você pode mudá-las a qualquer momento.",
+      "nameHint": "Mostrado aos convidados na página de RSVP e nas suas mensagens."
+    },
+    "venue": {
+      "title": "Detalhes do Espaço",
+      "subtitle": "A data, o local e o tamanho do seu evento.",
+      "maintained": "Mantido por {{venue}}. Fale com eles para mudar.",
+      "maintainedBody": "Estes detalhes são definidos pelo espaço para todos que planejam este evento.",
+      "dateTime": "Data e Horário",
+      "timeZone": "Fuso horário: {{zone}}",
+      "space": "Espaço",
+      "address": "Endereço",
+      "addressNote": "Mostrado aos convidados na página de RSVP, com links para o Google Maps e o Waze.",
+      "maxAttendees": "Máximo de Pessoas",
+      "people_one": "{{formatted}} pessoa",
+      "people_other": "{{formatted}} pessoas"
     }
   },
   "permissions": {
@@ -1469,5 +1655,780 @@
       "accessRemoved": "{{actor}} removeu seu acesso a {{event}}.",
       "unknownRsvp": "Novas respostas de telefones que não estão na lista de convidados aguardam análise em {{event}}."
     }
+  },
+  "workspace": {
+    "label": "Espaço de trabalho: {{name}}. Trocar espaço de trabalho",
+    "switch": "Trocar espaço de trabalho",
+    "personal": "Pessoal",
+    "personalHint": "Seus próprios eventos",
+    "venueHint": "Local · {{role}}",
+    "current": "Espaço de trabalho atual"
+  },
+  "venueRoles": {
+    "VENUE_OWNER": "Proprietário",
+    "VENUE_MANAGER": "Gerente"
+  },
+  "venueNav": {
+    "label": "Navegação do local",
+    "spaces": "Meus Espaços",
+    "team": "Equipe",
+    "settings": "Configurações"
+  },
+  "venueEvents": {
+    "subtitle": "Crie eventos nos seus espaços e compartilhe cada um com o seu cliente.",
+    "allSpaces": "Todos os espaços",
+    "spaceFilter": "Espaço",
+    "status": {
+      "AWAITING_CLIENT": "Aguardando cliente",
+      "INVITATION_SENT": "Convite enviado",
+      "INVITATION_EXPIRED": "Convite expirado",
+      "CLIENT_JOINED": "Cliente entrou",
+      "PAST": "Passado"
+    },
+    "space": "Espaço:",
+    "client": "Cliente: {{name}}",
+    "awaitingClient": "Aguardando cliente",
+    "note": {
+      "INVITATION_SENT": "Convite enviado em {{date}}. Os convidados aparecem quando o cliente aceitar.",
+      "INVITATION_EXPIRED": "O convite expirou em {{date}}. Reenvie pela página Permissões do evento.",
+      "AWAITING_CLIENT": "Nenhum cliente convidado ainda. Convide um pela página Permissões do evento."
+    },
+    "empty": {
+      "title": "Nenhum evento ainda",
+      "body": "Os eventos que você criar nos seus espaços aparecem aqui."
+    },
+    "noMatch": {
+      "title": "Nenhum evento encontrado",
+      "body": "Tente outra busca, espaço ou filtro."
+    },
+    "manageClient": "Cliente",
+    "manageClientNamed": "Cliente: {{name}}"
+  },
+  "venueSpaces": {
+    "title": "Meus Espaços",
+    "subtitle": "Os espaços que você aluga. Cada espaço guarda seus layouts de mesas, prontos para novos eventos.",
+    "create": "Criar Espaço",
+    "tabs": {
+      "label": "Mostrar espaços",
+      "active": "Ativos",
+      "archived": "Arquivados"
+    },
+    "search": {
+      "label": "Buscar espaços",
+      "placeholder": "Buscar espaços…"
+    },
+    "listLabel": "Espaços",
+    "card": {
+      "maxPeople": "máx. de pessoas",
+      "maxTables": "máx. de mesas",
+      "maxTablesHint": "Apenas informativo: um layout com mais mesas só mostra um aviso.",
+      "notSet": "Não definido",
+      "layouts": "layouts",
+      "upcoming": "próximos eventos",
+      "next": "Próximo:",
+      "noLayouts": "Ainda sem layouts. Desenhe um antes de criar eventos aqui.",
+      "open": "Abrir Espaço",
+      "openNamed": "Abrir Espaço: {{name}}",
+      "addLayout": "Adicionar Layout",
+      "actions": "Ações para {{name}}",
+      "edit": "Editar",
+      "archive": "Arquivar",
+      "restore": "Restaurar",
+      "photo": "Foto",
+      "archived": "Arquivado"
+    },
+    "empty": {
+      "title": "Nenhum espaço ainda",
+      "body": "Um espaço é um salão ou área que você aluga, como um salão ou um jardim. Adicione um, desenhe as mesas e já pode criar eventos nele.",
+      "action": "Criar seu primeiro espaço"
+    },
+    "archivedEmpty": {
+      "title": "Nenhum espaço arquivado",
+      "body": "Os espaços que você arquivar aparecem aqui. Você pode restaurá-los a qualquer momento."
+    },
+    "noMatch": {
+      "title": "Nenhum espaço encontrado",
+      "body": "Tente outra busca."
+    },
+    "archivedDone": "Espaço arquivado. Seus eventos mantêm os detalhes.",
+    "restoredDone": "Espaço restaurado."
+  },
+  "spaceDialog": {
+    "createTitle": "Criar Espaço",
+    "editTitle": "Editar Espaço",
+    "intro": "Um espaço que você aluga. Depois de criá-lo, você pode desenhar as mesas.",
+    "editNotice": {
+      "title": "As mudanças valem para novos eventos",
+      "body": "Os próximos eventos neste espaço mantêm o endereço e o máximo de pessoas com que foram criados. Para mudar um, abra-o e edite as Configurações do Evento."
+    },
+    "name": "Nome do Espaço",
+    "nameHint": "O nome que sua equipe e seus clientes veem, por exemplo Salão Principal ou Jardim.",
+    "address": "Endereço",
+    "addressHint": "Copiado para cada novo evento neste espaço e mostrado aos convidados na página de RSVP.",
+    "maxPeople": "Máximo de Pessoas",
+    "maxPeopleHint": "Entre 1 e {{max}}. Novos eventos neste espaço começam com este número.",
+    "maxTables": "Máximo de Mesas",
+    "forInformation": "Informativo",
+    "maxTablesHint": "Não é um limite. Um layout com mais mesas mostra um aviso; nada é bloqueado.",
+    "timeZone": "Fuso horário",
+    "timeZoneHint": "As datas e horários dos eventos neste espaço usam este fuso horário.",
+    "timeZoneNoMatch": "Nenhum fuso horário encontrado",
+    "save": "Salvar Alterações",
+    "create": "Criar Espaço",
+    "created": "Espaço criado.",
+    "saved": "Espaço salvo.",
+    "errors": {
+      "name": "Digite um nome de até {{max}} caracteres",
+      "nameDuplicate": "Outro espaço já tem este nome",
+      "address": "Digite o endereço",
+      "maxPeople": "Digite um número inteiro de 1 a {{max}}",
+      "maxTables": "Digite um número inteiro de 1 a {{max}}, ou deixe em branco"
+    },
+    "photo": "Foto do Espaço"
+  },
+  "spaceDetails": {
+    "back": "Meus Espaços",
+    "breadcrumb": "Trilha de navegação",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "edit": "Editar Espaço",
+    "archivedNotice": {
+      "title": "Este espaço está arquivado",
+      "body": "Ele fica oculto na criação de eventos e na lista de ativos em Meus Espaços. Seus eventos não são afetados."
+    },
+    "kpi": {
+      "maxPeople": "Máx. de Pessoas",
+      "people": "pessoas",
+      "maxTables": "Máx. de Mesas",
+      "forInformation": "informativo",
+      "notSet": "Não definido",
+      "layouts": "Layouts",
+      "layoutsUnit": "layouts",
+      "upcoming": "Próximos Eventos",
+      "events": "eventos"
+    },
+    "layouts": {
+      "title": "Layouts",
+      "subtitle": "Arranjos de mesas salvos para este espaço. Cada novo evento recebe sua própria cópia, então editar um layout nunca muda eventos existentes.",
+      "tabsLabel": "Mostrar layouts",
+      "active": "Ativos",
+      "archived": "Arquivados",
+      "add": "Adicionar Layout",
+      "listLabel": "Layouts",
+      "empty": {
+        "title": "Ainda sem layouts",
+        "body": "Desenhe o espaço e suas mesas para criar eventos aqui."
+      },
+      "archivedEmpty": {
+        "title": "Nenhum layout arquivado",
+        "body": "Os layouts que você arquivar aparecem aqui. Eventos criados com eles mantêm a própria cópia."
+      }
+    },
+    "template": {
+      "used": "Próximos eventos que o usam: {{count}}",
+      "unused": "Não usado por próximos eventos",
+      "tables": "mesas",
+      "chairs": "total de cadeiras",
+      "edited": "última edição",
+      "moreChairs": "{{count}} cadeiras a mais que o máximo de pessoas",
+      "chairsFor": "{{chairs}} cadeiras para {{people}} pessoas.",
+      "moreTables": "Mais mesas que o indicado",
+      "tablesNote": "{{tables}} mesas; o espaço indica {{max}} (informativo).",
+      "nothingBlocked": "Nada é bloqueado.",
+      "edit": "Editar",
+      "duplicate": "Duplicar",
+      "duplicated": "Layout duplicado como “{{name}}”.",
+      "archive": "Arquivar o layout {{name}}",
+      "restore": "Restaurar o layout {{name}}",
+      "archivedDone": "Layout arquivado.",
+      "restoredDone": "Layout restaurado.",
+      "createEvent": "Criar Evento com Este Layout",
+      "preview": "Planta de {{name}}"
+    },
+    "upcoming": {
+      "title": "Próximos Eventos Neste Espaço",
+      "subtitle": "Os eventos mantêm a cópia do layout com que foram criados.",
+      "viewAll": "Ver Todos em Meus Eventos",
+      "caption": "Próximos eventos neste espaço",
+      "columns": {
+        "event": "Evento",
+        "date": "Data",
+        "layout": "Layout",
+        "client": "Cliente",
+        "maxPeople": "Máx. de Pessoas",
+        "status": "Status"
+      },
+      "ownCopy": "Cópia própria",
+      "noLayout": "Sem layout",
+      "noClient": "Ainda sem cliente",
+      "empty": "Ainda não há próximos eventos neste espaço."
+    }
+  },
+  "venueTeam": {
+    "subtitle": "Gerencie quem pode trabalhar em {{name}} e o que pode fazer.",
+    "invite": "Convidar Membro",
+    "rolesNotice": {
+      "title": "Sobre as funções no local",
+      "body": "O Proprietário pode fazer tudo, inclusive gerenciar a equipe e as configurações do local. O Gerente pode criar e editar espaços, layouts e eventos e convidar clientes, mas não pode excluir eventos, gerenciar a equipe nem mudar as configurações do local."
+    },
+    "readOnly": "Só o proprietário do local pode gerenciar a equipe.",
+    "kpi": {
+      "owners": "Proprietários",
+      "managers": "Gerentes",
+      "pending": "Convites Pendentes",
+      "people": "pessoas",
+      "notAccepted": "ainda não aceitos"
+    },
+    "members": {
+      "title": "Membros do Local",
+      "subtitle": "Os membros veem todos os espaços e eventos deste local.",
+      "caption": "Membros do local",
+      "search": {
+        "label": "Buscar membros",
+        "placeholder": "Buscar membros por nome ou e-mail…"
+      },
+      "roleFilter": "Função",
+      "allRoles": "Todas as Funções",
+      "columns": {
+        "name": "Nome",
+        "email": "E-mail",
+        "role": "Função",
+        "since": "Membro Desde",
+        "actions": "Ações"
+      },
+      "you": "Você",
+      "pending": "Pendente",
+      "noAccount": "Ainda sem conta",
+      "invited": "Convidado em {{date}}",
+      "changeRole": "Mudar Função",
+      "changeRoleNamed": "Mudar a função de {{name}}",
+      "remove": "Remover {{name}}",
+      "resend": "Reenviar",
+      "resendNamed": "Reenviar o convite para {{email}}",
+      "cancel": "Cancelar o convite para {{email}}",
+      "showing": "Mostrando {{shown}} de {{total}} pessoas",
+      "noMatch": "Nenhum membro corresponde à busca."
+    },
+    "inviteDialog": {
+      "title": "Convidar Membro",
+      "email": "E-mail",
+      "role": "Função",
+      "send": "Enviar Convite",
+      "sent": "Convite enviado para {{email}}.",
+      "demoNote": "A demonstração não envia e-mail; o convite fica pendente.",
+      "alreadyMember": "Esta pessoa já está na equipe do local.",
+      "alreadyInvited": "Este e-mail já foi convidado para a equipe."
+    },
+    "roleDialog": {
+      "title": "Mudar Função",
+      "role": "Função de {{name}}",
+      "save": "Salvar Função",
+      "saved": "Função alterada."
+    },
+    "removeDialog": {
+      "title": "Remover membro",
+      "body": "{{name}} não poderá mais abrir este local.",
+      "confirm": "Remover",
+      "done": "Membro removido."
+    },
+    "cancelDialog": {
+      "title": "Cancelar convite",
+      "body": "O convite para {{email}} deixará de funcionar.",
+      "confirm": "Cancelar Convite",
+      "done": "Convite cancelado."
+    },
+    "resent": "Convite enviado novamente para {{email}}."
+  },
+  "venueSettings": {
+    "subtitle": "Os dados do seu local. Os clientes veem o contato no evento deles.",
+    "general": "Local",
+    "name": "Nome do Local",
+    "language": "Idioma Padrão",
+    "languageHint": "Novos eventos começam com este idioma de RSVP.",
+    "contact": "Contato para Clientes",
+    "contactHint": "Mostrado aos seus clientes em “Fale com o local”.",
+    "email": "E-mail de Contato",
+    "phone": "Telefone de Contato",
+    "save": "Salvar Alterações",
+    "saved": "Configurações salvas.",
+    "errors": {
+      "name": "Digite um nome de até {{max}} caracteres",
+      "contactEmail": "Digite um e-mail, ou deixe em branco",
+      "contactPhone": "Use até {{max}} caracteres"
+    }
+  },
+  "templateEditor": {
+    "back": "Voltar para {{space}}",
+    "rename": "Renomear",
+    "renamed": "Layout renomeado.",
+    "lastEdited": "Última edição em {{date}}",
+    "unused": "Não usado por próximos eventos. Cada novo evento recebe sua própria cópia.",
+    "used": "Próximos eventos criados com ele: {{count}}. Cada um mantém a própria cópia.",
+    "addTable": "Adicionar Mesa",
+    "kpi": {
+      "tables": "Total de Mesas",
+      "tablesHint": "mesas",
+      "tablesNoted": "mesas · {{max}} indicadas",
+      "capacity": "Lugares",
+      "chairs": "cadeiras",
+      "maxPeople": "Máx. de Pessoas",
+      "peopleIn": "pessoas em {{space}}",
+      "diff": "Cadeiras vs Máx. de Pessoas",
+      "more": "cadeiras a mais que pessoas",
+      "fewer": "cadeiras a menos que pessoas",
+      "equal": "as cadeiras correspondem às pessoas"
+    },
+    "warnings": {
+      "moreChairsTitle": "{{count}} cadeiras a mais que o máximo de pessoas",
+      "moreChairsBody": "{{chairs}} cadeiras para {{people}} pessoas em {{space}}. Remova cadeiras ou mesas se o espaço não comportar. Nada é bloqueado.",
+      "moreTablesTitle": "Mais mesas que o indicado",
+      "moreTablesBody": "{{tables}} mesas; {{space}} indica {{max}} (apenas informativo)."
+    },
+    "archived": {
+      "title": "Este layout está arquivado",
+      "body": "Restaure-o na página do espaço para alterá-lo. Os eventos criados com ele mantêm a própria cópia."
+    },
+    "selected": {
+      "title": "Mesa Selecionada",
+      "hint": "Selecione uma mesa na planta para ver os detalhes aqui.",
+      "edit": "Editar Mesa",
+      "delete": "Excluir Mesa"
+    },
+    "list": {
+      "caption": "Mesas deste layout",
+      "empty": "Ainda sem mesas. Adicione a primeira e posicione-a na planta."
+    },
+    "deleteDialog": {
+      "title": "Excluir a mesa {{number}}?",
+      "body": "Ela é removida deste layout. Os eventos já criados com ele mantêm a própria cópia.",
+      "confirm": "Excluir Mesa",
+      "done": "Mesa {{number}} excluída."
+    },
+    "createDialog": {
+      "title": "Adicionar Layout",
+      "name": "Nome do Layout",
+      "hint": "Comece com um espaço vazio e depois adicione as mesas e os objetos.",
+      "create": "Criar Layout",
+      "created": "Layout “{{name}}” criado."
+    },
+    "renameDialog": {
+      "title": "Renomear Layout",
+      "name": "Nome do Layout",
+      "save": "Salvar Nome"
+    },
+    "errors": {
+      "name": "Digite um nome de até {{max}} caracteres",
+      "nameDuplicate": "Outro layout deste espaço já tem este nome"
+    },
+    "planHint": "Arraste para explorar; use os botões ou o gesto de pinça no trackpad para dar zoom. Selecione uma mesa para ver os detalhes dela.",
+    "planHintTouch": "Faça o gesto de pinça para dar zoom e arraste para explorar o layout. Toque em uma mesa para ver os detalhes dela."
+  },
+  "createVenueEvent": {
+    "title": "Criar Evento",
+    "subtitle": "Monte um evento em um dos seus espaços e depois compartilhe com o seu cliente.",
+    "back": "Meus Eventos",
+    "breadcrumb": "Trilha de navegação",
+    "action": "Criar Evento",
+    "steps": {
+      "label": "Etapas",
+      "space": "Espaço",
+      "spaceHint": "Escolha um espaço",
+      "layout": "Layout",
+      "layoutHint": "Escolha um layout",
+      "details": "Detalhes",
+      "detailsHint": "Nome, data, horário",
+      "review": "Revisão",
+      "reviewHint": "Conferir e criar",
+      "done": "Concluída",
+      "current": "Etapa atual"
+    },
+    "space": {
+      "title": "Escolha um Espaço",
+      "subtitle": "Onde será o evento? O evento recebe o endereço e o máximo de pessoas deste espaço.",
+      "noLayouts": "Ainda sem layouts",
+      "people": "Máx. de {{count}} pessoas",
+      "layouts": "Layouts: {{count}}",
+      "empty": "Nenhum espaço ativo. Crie um espaço e desenhe um layout antes."
+    },
+    "layout": {
+      "title": "Escolha um Layout",
+      "subtitle": "O evento recebe sua própria cópia deste layout. Você pode mudar as mesas depois sem alterar o layout salvo.",
+      "figures": "{{tables}} mesas · {{chairs}} cadeiras",
+      "moreChairs": "{{count}} cadeiras a mais que o máximo de pessoas"
+    },
+    "details": {
+      "title": "Detalhes do Evento",
+      "subtitle": "Seu cliente vê a data, o horário e o local, mas não pode mudá-los. Você pode mudá-los depois nas Configurações do Evento.",
+      "summary": "{{address}} · máx. de {{people}} pessoas · {{tables}} mesas · {{chairs}} cadeiras",
+      "change": "Mudar",
+      "name": "Nome do Evento",
+      "nameHint": "Mostrado ao cliente, no cartão do evento e na página pública de RSVP. O cliente pode mudá-lo depois.",
+      "date": "Data",
+      "time": "Horário de Início",
+      "timeHint": "No fuso horário do espaço ({{zone}}).",
+      "photo": "Foto de Capa"
+    },
+    "review": {
+      "title": "Revisar e Criar",
+      "subtitle": "Confira os detalhes. O evento é criado com sua própria cópia do layout, pronto para o seu cliente.",
+      "space": "Espaço",
+      "address": "Endereço",
+      "dateTime": "Data e Horário",
+      "layout": "Layout",
+      "ownCopy": "O evento recebe sua própria cópia",
+      "eventName": "Nome do Evento",
+      "edit": "Editar",
+      "maxPeople": "Máx. de Pessoas",
+      "people": "pessoas",
+      "tables": "Mesas",
+      "chairs": "Cadeiras",
+      "client": "Cliente",
+      "optional": "Opcional",
+      "clientIntro": "Convide a pessoa com quem você está planejando, por exemplo o casal. Ela recebe um e-mail e entra com este endereço.",
+      "clientEmail": "E-mail do Cliente",
+      "clientHint": "Deixe em branco para convidar depois pela página Permissões do evento.",
+      "clientCan1": "Convidados, RSVP, mensagens de WhatsApp e mesas",
+      "clientCan2": "Convidar família ou um cerimonialista como Editor ou Visualizador",
+      "clientCannot": "A data, o endereço, o espaço e as mesas ficam com {{venue}}",
+      "copyTitle": "O evento recebe sua própria cópia de {{layout}}",
+      "copyBody": "Mudanças posteriores no layout salvo ou em {{space}} não alteram este evento. Nenhum convidado é copiado.",
+      "willInvite": "Um convite será enviado ao cliente por e-mail",
+      "demoNote": "A demonstração não envia e-mail.",
+      "create": "Criar Evento"
+    },
+    "sameDay": {
+      "title": "Reserva no mesmo dia",
+      "body": "{{space}} já tem {{name}} às {{time}} em {{date}}."
+    },
+    "created": {
+      "title": "Evento criado",
+      "body": "{{name}} está pronto em {{space}}, com sua própria cópia de {{layout}}.",
+      "invited": "Um convite aguarda {{email}}.",
+      "noClient": "Convide o cliente pela página Permissões do evento quando quiser.",
+      "toEvents": "Voltar para Meus Eventos",
+      "another": "Criar Outro"
+    },
+    "errors": {
+      "name": "Digite um nome de até {{max}} caracteres",
+      "date": "Escolha uma data",
+      "time": "Escolha um horário de início",
+      "past": "Escolha uma data e um horário que ainda não passaram",
+      "email": "Digite um e-mail, ou deixe em branco"
+    },
+    "next": "Próximo",
+    "backStep": "Voltar"
+  },
+  "clientRoles": {
+    "CLIENT_LEAD": "Cliente Principal",
+    "CLIENT_EDITOR": "Editor",
+    "CLIENT_VIEWER": "Visualizador"
+  },
+  "venueEventPeople": {
+    "title": "Permissões",
+    "subtitle": "Veja quem trabalha neste evento e gerencie o seu cliente.",
+    "breadcrumb": "Trilha de navegação",
+    "back": "Meus Eventos",
+    "twoSides": {
+      "title": "Dois lados trabalham neste evento",
+      "body": "{{venue}} controla a data, o endereço, o espaço e as mesas. O cliente cuida dos convidados, do RSVP, das mensagens e da distribuição nas mesas, e convida a própria equipe."
+    },
+    "client": {
+      "title": "Cliente",
+      "subtitle": "A pessoa com quem você compartilhou o evento. Ela cuida do lado dos convidados.",
+      "noneTitle": "Ainda sem cliente",
+      "noneBody": "Convide o seu cliente por e-mail. Até ele aceitar, a lista de convidados, o RSVP e as mesas ficam vazios, e só a sua equipe pode abrir o evento.",
+      "invite": "Convidar Cliente",
+      "canDo": "O que o cliente pode fazer",
+      "can1": "Convidados, RSVP, mensagens de WhatsApp e mesas",
+      "can2": "Convidar família ou um cerimonialista como Editor ou Visualizador",
+      "cannot": "A data, o endereço, o espaço e as mesas ficam com {{venue}}",
+      "notAccepted": "Ainda não aceitou",
+      "didNotAccept": "Não aceitou a tempo",
+      "resend": "Reenviar",
+      "different": "Convidar Outro Cliente",
+      "revoke": "Cancelar Convite",
+      "sentOn": "Convite enviado em",
+      "sentBy": "Enviado por",
+      "expiresOn": "O link vence em",
+      "expiredOn": "O link venceu em",
+      "timesSent": "Vezes enviado",
+      "sentNote": "O evento aparece como Convite enviado em Meus Eventos até o cliente aceitar. Cada link funciona uma vez e vence em 7 dias.",
+      "expiredTitle": "O link do convite venceu",
+      "expiredBody": "Ninguém aceitou em 7 dias. Reenvie para mandar um novo link ao mesmo endereço, ou convide outro cliente.",
+      "demoLink": "A demonstração não envia e-mail. Abra o link que o seu cliente receberia:",
+      "openLink": "Abrir o Link do Convite",
+      "email": "E-mail para {{name}}",
+      "joinedOn": "Entrou em",
+      "invitedBy": "Convidado por",
+      "clientTeam": "Equipe do cliente",
+      "people_one": "{{count}} pessoa",
+      "people_other": "{{count}} pessoas",
+      "guests": "Convidados na lista",
+      "guestsCount_one": "{{count}} convidado",
+      "guestsCount_other": "{{count}} convidados",
+      "joinedNote": "{{name}} agora cuida dos convidados, do RSVP, das mensagens e das mesas. A data, o espaço e as mesas ficam com {{venue}}. Para passar o evento a outra pessoa depois que o cliente entrou, fale com o suporte do Event Planner.",
+      "pastTitle": "Este evento terminou",
+      "pastBody": "Tudo está só para leitura para você e para {{name}}. Os dois lados ainda podem ver o evento e baixar exportações.",
+      "pastNoClient": "O evento terminou sem cliente.",
+      "unknown": "—"
+    },
+    "clientTeam": {
+      "title": "Equipe do Cliente",
+      "subtitle": "O cliente convida a própria equipe depois de entrar.",
+      "subtitleJoined": "Pessoas que {{name}} convidou para ajudar com convidados, RSVP e mesas. Gerenciada pelo cliente.",
+      "viewOnly": "Só leitura",
+      "empty": "A equipe do cliente aparece aqui depois que ele entrar.",
+      "caption": "A equipe do cliente",
+      "name": "Nome",
+      "email": "E-mail",
+      "role": "Função",
+      "since": "Membro desde",
+      "noAccount": "Ainda sem conta",
+      "pending": "Pendente",
+      "invited": "Convidado em {{date}}"
+    },
+    "venueTeam": {
+      "title": "Equipe do Espaço",
+      "subtitle": "Toda a equipe de {{venue}} pode abrir este evento. Gerenciada na página Equipe.",
+      "open": "Abrir Equipe",
+      "caption": "A equipe do espaço",
+      "you": "Você"
+    },
+    "inviteDialog": {
+      "title": "Convidar Cliente",
+      "titleDifferent": "Convidar Outro Cliente",
+      "intro": "Ele recebe um e-mail e entra com este endereço para aceitar.",
+      "introDifferent": "O link enviado para {{email}} para de funcionar, e um novo vai para este endereço.",
+      "email": "E-mail do Cliente",
+      "send": "Enviar Convite",
+      "sent": "Convite enviado para {{email}}",
+      "demoNote": "A demonstração não envia e-mail; abra o link no cartão do cliente.",
+      "joined": "O cliente já entrou; isto não pode ser mudado."
+    },
+    "revokeDialog": {
+      "title": "Cancelar o convite?",
+      "body": "O link enviado para {{email}} para de funcionar, e o evento volta a aguardar um cliente. Você pode convidar alguém depois.",
+      "confirm": "Cancelar Convite",
+      "done": "O convite foi cancelado"
+    },
+    "resent": "Um novo link foi enviado para {{email}}"
+  },
+  "acceptInvitation": {
+    "managedBy": "Gerenciado por {{venue}}",
+    "invitedYou": "{{venue}} convidou você para planejar",
+    "date": "Data",
+    "time": "Horário",
+    "space": "Espaço",
+    "spaceValue": "{{space}} · {{venue}}",
+    "address": "Endereço",
+    "invitedBy": "Convidado por {{name}}, {{venue}}",
+    "expires": "Vence em {{date}}",
+    "canDo": {
+      "title": "O Que Você Pode Fazer",
+      "subtitle": "Depois de aceitar, o evento aparece em Meus Eventos.",
+      "guests": "Convidados",
+      "guestsBody": "Adicione os seus convidados, ou importe de uma planilha.",
+      "rsvp": "Convites e RSVP",
+      "rsvpBody": "Envie convites pelo WhatsApp e acompanhe as respostas.",
+      "seating": "Mesas",
+      "seatingBody": "Distribua os convidados nas mesas que o espaço montou.",
+      "team": "Sua Equipe",
+      "teamBody": "Convide família ou um cerimonialista como Editor ou Visualizador.",
+      "maintained": "Mantido por {{venue}}: o espaço, as mesas e os detalhes do evento (data, horário, endereço e máximo de pessoas)."
+    },
+    "accept": {
+      "title": "Aceitar Convite",
+      "subtitle": "Você entra como responsável pelo evento. Depois pode convidar a sua equipe.",
+      "signedInAs": "Conectado como",
+      "matches": "O e-mail confere",
+      "different": "Outro e-mail",
+      "button": "Aceitar Convite",
+      "notYou": "Não é você?",
+      "switch": "Trocar de conta",
+      "expiresNote": "Este convite vence em {{date}}.",
+      "otherTitle": "Este convite é para outro e-mail",
+      "otherBody": "Ele foi enviado para {{invited}}. Não é possível aceitar conectado como {{current}}.",
+      "otherHelp": "Entre na conta que usa {{invited}}, ou crie uma com esse e-mail. Se o convite deveria ir para {{current}}, peça a {{name}}, de {{venue}}, para enviar um novo.",
+      "signInTitle": "Entre para aceitar",
+      "signInBody": "Este convite é para {{email}}. Entre com esse endereço, ou crie uma conta com ele.",
+      "signIn": "Entrar",
+      "createAccount": "Criar Conta",
+      "venueMember": "Você faz parte da equipe de {{venue}}, por isso não pode ser também o cliente deste evento. O cliente precisa de uma conta própria.",
+      "demoTitle": "Demonstração",
+      "demoBody": "A demonstração tem uma conta só, então não pode entrar como {{email}}. Veja o que acontece quando o cliente aceita:",
+      "demoAccept": "Aceitar como o Cliente"
+    },
+    "goToEvents": "Ir para Meus Eventos",
+    "accepted": {
+      "title": "Convite Aceito",
+      "body": "{{name}} já está em Meus Eventos. Comece pela lista de convidados quando quiser.",
+      "bodyDemo": "{{email}} aceitou, e {{venue}} vê que o cliente entrou. Abrir o evento como o cliente vem com os dois lados do evento.",
+      "next": "Próximos Passos",
+      "guests": "Adicione os convidados",
+      "guestsBody": "Convidados: um a um ou importando uma planilha",
+      "rsvp": "Configure a página de RSVP",
+      "rsvpBody": "RSVP: a página em que os convidados respondem",
+      "team": "Convide a sua equipe",
+      "teamBody": "Permissões: família ou um cerimonialista",
+      "backToVenue": "Voltar para {{venue}}"
+    },
+    "used": {
+      "title": "Este Convite Já Foi Usado",
+      "body": "O convite para planejar {{name}} foi aceito, e cada link funciona uma vez. Se foi você, o evento está em Meus Eventos."
+    },
+    "expired": {
+      "title": "Este Convite Venceu",
+      "body": "O convite para planejar {{name}} venceu em {{date}}. Os convites valem 7 dias. Peça a {{venue}} para enviar um novo."
+    },
+    "revoked": {
+      "title": "Este Convite Não Vale Mais",
+      "body": "{{venue}} cancelou o convite para planejar {{name}}, ou enviou um link mais novo. Peça o link mais recente."
+    },
+    "contact": "{{name}}, {{venue}}",
+    "contactRole": "Seu contato no espaço",
+    "emailVenue": "E-mail para {{venue}}",
+    "notFound": "Este link de convite não é válido. Confira se você copiou o link inteiro do e-mail."
+  },
+  "venueGuests": {
+    "subtitle": "Veja quem vem e onde se senta.",
+    "noteTitle": "A lista de convidados é gerenciada pelo cliente",
+    "noteBody": "{{client}} adiciona convidados, envia convites e distribui as pessoas nas mesas. Você pode ver a lista e exportar as mesas, mas não alterá-la.",
+    "noteBodyNoClient": "O cliente adiciona convidados, envia convites e distribui as pessoas nas mesas depois de aceitar. Você pode ver a lista e exportar as mesas, mas não alterá-la.",
+    "phonesHidden": "Os telefones ficam ocultos para {{venue}}",
+    "seatingExport": "Exportar Mesas",
+    "kpis": {
+      "label": "Números dos convidados",
+      "total": "Total de Convidados",
+      "approved": "Confirmados",
+      "awaiting": "Aguardando Resposta",
+      "notSure": "Talvez",
+      "declined": "Não Vão",
+      "withoutTable": "Sem Mesa",
+      "invitations": "convites",
+      "attendees": "pessoas",
+      "guests": "convidados"
+    }
+  },
+  "venueDashboard": {
+    "subtitle": "Visão geral dos convidados, do RSVP e das mesas deste evento.",
+    "maxPeople": "Máx. de {{count}} pessoas",
+    "meta": "Detalhes do evento",
+    "warnings": {
+      "title": "Avisos",
+      "count_one": "{{count}} para revisar",
+      "count_other": "{{count}} para revisar",
+      "subtitle": "Situação do cliente e conflitos nas mesas deste evento. Atualizam quando convidados ou mesas mudam.",
+      "noneTitle": "Nenhum aviso",
+      "noneBody": "O cliente entrou, e todo convidado confirmado tem lugar numa mesa com espaço.",
+      "awaitingTitle": "Aguardando o cliente",
+      "awaitingBody_AWAITING_CLIENT": "Nenhum cliente foi convidado ainda. Até um entrar, a lista de convidados, o RSVP e as mesas ficam vazios.",
+      "awaitingBody_INVITATION_SENT": "O convite foi enviado e ainda não foi aceito. Até o cliente entrar, a lista de convidados, o RSVP e as mesas ficam vazios.",
+      "awaitingBody_INVITATION_EXPIRED": "O convite venceu antes de alguém aceitar. Reenvie, ou convide outro cliente.",
+      "manageClient": "Gerenciar Cliente",
+      "openLayout": "Abrir Layout do Evento",
+      "openSettings": "Abrir Configurações do Evento",
+      "tablesHelp": "Adicione cadeiras a estas mesas no Layout do Evento, ou peça a {{client}} para mover convidados. As mesas dos convidados são gerenciadas pelo cliente.",
+      "tablesHelpNoClient": "Adicione cadeiras a estas mesas no Layout do Evento. As mesas dos convidados são gerenciadas pelo cliente."
+    },
+    "actions": {
+      "layout": {
+        "title": "Editar Layout do Evento",
+        "body": "Organize o espaço, as mesas e as cadeiras"
+      },
+      "guests": {
+        "title": "Ver Convidados",
+        "body": "Nomes, RSVP e mesas (só leitura)"
+      },
+      "export": {
+        "title": "Exportar Mesas",
+        "body": "Lista de convidados por mesa, sem telefones"
+      },
+      "client": {
+        "title": "Gerenciar Cliente",
+        "body": "Reenviar, cancelar ou trocar o cliente"
+      }
+    },
+    "privacy": "As configurações de RSVP, as mensagens de WhatsApp e os telefones são gerenciados por {{client}} e não aparecem para {{venue}}.",
+    "theClient": "o cliente",
+    "rsvpEmptyBody": "O cliente adiciona convidados depois de entrar.",
+    "activitySubtitle": "As últimas respostas de RSVP dos convidados do cliente."
+  },
+  "clientTeam": {
+    "subtitle": "Gerencie quem pode ajudar a planejar este evento e o que pode fazer.",
+    "about": {
+      "title": "Sobre as funções do seu lado",
+      "body": "O Cliente Principal cuida dos convidados, do RSVP, das mensagens e das mesas, e decide quem está na equipe. Um Editor pode fazer o mesmo, mas não pode mudar a equipe. Um Visualizador pode ver o evento e baixar exportações. A data, o espaço e as mesas são gerenciados por {{venue}}."
+    },
+    "kpis": "Sua equipe por função",
+    "editors": "Editores",
+    "viewers": "Visualizadores",
+    "yours": {
+      "title": "Sua Equipe",
+      "side": "Lado do cliente",
+      "subtitle": "As pessoas que ajudam você a planejar. Você decide quem entra e o que pode fazer.",
+      "subtitleView": "As pessoas que ajudam a planejar este evento. O Cliente Principal decide quem entra."
+    },
+    "venue": {
+      "title": "Equipe de {{venue}}",
+      "side": "Lado do espaço",
+      "subtitle": "As pessoas do espaço que podem abrir este evento. São gerenciadas por {{venue}}, não por você.",
+      "privacy": "Elas veem os nomes dos convidados, o RSVP, as pessoas e as mesas para preparar o espaço. Nunca veem telefones nem as suas mensagens."
+    },
+    "search": "Buscar por nome ou e-mail",
+    "roleFilter": "Função",
+    "allRoles": "Todas as Funções",
+    "noMatch": "Ninguém corresponde a esta busca.",
+    "name": "Nome",
+    "email": "E-mail",
+    "role": "Função",
+    "since": "Membro desde",
+    "actions": "Ações",
+    "noAccount": "Ainda sem conta",
+    "pending": "Pendente",
+    "invited": "Convidado em {{date}}",
+    "you": "Você",
+    "invite": {
+      "button": "Convidar Usuário",
+      "title": "Convidar para a Sua Equipe",
+      "email": "E-mail",
+      "send": "Enviar Convite",
+      "sent": "{{email}} foi adicionado à sua equipe",
+      "note": "Quem tem conta entra na hora; os demais entram ao se cadastrar com este endereço. A demonstração não envia e-mail.",
+      "alreadyMember": "Esta pessoa já está na sua equipe",
+      "alreadyInvited": "Este endereço já foi convidado",
+      "venueMember": "Esta pessoa é da equipe do espaço, então não pode entrar na sua"
+    },
+    "changeRole": {
+      "button": "Mudar Função",
+      "named": "Mudar Função: {{name}}",
+      "title": "Mudar a função de {{name}}",
+      "save": "Salvar Função"
+    },
+    "remove": {
+      "named": "Remover: {{name}}",
+      "title": "Remover {{name}}?",
+      "body": "{{name}} não poderá mais abrir este evento. Você pode convidar de novo depois.",
+      "confirm": "Remover"
+    }
+  },
+  "venueNotices": {
+    "label": "Mudanças do espaço",
+    "actionNeeded": "Ação necessária",
+    "actionTitle": "Ação necessária em {{event}}",
+    "infoTitle": "{{venue}} atualizou {{event}}",
+    "overCapacity": "A mesa {{table}} agora tem menos cadeiras do que pessoas sentadas: mova {{over}} pessoas para outra mesa.",
+    "overCapacityFixed": "A mesa {{table}} cabe de novo.",
+    "removed_one": "{{venue}} removeu a mesa {{table}}: {{parties}} convite ({{people}} pessoas) precisa de um novo lugar.",
+    "removed_other": "{{venue}} removeu a mesa {{table}}: {{parties}} convites ({{people}} pessoas) precisam de novos lugares.",
+    "details": "Mudaram {{changes}}. Seus convidados veem isso na página de RSVP.",
+    "changes": {
+      "date": "a data e o horário",
+      "address": "o endereço",
+      "maxAttendees": "o máximo de pessoas"
+    },
+    "noteFrom": "Recado de {{name}}",
+    "fix": "Ajustar Mesas",
+    "handled": "Já Resolvi",
+    "markRead": "Marcar como Lido"
   }
 }

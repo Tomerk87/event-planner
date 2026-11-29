@@ -22,9 +22,21 @@ import {
   toAccessRows,
   type AccessRow,
 } from '../../domain/memberList.ts'
-import { EVENT_ROLES, type EventRole } from '../../domain/roles.ts'
+import {
+  EVENT_ROLES,
+  isClientSide,
+  isVenueSide,
+  type EventRole,
+} from '../../domain/roles.ts'
 import { useFormatters } from '../../i18n/format.ts'
-import { useDemoRole, useEmailEnabled } from '../../services/queries.ts'
+import {
+  useDemoRole,
+  useEmailEnabled,
+  useEventAccessInfo,
+} from '../../services/queries.ts'
+import { ClientTeamPage } from '../venues/ClientTeamPage.tsx'
+import { VenueEventPermissions } from '../venues/VenueEventPeoplePage.tsx'
+import { roleCan } from '../../domain/permissions.ts'
 import { useEventAccess } from '../../shared/access/eventAccessContext.ts'
 import { describeError } from '../../shared/errorMessage.ts'
 import { Avatar } from '../../shared/ui/Avatar.tsx'
@@ -65,6 +77,35 @@ function isRole(value: string | null): value is EventRole {
 }
 
 export function PermissionsPage() {
+  const { eventId = '' } = useParams()
+  const info = useEventAccessInfo(eventId)
+  const venue = info.data?.venue ?? null
+  // The venue's side sees its client and both teams instead (#15, D112).
+  if (venue !== null && isVenueSide(info.data?.role ?? null)) {
+    return (
+      <VenueEventPermissions
+        organizationId={venue.organizationId}
+        eventId={eventId}
+      />
+    )
+  }
+  // The client side manages its own team (#15, D113).
+  if (venue !== null && info.data && isClientSide(info.data.role)) {
+    return (
+      <ClientTeamPage
+        eventId={eventId}
+        venue={venue}
+        canManage={roleCan('MANAGE_PERMISSIONS', info.data.role, {
+          isPastEvent: info.data.isPast,
+        })}
+      />
+    )
+  }
+  return <EventMembersPage />
+}
+
+/** Who has access to a personal event, and changing it (PRD section 3). */
+function EventMembersPage() {
   const { t } = useTranslation()
   const format = useFormatters()
   const { eventId = '' } = useParams()

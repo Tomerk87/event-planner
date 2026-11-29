@@ -4,6 +4,7 @@ import { RouteError } from '../shared/RouteError.tsx'
 import { LoadingState } from '../shared/ui/States.tsx'
 import { EventLayout } from './EventLayout.tsx'
 import { HomeLayout } from './HomeLayout.tsx'
+import { VenueLayout } from './VenueLayout.tsx'
 import { RouteFocus } from './RouteFocus.tsx'
 import {
   AccountsOnly,
@@ -88,6 +89,86 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            // The venue demo's way in (#22): the user's first venue.
+            path: '/venues',
+            lazy: async () => ({
+              Component: (await import('../features/venues/VenueHome.tsx'))
+                .VenueHome,
+            }),
+          },
+          {
+            // A venue's workspace (V2.2); not found while venues are off.
+            path: '/venues/:organizationId',
+            element: <VenueLayout />,
+            children: [
+              { index: true, element: <Navigate to="events" replace /> },
+              {
+                path: 'events',
+                lazy: async () => ({
+                  Component: (
+                    await import('../features/venues/VenueEventsPage.tsx')
+                  ).VenueEventsPage,
+                }),
+              },
+              {
+                path: 'events/:eventId',
+                lazy: async () => ({
+                  Component: (
+                    await import('../features/venues/VenueEventPeoplePage.tsx')
+                  ).VenueEventPeoplePage,
+                }),
+              },
+              {
+                path: 'events/new',
+                lazy: async () => ({
+                  Component: (
+                    await import('../features/venues/VenueCreateEventPage.tsx')
+                  ).VenueCreateEventPage,
+                }),
+              },
+              {
+                path: 'spaces',
+                lazy: async () => ({
+                  Component: (
+                    await import('../features/venues/VenueSpacesPage.tsx')
+                  ).VenueSpacesPage,
+                }),
+              },
+              {
+                path: 'spaces/:spaceId',
+                lazy: async () => ({
+                  Component: (
+                    await import('../features/venues/VenueSpaceDetailsPage.tsx')
+                  ).VenueSpaceDetailsPage,
+                }),
+              },
+              {
+                path: 'spaces/:spaceId/layouts/:templateId',
+                lazy: async () => ({
+                  Component: (
+                    await import('../features/venues/LayoutTemplatePage.tsx')
+                  ).LayoutTemplatePage,
+                }),
+              },
+              {
+                path: 'team',
+                lazy: async () => ({
+                  Component: (
+                    await import('../features/venues/VenueTeamPage.tsx')
+                  ).VenueTeamPage,
+                }),
+              },
+              {
+                path: 'settings',
+                lazy: async () => ({
+                  Component: (
+                    await import('../features/venues/VenueSettingsPage.tsx')
+                  ).VenueSettingsPage,
+                }),
+              },
+            ],
+          },
+          {
             path: '/events/:eventId',
             element: <EventLayout />,
             children: [
@@ -150,6 +231,16 @@ export const routes: RouteObject[] = [
             ],
           },
         ],
+      },
+      // A client invitation link (V2.2, #12): signed in or not, since the
+      // page itself explains which account accepts it.
+      {
+        path: '/client-invitations/:token',
+        lazy: async () => ({
+          Component: (
+            await import('../features/venues/AcceptClientInvitationPage.tsx')
+          ).AcceptClientInvitationPage,
+        }),
       },
       {
         path: '/rsvp/:rsvpId',

@@ -12,6 +12,18 @@ import type {
   UnknownRsvp,
   User,
 } from '../../domain/models.ts'
+import type {
+  ClientInvitationLink,
+  ClientTeamInvitation,
+  ClientTeamMember,
+  LayoutTemplate,
+  VenueEvent,
+  VenueNotice,
+  VenueMember,
+  VenueMemberInvitation,
+  VenueOrganization,
+  VenueSpace,
+} from '../../domain/venues.ts'
 import type { Country } from '../../domain/phone.ts'
 import type { DemoRole } from '../contracts/index.ts'
 
@@ -20,12 +32,14 @@ import type { DemoRole } from '../contracts/index.ts'
  * that makes previously stored demo data unusable. Stored data from another
  * version is discarded and regenerated.
  */
-export const DATASET_VERSION = 9
+export const DATASET_VERSION = 13
 
 /** Everything the demo holds, exactly as it is stored in the browser. */
 export interface DemoState {
   currentUserId: Id
   demoRole: DemoRole | null
+  /** V2.2 (#23): the venue demo shows the client lead instead. */
+  viewAsClient?: boolean
   /** Source of ids for records created after generation. */
   nextId: number
   users: User[]
@@ -47,6 +61,25 @@ export interface DemoState {
    * generated as a demo.
    */
   market?: Country
+  /**
+   * Venues (V2.2): the organizations, who belongs to them, their spaces, and
+   * which events they manage. Absent in a workspace without venues.
+   */
+  organizations?: VenueOrganization[]
+  venueMembers?: VenueMember[]
+  venueSpaces?: VenueSpace[]
+  venueEvents?: VenueEvent[]
+  /** The spaces' layout templates (D111). */
+  layoutTemplates?: LayoutTemplate[]
+  /** People invited to a venue's team who have not joined yet (D112). */
+  venueMemberInvitations?: VenueMemberInvitation[]
+  /** V2.2: the links sent to clients, open, used or revoked (#11, #12). */
+  clientInvitationLinks?: ClientInvitationLink[]
+  /** V2.2: the client side of each venue-managed event (D113). */
+  clientTeam?: ClientTeamMember[]
+  clientTeamInvitations?: ClientTeamInvitation[]
+  /** V2.2 (D122): what the venue changed under the client. */
+  venueNotices?: VenueNotice[]
 }
 
 export interface StoredDemo {

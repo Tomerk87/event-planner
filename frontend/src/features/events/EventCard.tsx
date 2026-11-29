@@ -1,4 +1,6 @@
 import {
+  MapPin,
+  Building2,
   ArrowRight,
   CalendarDays,
   ChevronRight,
@@ -10,6 +12,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { canPerform } from '../../domain/access.ts'
 import { Link } from 'react-router'
 import { useFormatters } from '../../i18n/format.ts'
 import type { EventSummary } from '../../services/contracts/index.ts'
@@ -39,11 +42,15 @@ export function EventCard({
   const { t } = useTranslation()
   const format = useFormatters()
   const { event, role, isPast, confirmedAttendees } = summary
+  // A client's venue event: who manages it, and where (#13).
+  const venue = summary.venue ?? null
   const startsAt = new Date(event.startsAt)
   const address = `/events/${event.id}/dashboard`
   const openLabel = t(isPast ? 'events.card.view' : 'events.card.open')
   // Only an Owner (or a Super User, who counts as one) may copy or delete.
-  const canManage = role === 'OWNER'
+  const access = { role, isPastEvent: isPast }
+  const canDuplicate = canPerform(access, 'DUPLICATE_EVENT')
+  const canDelete = canPerform(access, 'DELETE_EVENT')
   const filled = Math.min(
     100,
     Math.round((confirmedAttendees / event.maxAttendees) * 100),
@@ -51,7 +58,7 @@ export function EventCard({
 
   const menuItems: MenuItem[] = [
     { id: 'open', label: openLabel, icon: <FolderOpen />, to: address },
-    ...(canManage
+    ...(canDuplicate
       ? [
           {
             id: 'duplicate',
@@ -59,6 +66,10 @@ export function EventCard({
             icon: <Copy />,
             onSelect: onDuplicate,
           },
+        ]
+      : []),
+    ...(canDelete
+      ? [
           {
             id: 'delete',
             label: t('events.card.delete'),
@@ -101,6 +112,13 @@ export function EventCard({
             event.name
           )}
         </h2>
+        {venue && (
+          <span className={styles.managedBy}>
+            <Badge tone="info" icon={<Building2 />}>
+              {t('events.card.managedBy', { venue: venue.name })}
+            </Badge>
+          </span>
+        )}
         <ul className={styles.details}>
           <li>
             <CalendarDays aria-hidden="true" />
@@ -112,6 +130,16 @@ export function EventCard({
             <span className="visually-hidden">{t('events.card.time')}</span>
             {format.time(startsAt, event.timeZone)}
           </li>
+          {venue && (
+            <li>
+              <MapPin aria-hidden="true" />
+              <span className="visually-hidden">{t('venueEvents.space')}</span>
+              {t('events.card.venuePlace', {
+                space: venue.space.name,
+                venue: venue.name,
+              })}
+            </li>
+          )}
           <li>
             <Users aria-hidden="true" />
             {t('events.card.maxAttendees', {

@@ -9,7 +9,7 @@ import {
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
-import type { EventRole } from '../../domain/roles.ts'
+import type { AnyEventRole } from '../../domain/roles.ts'
 import { Avatar } from '../../shared/ui/Avatar.tsx'
 import { cx } from '../../shared/ui/cx.ts'
 import { Menu } from '../../shared/ui/Menu.tsx'
@@ -19,6 +19,8 @@ import { useModalDialog } from '../../shared/ui/useModalDialog.ts'
 import styles from './AppShell.module.css'
 import { EventSelector } from './EventSelector.tsx'
 import { LanguageSwitcher } from './LanguageSwitcher.tsx'
+import { WorkspaceSwitcher } from './WorkspaceSwitcher.tsx'
+import type { VenueWorkspace } from '../../services/contracts/index.ts'
 
 export interface ShellNavItem {
   to: string
@@ -34,16 +36,27 @@ export interface ShellEvent {
   id: string
   name: string
   coverImage?: string | null
+  /** A line under the name: the space, or who manages the event (#14). */
+  subtitle?: string
 }
 
 export interface ShellUser {
   name: string
   /** The user's role in the current event; omit outside an event. */
-  role?: EventRole
+  role?: AnyEventRole
+}
+
+/** The workspace switcher's contents (V2.2); shown to venue members only. */
+export interface ShellWorkspaces {
+  /** The venue shown now, or null for the personal workspace. */
+  currentVenueId: string | null
+  workspaces: readonly VenueWorkspace[]
 }
 
 interface AppShellProps {
   navLabel: string
+  /** The workspace switcher at the top of the side menu (V2.2). */
+  workspaces?: ShellWorkspaces
   navItems: ShellNavItem[]
   footerLink?: ShellNavItem
   event?: ShellEvent
@@ -121,6 +134,7 @@ type SidebarContentProps = Omit<
 
 function SidebarContent({
   navLabel,
+  workspaces,
   navItems,
   footerLink,
   event,
@@ -135,6 +149,13 @@ function SidebarContent({
 
   return (
     <>
+      {workspaces && (
+        <WorkspaceSwitcher
+          currentVenueId={workspaces.currentVenueId}
+          workspaces={workspaces.workspaces}
+          onNavigate={onNavigate}
+        />
+      )}
       {event && (
         <EventSelector
           current={event}

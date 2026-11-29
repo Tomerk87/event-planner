@@ -324,6 +324,8 @@ for (const language of ['en', 'he'] as const) {
       await page.keyboard.press('Escape')
 
       await page.goto('/events?q=zzz')
+      // No cards is also true while the page loads, so wait for the page.
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.getByRole('article')).toHaveCount(0)
       await expectNoViolations(page)
     })

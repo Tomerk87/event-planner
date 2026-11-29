@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isDomainError } from '../../domain/errors.ts'
 import { TABLE_SHAPES, type TableShape } from '../../domain/models.ts'
-import { TABLE_LIMITS } from '../../domain/seating.ts'
+import { TABLE_LIMITS, type TableInput } from '../../domain/seating.ts'
 import type { SeatedTable } from '../../domain/tableList.ts'
 import { useFormatters } from '../../i18n/format.ts'
 import { describeError } from '../../shared/errorMessage.ts'
@@ -14,22 +14,41 @@ import { Notice } from '../../shared/ui/Notice.tsx'
 import { useToast } from '../../shared/ui/toastContext.ts'
 import { toInteger } from '../events/eventForm.ts'
 import formStyles from '../guests/Guests.module.css'
+import type { Guest } from '../../domain/models.ts'
 import { useCreateTable, useUpdateTable } from './tableQueries.ts'
+import { VenueSeatedWarning } from './VenueSeatedWarning.tsx'
 
 const DEFAULT_CAPACITY = 10
 
 type FieldError =
   { field: 'number'; reason: 'range' | 'duplicate' } | { field: 'capacity' }
 
+/**
+ * Where a table form saves (V2.2, Phase 26): a venue's layout template
+ * instead of an event. Left out, the form saves the event's table.
+ */
+export interface TableSaver {
+  /** Adds a table, or changes the one being edited. */
+  save: (input: TableInput, editingId: string | null) => Promise<unknown>
+  saving: boolean
+}
+
 interface TableDialogProps {
   open: boolean
   onClose: () => void
+  /** The event the table belongs to; unused with a `saver`. */
   eventId: string
+  saver?: TableSaver
   tables: readonly SeatedTable[]
   /** The table being edited; leave out to add a new one. */
   editing?: SeatedTable | null
   /** Offered while editing: asks to delete the table (D105). */
   onDelete?: (item: SeatedTable) => void
+  /**
+   * The venue's side of a venue event (D122): the client's parties at the
+   * table being edited, and who is told when it gets too few chairs.
+   */
+  venue?: { parties: readonly Guest[]; clientName: string | null } | null
 }
 
 function isInRange(value: number, range: { min: number; max: number }) {
@@ -38,10 +57,12 @@ function isInRange(value: number, range: { min: number; max: number }) {
 
 function TableForm({
   eventId,
+  saver,
   tables,
   editing,
   onDelete,
   onClose,
+  venue = null,
 }: Omit<TableDialogProps, 'open'>) {
   const { t } = useTranslation()
   const format = useFormatters()
@@ -67,9 +88,21 @@ function TableForm({
   )
   const [fieldError, setFieldError] = useState<FieldError | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
-  const isSaving = create.isPending || update.isPending
+  const isSaving = saver ? saver.saving : create.isPending || update.isPending
   const chairs = toInteger(capacity)
   const seated = editing?.assigned ?? 0
+  const [acknowledged, setAcknowledged] = useState(false)
+  const [note, setNote] = useState('')
+  // Fewer chairs than before for the client's seated guests (D122): they
+  // stay, and the venue says it understood.
+  const overNow = Math.max(0, seated - (editing?.table.capacity ?? 0))
+  const venueWarning =
+    venue !== null &&
+    editing !== null &&
+    editing !== undefined &&
+    Number.isInteger(chairs) &&
+    chairs >= 1 &&
+    seated - chairs > overNow
 
   function fail(error: unknown) {
     if (isDomainError(error, 'DUPLICATE_TABLE_NUMBER')) {
@@ -101,16 +134,36 @@ function TableForm({
       onSuccess: () => {
         showToast({
           tone: 'success' as const,
-          message: t(editing ? 'layout.form.saved' : 'layout.form.added', {
-            number: format.number(input.number),
-          }),
+          message: venueWarning
+            ? t('layout.venueWarning.shrink.done', {
+                number: format.number(input.number),
+                chairs: format.number(input.capacity),
+                people: format.number(seated),
+                client: venue.clientName ?? t('venueDashboard.theClient'),
+              })
+            : t(editing ? 'layout.form.saved' : 'layout.form.added', {
+                number: format.number(input.number),
+              }),
         })
         onClose()
       },
       onError: fail,
     }
-    if (editing) {
-      update.mutate({ tableId: editing.table.id, input }, options)
+    if (saver) {
+      saver
+        .save(input, editing?.table.id ?? null)
+        .then(options.onSuccess, options.onError)
+    } else if (editing) {
+      update.mutate(
+        {
+          tableId: editing.table.id,
+          input,
+          options: venueWarning
+            ? { acknowledgeSeated: acknowledged, note }
+            : undefined,
+        },
+        options,
+      )
     } else {
       create.mutate(input, options)
     }
@@ -175,14 +228,30 @@ function TableForm({
           </option>
         ))}
       </SelectField>
-      {Number.isInteger(chairs) && chairs >= 1 && chairs < seated && (
-        <Notice tone="warning" title={t('layout.form.belowSeated.title')}>
-          {t('layout.form.belowSeated.body', {
-            seated: format.number(seated),
-            over: format.number(seated - chairs),
-          })}
-        </Notice>
+      {venueWarning && editing && (
+        <VenueSeatedWarning
+          kind="shrink"
+          tableNumber={toInteger(number) || editing.table.number}
+          parties={venue.parties}
+          chairsAfter={chairs}
+          clientName={venue.clientName}
+          acknowledged={acknowledged}
+          onAcknowledge={setAcknowledged}
+          note={note}
+          onNote={setNote}
+        />
       )}
+      {!venueWarning &&
+        Number.isInteger(chairs) &&
+        chairs >= 1 &&
+        chairs < seated && (
+          <Notice tone="warning" title={t('layout.form.belowSeated.title')}>
+            {t('layout.form.belowSeated.body', {
+              seated: format.number(seated),
+              over: format.number(seated - chairs),
+            })}
+          </Notice>
+        )}
       <div className={formStyles.formActions}>
         {editing && onDelete && (
           <Button
@@ -197,7 +266,11 @@ function TableForm({
         <Button variant="ghost" onClick={onClose}>
           {t('common.cancel')}
         </Button>
-        <Button type="submit" loading={isSaving}>
+        <Button
+          type="submit"
+          loading={isSaving}
+          disabled={venueWarning && !acknowledged}
+        >
           {t(editing ? 'layout.form.save' : 'layout.form.add')}
         </Button>
       </div>

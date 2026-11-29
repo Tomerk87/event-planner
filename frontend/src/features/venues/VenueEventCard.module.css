@@ -1,0 +1,36 @@
+/* A venue event card (mockup #2), on top of the personal card's styles. */
+
+.listStatus {
+  display: inline-flex;
+}
+
+/* "Awaiting client" in place of a client name, in the warning colour. */
+.awaiting {
+  color: var(--color-warning);
+  font-weight: var(--font-weight-medium);
+}
+
+.note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-normal);
+}
+
+/* The Client link beside Open; they share the width. */
+.footer {
+  gap: var(--space-2);
+}
+
+.footer > * {
+  flex: 1;
+}
+
+.nameLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nameLink:hover,
+.nameLink:focus-visible {
+  text-decoration: underline;
+}

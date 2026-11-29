@@ -10,6 +10,7 @@ import {
   type DemoPersistence,
 } from './persistence.ts'
 import { DATASET_VERSION, type StoredDemo } from './state.ts'
+import { superUserPersistence } from '../../test/superUser.ts'
 
 const NOW = new Date('2026-10-12T09:00:00.000Z')
 const EVENTS = {
@@ -297,10 +298,8 @@ describe('simulated demo role', () => {
     )
   })
 
-  it('simulates a Super User as Owner everywhere, still read-only on past events', async () => {
-    const services = create()
-
-    await services.demo?.setRole('SUPER_USER')
+  it('treats a Super User as Owner everywhere, still read-only on past events', async () => {
+    const services = create(superUserPersistence(NOW))
 
     expect((await services.events.get(EVENTS.viewer)).role).toBe('OWNER')
     expect(await codeOf(services.permissions.list(EVENTS.viewer))).toBe(
@@ -312,31 +311,53 @@ describe('simulated demo role', () => {
   })
 
   it('never gives access to an event the user is not a member of, except as a Super User', async () => {
-    const state = generateDemoState(NOW)
-    const stored: StoredDemo = {
-      version: DATASET_VERSION,
-      state: {
-        ...state,
-        demoRole: 'OWNER',
-        memberships: state.memberships.filter(
-          (membership) =>
-            !(
-              membership.eventId === EVENTS.admin &&
-              membership.userId === state.currentUserId
-            ),
-        ),
-      },
+    const generated = generateDemoState(NOW)
+    const state = {
+      ...generated,
+      demoRole: 'OWNER' as const,
+      memberships: generated.memberships.filter(
+        (membership) =>
+          !(
+            membership.eventId === EVENTS.admin &&
+            membership.userId === generated.currentUserId
+          ),
+      ),
     }
-    const services = create(createMemoryPersistence(stored))
+    const services = create(
+      createMemoryPersistence<StoredDemo>({ version: DATASET_VERSION, state }),
+    )
 
     expect(await codeOf(services.events.get(EVENTS.admin))).toBe('NOT_FOUND')
     expect(await codeOf(services.guests.list(EVENTS.admin))).toBe('NOT_FOUND')
     expect(await services.events.list()).toHaveLength(5)
 
-    await services.demo?.setRole('SUPER_USER')
+    const superUser = create(superUserPersistence(NOW, state))
+    expect((await superUser.events.get(EVENTS.admin)).role).toBe('OWNER')
+    expect(await superUser.events.list()).toHaveLength(6)
+  })
 
-    expect((await services.events.get(EVENTS.admin)).role).toBe('OWNER')
-    expect(await services.events.list()).toHaveLength(6)
+  it('never simulates the internal Super User', async () => {
+    const services = create()
+    expect(
+      await codeOf(services.demo!.setRole('SUPER_USER' as unknown as 'OWNER')),
+    ).toBe('VALIDATION')
+    expect(await services.demo!.getRole()).toBeNull()
+    expect((await services.events.get(EVENTS.viewer)).role).toBe('VIEWER')
+  })
+
+  it('goes back to the own role in a demo saved simulating Super User', async () => {
+    const generated = generateDemoState(NOW)
+    const services = create(
+      createMemoryPersistence<StoredDemo>({
+        version: DATASET_VERSION,
+        state: { ...generated, demoRole: 'SUPER_USER' as unknown as 'OWNER' },
+      }),
+    )
+    expect(await services.demo!.getRole()).toBeNull()
+    expect((await services.events.get(EVENTS.viewer)).role).toBe('VIEWER')
+    expect(await codeOf(services.permissions.list(EVENTS.viewer))).toBe(
+      'FORBIDDEN',
+    )
   })
 })
 
@@ -491,8 +512,14 @@ describe('role and action matrix', () => {
         it.each(Object.keys(expected[when]) as Action[])(
           '%s',
           async (action) => {
-            const services = create()
-            await services.demo?.setRole(role)
+            // Super User is a real account's flag, not a simulated role.
+            const services =
+              role === 'SUPER_USER'
+                ? create(superUserPersistence(NOW))
+                : create()
+            if (role !== 'SUPER_USER') {
+              await services.demo?.setRole(role)
+            }
 
             expect(await codeOf(attempt(services, eventId, action))).toBe(
               expected[when][action][index],

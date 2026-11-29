@@ -119,6 +119,7 @@ Read when the site is built (`frontend/.env.local` locally, `netlify.toml` or Ne
 |---|---|---|
 | `VITE_DEMO_ENABLED` | true | `false` hides Try Demo; nothing else changes |
 | `VITE_ACCOUNTS_ENABLED` | true | `false` makes a demo-only site with no accounts and no server (the Netlify build) |
+| `VITE_VENUES_ENABLED` | false | `true` adds the venues of V2.2 to the demo: the workspace switcher and a venue's pages (PRD §20, D116). Real accounts have no venues until the backend does |
 | `VITE_GOOGLE_MAPS_KEY` | empty | A Google Maps browser key for place suggestions in location fields; empty leaves them plain text (`docs/DEPLOYMENT.md`, "Google location suggestions") |
 | `API_URL` | http://localhost:3000 | Where the development server forwards `/api` (an environment variable of `npm run dev`) |
 
@@ -192,6 +193,8 @@ Run from `frontend/`.
 | `npm run translation-review-pdf -- pt` | Write `docs/portuguese-review.pdf` for a translator (see [Translations](#translations); `he` for Hebrew) |
 | `npm run email-images` | Redraw the pictures inside the server's emails (`backend/src/email/images.ts`) |
 | `npm run test:api` | Builds the backend and runs the provider contract suite on the real API, against the test database |
+
+Every pull request to `main` or `v2_ui_demo` runs all of these automatically (`.github/workflows/tests.yml`, docs/DEVELOPMENT.md "Tooling"). In `backend/`, `npm run test:coverage` runs the unit and integration tests together with their coverage minimum.
 
 The first end-to-end run needs a browser: `npx playwright install chromium`. `npm run test:e2e` and `npm run test:api` need the development database and Mailpit running (`npm run db:up` in `backend/`). The end-to-end suite takes a few minutes; run it with the computer awake and not busy, since a pause can drop its servers' connections.
 

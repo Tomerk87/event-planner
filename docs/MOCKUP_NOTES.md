@@ -33,12 +33,12 @@ Built in Phase 4 from `landing_page.png` and `landing_page_mobile.png`. Owner-de
 - **"How it works"** is a header link with no matching section. Not built; listed in `docs/FUTURE_FEATURES.md`. "Features" scrolls to the feature cards.
 - **Wording adjusted to the MVP** (owner approved with the Phase 4 plan, 2026-10-13):
 
-  | Mockup text | Built text | Why |
-  |---|---|---|
-  | "Send beautiful WhatsApp invitations and reminders directly from the app." | "Write your invitation once and open it in WhatsApp for each guest, ready to send." | The MVP opens WhatsApp for the organizer to send; reminders are out of scope (PRD §7.1, §17) |
-  | "Design your seating plan, manage tables, and easily assign guests." | "Set up your tables and assign confirmed guests, with capacity checked for you." | The visual seating plan was deferred when written; it was built in Phase 20 (PRD §11.4, D100) |
-  | "Track responses in real time and see who's coming, pending or not attending." | "One RSVP link per event. See who is coming, who is not sure and who declined." | Uses the product's own statuses; nothing is pushed in real time |
-  | "…a fully populated event and real sample data." | "…fully populated events and fictional sample data." | Demo data is fictional by rule (`AGENTS.md`), and there are several demo events |
+  | Mockup text                                                                    | Built text                                                                          | Why                                                                                           |
+  | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+  | "Send beautiful WhatsApp invitations and reminders directly from the app."     | "Write your invitation once and open it in WhatsApp for each guest, ready to send." | The MVP opens WhatsApp for the organizer to send; reminders are out of scope (PRD §7.1, §17)  |
+  | "Design your seating plan, manage tables, and easily assign guests."           | "Set up your tables and assign confirmed guests, with capacity checked for you."    | The visual seating plan was deferred when written; it was built in Phase 20 (PRD §11.4, D100) |
+  | "Track responses in real time and see who's coming, pending or not attending." | "One RSVP link per event. See who is coming, who is not sure and who declined."     | Uses the product's own statuses; nothing is pushed in real time                               |
+  | "…a fully populated event and real sample data."                               | "…fully populated events and fictional sample data."                                | Demo data is fictional by rule (`AGENTS.md`), and there are several demo events               |
 
 - The mockup text contains a typo ("res:ponses"), not copied.
 - The headline's second line is a gradient in the mockup; it is built in the solid primary colour so its contrast can be verified.
@@ -126,7 +126,7 @@ Found while building (Phase 6):
 
 - The mockup gives each table a **name** ("Family", "Friends"). **Decided (2026-10-13):** a table has only a number, a capacity and a shape; names are not built.
 
-- Table status labels **Ready / Almost Full / Over Capacity** have no defined thresholds. In the mockup a full table (10 of 10) is "Ready" while 11 of 12 is "Almost Full". **Decided (2026-10-13, D22):** Over Capacity above the chairs; Full with no seat free, a label the mockup does not draw; Almost Full with 1 or 2 seats free; Ready otherwise. *Renamed (owner, 2026-11-25, D108): Ready is shown as **Available Seats**.*
+- Table status labels **Ready / Almost Full / Over Capacity** have no defined thresholds. In the mockup a full table (10 of 10) is "Ready" while 11 of 12 is "Almost Full". **Decided (2026-10-13, D22):** Over Capacity above the chairs; Full with no seat free, a label the mockup does not draw; Almost Full with 1 or 2 seats free; Ready otherwise. _Renamed (owner, 2026-11-25, D108): Ready is shown as **Available Seats**._
 - "Assigned Guests" in the KPI row counts attendees (214), not guest parties. It is labelled **Assigned Attendees**.
 - **Selected Table** is drawn under the Arrangement Preview on desktop and only in the Arrangement tab on a phone. It is built at the same place on both tabs: beside the list or the plan from 1280px, below it on narrower screens and phones, for the one table chosen by a click on its row or on the plan (D69, revised 2026-10-16). The panel's subtitle (the table's name) is not shown.
 - **Manage Guests / View Guests** has nothing drawn behind it; it opens the dialog described in D68.
@@ -143,7 +143,7 @@ Found while building (Phase 6):
 ### Event Settings
 
 - A required **Timezone** field is shown. PRD §5.2 relies on an event timezone and `PLAN.md` Phase 7 includes it, but the PRD §5.1 field table omits it. Treated as required; the PRD table should be updated when Phase 7 is implemented.
-- The **Danger Zone** contains only a read-only notice and a "View Event Rules" button whose target is undefined. Duplicate and Delete are not shown here. **Decided (2026-10-13):** the button opens a read-only dialog listing the event's rules; Duplicate and Delete stay in the event card menu only. *Renamed (owner, 2026-11-25, D108): the section is titled **Event Rules**, since it holds rules, not destructive actions.*
+- The **Danger Zone** contains only a read-only notice and a "View Event Rules" button whose target is undefined. Duplicate and Delete are not shown here. **Decided (2026-10-13):** the button opens a read-only dialog listing the event's rules; Duplicate and Delete stay in the event card menu only. _Renamed (owner, 2026-11-25, D108): the section is titled **Event Rules**, since it holds rules, not destructive actions._
 - The mockup has no **Location** field, although an event has a location. **Decided (2026-10-13):** an optional Location field is added to General Information, under Event Name. It suggests places from Google Maps when the deployment has a Google key (D104).
 - The mockup has no **Phone Number Country** field. **Added (D103):** Israel or Brazil, the country a number typed without a code is read as.
 - The **Timezone** field can be searched by city or by country (D104).
@@ -170,6 +170,63 @@ Found while building (Phase 6):
 ### Tabs
 
 - The Guests (Guests / Unknown Guests) and My Events (All / Upcoming / Past) tabs are drawn as underlined tabs. They use the segmented buttons of Event Layout instead, so a row of tabs never scrolls sideways on a phone, in Hebrew either (D98).
+
+## V2.2 venue mockups
+
+Reviewed 2026-11-27: the 19 HTML pages in `resources/mockups/v2/html/` against `v2_plannings/V2.2_MOCKUPS.md` and decisions D111–D118. Every screen on the list is covered, apart from #8, #18 and #21, which are built from existing patterns as the list allows. Rule R1 applies: build what the mockups show; the decisions and the PRD (§20) set the rules.
+
+- **The "Mockup state" bar** at the bottom of most pages switches between drawn states. It is a mockup tool and is not built.
+- **Combined screens:** #1 (the workspace switcher) is drawn inside `02_venue_events.html`, and #4 (the create/edit space dialog) inside `05_venue_space_details.html`.
+- **Decided (2026-11-27), the event name and photo:** #9 step 3 says the client "sees these details but can't change them", which would include the name, while #14 lets the client edit the name and photo. The owner chose #14 (D113): the venue sets the first name, then the name and photo are the client's. The step-3 wording is built as covering only the date, time, space and maximum people.
+- **Not built, the PDF seating export:** #17 offers Excel or PDF for the venue's seating export. PDF export is a future feature (`docs/FUTURE_FEATURES.md`), so the venue gets the existing CSV and Excel formats, still without phone numbers (D118).
+- **Adopted, the venue's contact details:** the client's "Need a change? Contact the venue" note (#13, #14, #16) shows a contact email and phone. They come from Venue Settings (#8), which therefore holds them (D117).
+- **Drafts removed:** three early versions of #2 (`01_venue_events.html`, `venue_events_mobile.html`, `venue_events_mobile_and_desktop.html`) were deleted; `02_venue_events.html` replaces them.
+- **Phone width, #3 and #5:** a hidden "For information" tooltip sticks out past the right edge at 390px. This is a mockup quirk; the built page has no sideways scroll.
+- **Languages:** all mockups are English; Hebrew and Portuguese follow the existing rules (`AGENTS.md`, `resources/DESIGN_GUIDE.md` §9).
+- **Team (#7), not built: the "Events Created" column.** The product doesn't record who created an event, so the column is left out (Phase 25b). The Owner's and Managers' counts, the pending invitations, search and role filter are built.
+- **My Spaces and space details (#3, #5):**
+  - Add Layout and Edit (a layout) open the layout editor (Phase 26); Create Event from This Layout opens the wizard at its details step (Phase 27).
+  - The layout preview draws the room, its objects and the tables' outlines, without each chair.
+- **The layout template editor (#6), not built:**
+  - **Export Tables:** a template has no guests, so there is no seating list to export. Exporting the tables themselves is the table summary export, already in `docs/FUTURE_FEATURES.md`.
+  - **"by <name>" after Last edited:** the product doesn't record who edited.
+- **The create-event wizard (#9):**
+  - **Step 3 wording (D113):** built as "Your client sees the date, time and place but can't change them"; the name hint says the client can change it later.
+  - **Not built, booked-day dots in the calendar:** the date is the browser's own date field, as on the personal event form, which can't mark days. The same-day warning appears as soon as a date is picked instead.
+  - **Not built, choosing the generated cover's colour:** the event's cover photo field is reused; without a photo the event keeps its generated cover, as everywhere else.
+  - **The done screen** (no mockup): the event's name, the invitation waiting for the client's email (or how to invite later), Back to My Events and Create Another.
+  - The demo sends no email; the review says so beside "An invitation will be emailed to the client".
+- **The client card and accept page (#10, #12), Phase 28:**
+  - **Where the card is:** #10 draws it on the event's Permissions page. The venue can't open its events' pages until Phase 29, so it has its own page for now (`/venues/:organizationId/events/:eventId`), opened from the event card, with the same three sections. Phase 29 moves it into the event.
+  - **The demo link:** the demo sends no email, so the card shows the open link ("Open Invitation Link"). The real service never returns it.
+  - **Accepting in the demo:** the demo has one account, so the accept page shows the real "different email" state, plus a demo-only "Accept as the Client" (until the venue/client switcher, Phase 31). The accepted page then offers "Back to <venue>".
+  - **Not yet, Open Event and the Next Steps links:** the client opens the event in Phase 29; the steps are shown without links until then.
+  - **Signed out:** the page asks to sign in or create an account, without the event's details; showing them needs the backend's public read of a link.
+  - **Added, a venue member can't accept:** the two sides stay apart (D113), so a venue member with the invited address is told to use another account.
+  - **Revoke** is the red icon button beside Invite a Different Client, with a confirmation.
+- **The venue's side of the event (#15, #17, #18, #19), Phase 29a:**
+  - **The client card moved** into the event's Permissions page, as #15 draws it; the Phase 28 address now opens it there.
+  - **Dashboard warnings (#19):** one section, as drawn. Not built: the expandable per-table rows ("12 people seated on 10 chairs") with Hide/Details; each warning shows its lines instead.
+  - **Guests (#17):** not built, "Last change by the client: today, 14:20" (the product doesn't record who changed the list). The status column keeps the product's statuses, so "Not Sent" appears where #17 shows only answered and "Awaiting Response" guests.
+  - **Event Settings for the venue** (no mockup): the existing page, where the venue's fields (date, time, zone, place, maximum) are editable and the client's (name, photo, guest settings) are shown read-only.
+  - **Event Layout for the venue (#18, no mockup):** the existing page; tables and the map are editable, and seating is view-only (no Assign).
+  - **The demo's role switcher** is hidden on a venue event, where roles come from the venue.
+- **The client's side and the switcher (#13–16, #23), Phase 29b:**
+  - **The switcher (#23)** came forward from Phase 31. It sits beside Reset Demo as "View as <name> (venue owner/client)". The banner shows on venue pages for the owner and everywhere for the client. The demo's role switcher is hidden while viewing as the client.
+  - **Not in the demo:** the client's own personal events (#23 shows "Dana's 30th Birthday"); the client sees only their venue event.
+  - **#14:** the RSVP page language stays on the RSVP page rather than in "Your Settings".
+  - **#15 client:** the KPIs count pending invitations with their role. The venue's roles read "Owner" / "Manager", as on the Team page.
+  - **#16:** the legend of taken/free/over-capacity seats isn't added; the plan's own colours show them, as for the venue.
+- **Changes under the client (#20, #21), Phase 30:**
+  - **#20 as drawn, plus a note box:** the venue may add a note for the client (owner, 2026-11-28).
+  - **Fewer chairs** (no mockup) use the same warning: the guests stay, and the table is shown over capacity until it fits (D122, revising D114).
+  - **#21 (no mockup):** red "Action needed" banners on the client's Dashboard and Event Layout, and red, pinned items in the bell. They stay until the seating is fixed, not until read.
+  - **Not yet:** the "Action needed" email (mockup #25, to design) comes with the backend.
+- **Demo entry and landing (#22, #24), Phase 31:**
+  - **One demo, two ways in:** both choices in #22 open the same sample data; "I own a venue" starts at the venue. Its note says you can move between them from the sidebar (the workspace switcher), not a "Demo Mode menu". The badge stays "Demo Mode" (no "· Venue").
+  - **#22's sample cards** describe what opens ("Opens My Events, with sample events" / "a sample venue") instead of naming an event, since the names differ by market.
+  - **#24's preview** is drawn in HTML (a plan of round tables and three figures) rather than a screenshot. The header keeps Sign Up beside Sign In.
+- **The space dialog (#4):** the photo field is the event photo field, with the label "Space Photo" and the space's initials as the placeholder.
 
 ## Found while building the design system (Phase 2)
 
