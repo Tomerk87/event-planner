@@ -113,8 +113,7 @@
     "simulate": {
       "OWNER": "Simular Proprietário",
       "ADMIN": "Simular Administrador",
-      "VIEWER": "Simular Visualizador",
-      "SUPER_USER": "Simular Superusuário"
+      "VIEWER": "Simular Visualizador"
     },
     "reset": "Reiniciar demonstração",
     "resetTitle": "Reiniciar a demonstração?",

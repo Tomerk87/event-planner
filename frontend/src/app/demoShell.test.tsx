@@ -185,18 +185,7 @@ describe('demo controls', () => {
     expect(navLinks()).toContain('Permissions')
   })
 
-  it('simulates a Super User as Owner on an event where the user is a Viewer', async () => {
-    await openEvent(DEMO_EVENTS.viewer)
-
-    change(roleSelect(), { target: { value: 'SUPER_USER' } })
-
-    expect(
-      await screen.findByText('Your role in this event: Owner'),
-    ).toBeInTheDocument()
-    expect(navLinks()).toContain('Permissions')
-  })
-
-  it('offers every simulated role, each labelled as a simulation', async () => {
+  it('offers every simulated role, each labelled as a simulation, but never the internal Super User', async () => {
     await openEvent(DEMO_EVENTS.owner)
 
     expect(optionLabels(roleSelect())).toEqual([
@@ -204,7 +193,6 @@ describe('demo controls', () => {
       'Simulate Owner',
       'Simulate Admin',
       'Simulate Viewer',
-      'Simulate Super User',
     ])
   })
 

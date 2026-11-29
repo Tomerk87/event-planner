@@ -9,7 +9,9 @@ import {
   createTestServices,
   DEMO_EVENTS,
   renderApp,
+  TEST_NOW,
 } from '../../test/renderApp.tsx'
+import { superUserPersistence } from '../../test/superUser.ts'
 
 const MAIN = DEMO_EVENTS.owner
 
@@ -386,9 +388,10 @@ describe('Permissions page: who may do what', () => {
     expect(within(rowOf('Jordan Hale')).getAllByRole('button')).toHaveLength(2)
   })
 
-  it('lets a simulated Super User manage an event they only view', async () => {
-    const services = createTestServices()
-    await services.demo?.setRole('SUPER_USER')
+  it('lets a Super User manage an event they only view', async () => {
+    const services = createTestServices({
+      persistence: superUserPersistence(TEST_NOW),
+    })
     await openPermissions(DEMO_EVENTS.viewer, services)
 
     const owner = rows().find((row) => within(row).queryByText('Owner'))

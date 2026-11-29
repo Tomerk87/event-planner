@@ -113,8 +113,7 @@
     "simulate": {
       "OWNER": "Simulate Owner",
       "ADMIN": "Simulate Admin",
-      "VIEWER": "Simulate Viewer",
-      "SUPER_USER": "Simulate Super User"
+      "VIEWER": "Simulate Viewer"
     },
     "reset": "Reset Demo",
     "resetTitle": "Reset the demo?",

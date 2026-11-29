@@ -1121,7 +1121,7 @@ Done:
 - Domain layer (frontend/src/domain): models, shared error codes, and rules for phone normalization, event validation and time zones, the permission matrix, guests (create, edit, soft-delete, restore), RSVP, seating, dashboard metrics and warnings, recent activity, message rendering and export rows.
 - Service contracts for session, events, guests, unknown guests, RSVP, messages, tables, permissions, dashboard and demo control; a reusable contract test suite.
 - Seeded demo generator: six events (four upcoming, two past, one in Hebrew), 424 guests, the demo user as Owner, Admin and Viewer in different events, and every required state present. Stored size about 374 KB.
-- Mock provider enforcing the rules in the data layer, with browser persistence, dataset versioning, reset, simulated role (Owner, Admin, Viewer, Super User), simulated WhatsApp send, and simulated delay and failure through the address (?demoDelay=, ?demoFail=).
+- Mock provider enforcing the rules in the data layer, with browser persistence, dataset versioning, reset, simulated role (Owner, Admin, Viewer; Super User removed from the demo in D124), simulated WhatsApp send, and simulated delay and failure through the address (?demoDelay=, ?demoFail=).
 - Provider chosen once at the application boundary; `api` shows a not-available page.
 - Application frame now shows real data: event selector, user, role icon, Permissions only for Owner and Admin. Demo Mode badge, role switcher and Reset Demo with confirmation, in English and Hebrew. Placeholder pages show the read-only notice for Viewers and past events.
 Validation: from frontend/ — `npm run typecheck`, `npm run lint`, `npm run format:check` clean; `npm run test:coverage` 429 passed, coverage 97.41% statements, 92.39% branches, 96.62% functions, 97.37% lines; `npm run test:e2e` 94 passed, 12 skipped by design (tests that apply to only one of the two layouts), zero axe violations; `npm run build` succeeded. Checked by hand with a script: the `api` provider shows the not-available page and writes nothing to browser storage. Screenshots of the frame with demo data and the reset dialog, desktop and phone, English and Hebrew, reviewed by the agent.
@@ -1895,4 +1895,7 @@ Next: Phase 32 — demo review and release (owner clicks through EN/HE/PT, deskt
 
 2026-11-29 — Phase 31 fix — The owner found "I own a venue" landing on Page not found: a demo left in the client's view (#23) after Log out came back as the client, who has no venue. Entering the demo now starts again as the demo user.
 Validation: lint, typecheck; unit tests 1748 passed (a new test fails without the fix); reproduced and checked in a browser against the local venues server.
+
+2026-11-29 — Demo: Super User removed (D124) — Super User is internal; the demo's Simulated role offers Owner, Admin and Viewer only, refuses Super User, and a demo saved with it goes back to the user's own role. Super User is experienced with a real account (`npm run super-user`). Tests of what a Super User sees now start from a Super User account.
+Validation: see the pull request.
 ```

@@ -23,12 +23,8 @@ import { SelectField } from '../../shared/ui/Field.tsx'
 import { useToast } from '../../shared/ui/toastContext.ts'
 import styles from './DemoControls.module.css'
 
-const SIMULATED_ROLES: readonly DemoRole[] = [
-  'OWNER',
-  'ADMIN',
-  'VIEWER',
-  'SUPER_USER',
-]
+// Super User is internal and never simulated for visitors.
+const SIMULATED_ROLES: readonly DemoRole[] = ['OWNER', 'ADMIN', 'VIEWER']
 
 const OWN_ROLE = 'OWN'
 
