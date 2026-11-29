@@ -153,6 +153,12 @@ export function SessionProvider({ backend, children }: SessionProviderProps) {
       signIn: async (input) => change(await backend.auth.signIn(input)),
       enterDemo: async (landing) => {
         const next = await backend.auth.enterDemo()
+        // A demo left in the client's view (#23) starts again as the demo
+        // user, who owns the venue: the client has no venue to land on.
+        const demo = backend.servicesFor(next).demo
+        if ((await demo?.getViewAs())?.view === 'CLIENT') {
+          await demo?.setViewAs('SELF')
+        }
         setLandingPath(landing ?? '/events')
         await change(next)
       },

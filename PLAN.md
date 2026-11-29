@@ -1892,4 +1892,7 @@ Validation: lint, typecheck, format, build; unit tests 1747 passed; the venue Pl
 Mockups reviewed: 22_demo_choose_*, 24_landing_page_venues_*, desktop and phone.
 Follow-ups/risks: "Demo Mode · Venue" on the badge is not shown (one demo holds both); the sample cards in #22 are worded without named events, which differ by market.
 Next: Phase 32 — demo review and release (owner clicks through EN/HE/PT, desktop and phone).
+
+2026-11-29 — Phase 31 fix — The owner found "I own a venue" landing on Page not found: a demo left in the client's view (#23) after Log out came back as the client, who has no venue. Entering the demo now starts again as the demo user.
+Validation: lint, typecheck; unit tests 1748 passed (a new test fails without the fix); reproduced and checked in a browser against the local venues server.
 ```
