@@ -249,6 +249,11 @@ export function createMockServices(options: MockOptions): Services {
         // Settings saved before the calendar entry had its own date and time.
         // Settings saved before the picture could be zoomed and moved show
         // it as before: not enlarged, centred.
+        // Super User was once a simulated role; it is internal now, so a
+        // demo saved with it goes back to the user's own role.
+        demoRole: EVENT_ROLES.includes(found.demoRole as EventRole)
+          ? found.demoRole
+          : null,
         rsvpSettings: found.rsvpSettings.map((stored) => {
           const settings = { ...DEFAULT_IMAGE_FRAMING, ...stored }
           const event = found.events.find(
@@ -499,9 +504,6 @@ export function createMockServices(options: MockOptions): Services {
       userId: user.id,
       isSuperUser: user.isSuperUser,
       role: membership?.role ?? null,
-    }
-    if (state.demoRole === 'SUPER_USER') {
-      return { ...base, isSuperUser: true }
     }
     if (state.demoRole !== null && effectiveRole(base) !== null) {
       return { ...base, isSuperUser: false, role: state.demoRole }
@@ -2180,6 +2182,9 @@ export function createMockServices(options: MockOptions): Services {
 
           setRole: (role) =>
             run('demo.setRole', () => {
+              if (role !== null) {
+                assertRole(role)
+              }
               commit({ ...state, demoRole: role })
             }),
 

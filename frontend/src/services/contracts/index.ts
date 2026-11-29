@@ -362,7 +362,11 @@ export interface DashboardService {
   get(eventId: Id): Promise<Dashboard>
 }
 
-export type DemoRole = EventRole | 'SUPER_USER'
+/**
+ * A role the demo can simulate. Super User is internal and is never offered
+ * to visitors; a real account is made one on the server (`npm run super-user`).
+ */
+export type DemoRole = EventRole
 
 /** The demo user themself, or the client of a shared event (#23). */
 export type DemoView = 'SELF' | 'CLIENT'
