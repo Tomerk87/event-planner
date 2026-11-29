@@ -58,6 +58,21 @@ describe('the landing page with venues (Phase 31, #22 and #24)', () => {
     )
   })
 
+  it('starts as the venue owner when the client view was left on', async () => {
+    const services = createTestServices({ venues: true })
+    await services.demo!.setViewAs('CLIENT')
+    const { router } = renderApp('/', services, signedOut)
+    fireEvent.click(
+      (
+        await screen.findAllByRole('button', { name: 'Try the Venue Demo' })
+      )[0]!,
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/venues/org-1/events'),
+    )
+    expect((await services.demo!.getViewAs())?.view).toBe('SELF')
+  })
+
   it('opens the venue demo straight from the section', async () => {
     const { router } = renderApp(
       '/',
