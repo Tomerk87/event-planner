@@ -936,8 +936,8 @@ Split in two, like Phase 25: **29a, the venue side** (done), then **29b, the cli
 
 ### Phase 32 — Demo review and release
 
-- [ ] Owner clicks through the whole venue → client flow, in EN/HE/PT, desktop and phone.
-- [ ] Merge `v2_ui_demo` into `main`; turn `VITE_VENUES_ENABLED` on for Netlify; check the live demo.
+- [x] Owner clicks through the whole venue → client flow, in EN/HE/PT, desktop and phone. Approved by the owner, 2026-12-02.
+- [ ] Merge `v2_ui_demo` into `main` (done, PR #55); turn `VITE_VENUES_ENABLED` on for Netlify (`netlify.toml`); check the live demo.
 
 ### Phase 33+ — Backend (after the demo; D116)
 
@@ -1898,4 +1898,8 @@ Validation: lint, typecheck; unit tests 1748 passed (a new test fails without th
 
 2026-11-29 — Demo: Super User removed (D124) — Super User is internal; the demo's Simulated role offers Owner, Admin and Viewer only, refuses Super User, and a demo saved with it goes back to the user's own role. Super User is experienced with a real account (`npm run super-user`). Tests of what a Super User sees now start from a Super User account.
 Validation: see the pull request.
+
+2026-12-02 — Phase 32 — Owner approved the demo; `v2_ui_demo` merged into `main` (PR #55). Venues turned on for the Netlify demo in `netlify.toml`. Checking that build in a browser found a bug: "View as Dana Levi" in the banner on a venue's page showed Page not found (the switch removed the page, and the button with it, before it could open the client's event). The switch now opens the destination first.
+Validation: lint, typecheck, format; unit tests 1750 passed; the venue Playwright tests (desktop and phone) 108 passed against a local venues server, and the changed test fails without the fix; the Netlify-style build checked in a browser (For Venues, I own a venue, the switch).
+Next: check the live demo after Netlify deploys; then the backend phases (33–45).
 ```

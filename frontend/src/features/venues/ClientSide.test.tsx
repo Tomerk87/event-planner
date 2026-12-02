@@ -63,6 +63,26 @@ describe('the venue/client switcher (#23, Phase 29b)', () => {
     )
   })
 
+  it('takes the client to their event from the banner on a venue page', async () => {
+    const services = withVenues()
+    const view = (await services.demo!.getViewAs())!
+    const { router } = renderApp('/venues/org-1/events', services)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'View as Dana Levi' }),
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        `/events/${view.client.eventId}/dashboard`,
+      ),
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByText('You’re viewing as the client (Dana Levi)'),
+      ).toBeVisible(),
+    )
+    expect(screen.queryByRole('heading', { name: 'Page not found' })).toBeNull()
+  })
+
   it('shows no banner on the demo user’s personal pages', async () => {
     renderApp('/events', withVenues())
     await screen.findByRole('heading', { level: 1, name: 'My Events' })

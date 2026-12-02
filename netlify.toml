@@ -11,6 +11,10 @@
   NODE_VERSION = "26"
   VITE_DEMO_ENABLED = "true"
   VITE_ACCOUNTS_ENABLED = "false"
+  # The venues of V2.2 in the demo (D116): "For Venues" on the landing page,
+  # the "I own a venue" demo, and the venue/client switch. Owner approved the
+  # demo on 2026-12-02. Set to "false" to take them out again.
+  VITE_VENUES_ENABLED = "true"
   # The demo's limits (D110). Leave them out for the defaults, or set them
   # here or in Netlify's site settings (Environment variables), for example:
   # VITE_TABLE_MAX_SEATS_DEMO = "30"
