@@ -312,11 +312,13 @@ test('a client invitation is resent, opened and accepted in the demo', async ({
 test('the demo switches to the client, whose pages are accessible', async ({
   page,
 }) => {
-  await page.goto('/events/evt-7/dashboard')
+  // From the venue's own page: it takes the client to their event.
+  await page.goto('/venues/org-1/events')
   await page.getByRole('button', { name: 'View as Dana Levi' }).click()
   await expect(
     page.getByText('You’re viewing as the client (Dana Levi)'),
   ).toBeVisible()
+  await expect(page).toHaveURL(/\/events\/evt-7\/dashboard$/)
   for (const path of ['dashboard', 'settings', 'layout', 'permissions']) {
     await page.goto(`/events/evt-7/${path}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

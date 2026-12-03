@@ -49,18 +49,20 @@ function useSwitchDemoView() {
       if (!data) {
         return
       }
-      setViewAs.mutate(view, {
-        onSuccess: () => {
-          const onClientEvent = pathname.startsWith(
-            `/events/${data.client.eventId}/`,
-          )
-          if (view === 'CLIENT' && !onClientEvent) {
-            void navigate(`/events/${data.client.eventId}/dashboard`)
-          } else if (view === 'SELF' && !onClientEvent) {
-            void navigate('/events')
-          }
-        },
-      })
+      // Leave the page first: after the switch it may not exist for the new
+      // view (a venue's page, for the client), and this button goes with it,
+      // so it could no longer take anyone anywhere.
+      const onClientEvent = pathname.startsWith(
+        `/events/${data.client.eventId}/`,
+      )
+      if (!onClientEvent) {
+        void navigate(
+          view === 'CLIENT'
+            ? `/events/${data.client.eventId}/dashboard`
+            : '/events',
+        )
+      }
+      setViewAs.mutate(view)
     },
   }
 }
