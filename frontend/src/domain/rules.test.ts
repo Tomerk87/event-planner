@@ -406,7 +406,7 @@ describe('permissions', () => {
   const matrix: [EventAction, Record<EventRole, boolean>][] = [
     ['VIEW', { VIEWER: true, ADMIN: true, OWNER: true }],
     ['EXPORT', { VIEWER: true, ADMIN: true, OWNER: true }],
-    ['EDIT', { VIEWER: false, ADMIN: true, OWNER: true }],
+    ['EDIT_GUESTS', { VIEWER: false, ADMIN: true, OWNER: true }],
     ['SEND_MESSAGE', { VIEWER: false, ADMIN: true, OWNER: true }],
     ['VIEW_PERMISSIONS', { VIEWER: false, ADMIN: true, OWNER: true }],
     ['MANAGE_PERMISSIONS', { VIEWER: false, ADMIN: true, OWNER: true }],
@@ -430,7 +430,7 @@ describe('permissions', () => {
     })
   })
 
-  it.each(['EDIT', 'SEND_MESSAGE'] as const)(
+  it.each(['EDIT_GUESTS', 'SEND_MESSAGE'] as const)(
     'blocks %s on a past event for every role, including a Super User',
     (action) => {
       expect(codeOf(() => assertCan(action, actor('OWNER'), past))).toBe(
@@ -446,7 +446,7 @@ describe('permissions', () => {
   )
 
   it('reports a Viewer of a past event as forbidden, not read-only', () => {
-    expect(codeOf(() => assertCan('EDIT', actor('VIEWER'), past))).toBe(
+    expect(codeOf(() => assertCan('EDIT_GUESTS', actor('VIEWER'), past))).toBe(
       'FORBIDDEN',
     )
   })

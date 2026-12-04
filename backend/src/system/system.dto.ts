@@ -33,6 +33,8 @@ export class FeaturesDto {
   email!: boolean
   /** The limits the server applies; the screens apply the same (D110). */
   limits!: LimitsDto
+  /** Whether this server offers venues (V2.2, `VENUES_ENABLED`). */
+  venues!: boolean
 }
 
 /** The email configuration, without any secret (D91). */

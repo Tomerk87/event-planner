@@ -67,7 +67,7 @@ export class MessagesService {
     body: string,
     user: User,
   ): Promise<MessageTemplate> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_MESSAGE')
     const row = await this.prisma.messageTemplate.upsert({
       where: { eventId },
       create: { eventId, body: validateTemplate(body) },

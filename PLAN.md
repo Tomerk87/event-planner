@@ -937,20 +937,73 @@ Split in two, like Phase 25: **29a, the venue side** (done), then **29b, the cli
 ### Phase 32 — Demo review and release
 
 - [x] Owner clicks through the whole venue → client flow, in EN/HE/PT, desktop and phone. Approved by the owner, 2026-12-02.
-- [ ] Merge `v2_ui_demo` into `main` (done, PR #55); turn `VITE_VENUES_ENABLED` on for Netlify (`netlify.toml`); check the live demo.
+- [x] Merge `v2_ui_demo` into `main` (PR #55); turn `VITE_VENUES_ENABLED` on for Netlify (`netlify.toml`, PR #57); check the live demo (2026-12-03, desktop and phone).
 
-### Phase 33+ — Backend (after the demo; D116)
+### Backend phases 33–45 (D116)
 
-- [ ] Server side of the permission split, with the matrix test.
-- [ ] Database migration that only adds; existing events become personal; tested on a database with today's data shapes.
-- [ ] Organization, member, space and template APIs, with cross-organization tests.
-- [ ] Event creation that copies the layout in one transaction.
-- [ ] Client invitations with `EmailToken`-style links and the email from mockup #11 in EN/HE/PT.
-- [ ] The venue/client split enforced on every endpoint, with allowed-field tests (no phones to the venue).
-- [ ] Notifications, including the venue's changes as "Action needed" notices (Phase 30).
-- [ ] The "Action needed" email to the client (mockup #25, to be designed first) in EN/HE/PT, sent with the in-app notice; it needs the email provider (O-H1).
-- [ ] Switch the frontend to the real API.
-- [ ] Release: blocked on O-H1 (hosting and email). Back up before migrating.
+Each phase is one pull request into `v2_backend`, with the full checks (lint, typecheck, unit and integration tests, coverage, audit, Playwright). `v2_backend` merges into `main` only when every test passes, with the owner's approval. Split agreed with the owner on 2026-12-02; about 23.5 working days, plus about 20% for review rounds.
+
+### Phase 33 — Permission split on the server, and the venues switch (1.5 days)
+
+- [x] Every server check of the earlier single `EDIT` uses the specific action: guests, imports and unknown answers `EDIT_GUESTS`; seating `ASSIGN_SEATING`; tables `EDIT_TABLES`; the floor plan `EDIT_LAYOUT`; RSVP settings `EDIT_RSVP_SETTINGS`; the message `EDIT_MESSAGE`; the event's details each part changed (`eventUpdateActions`). `EDIT` is removed from the shared permission rules.
+- [x] Proof of no change: the rules test compares every role × action × past/upcoming with the rules from before the split; the role-matrix and every other integration test pass unchanged (only the action named in one refusal's details changed).
+- [x] `VENUES_ENABLED` on the server (off by default); `VenuesEnabledGuard` answers "not found" on venue routes while off; `/api/system/features` says whether venues are on.
+- [x] `v2_backend` created from `main`; the Tests workflow runs on pull requests into it.
+
+### Phase 34 — Database migration (2 days)
+
+- [ ] New tables: organizations, members and their invitations, spaces, layout templates (tables, objects, floor picture), client invitation links, client team and its invitations, venue notices. Events get a personal/venue link and the venue snapshot fields.
+- [ ] Only adds: existing events become personal and are otherwise untouched. Tested on a database with today's data shapes, and on an empty one.
+
+### Phase 35 — Venue workspace and team (2 days)
+
+- [ ] Workspaces, venue settings, team (invite, change role, remove, resend, cancel), the team invitation email, and a script that creates a venue.
+- [ ] Cross-organization tests: a member of another venue, a client, a stranger and a signed-out visitor get "not found" everywhere; guessed ids don't work.
+
+### Phase 36 — Spaces and layout templates (2 days)
+
+- [ ] Spaces: create, edit, archive and restore. Templates: create, rename, duplicate, archive, edit the tables and the plan, floor picture upload.
+
+### Phase 37 — Create a venue event (1.5 days)
+
+- [ ] Creates the event and copies the template in one transaction; lists the venue's events with their statuses.
+- [ ] Tests: new ids; a repeated request makes no second event; a later template change leaves the event as it was; a failure part-way saves nothing.
+
+### Phase 38 — Client invitations (2 days)
+
+- [ ] Invite, resend, revoke and accept (signed in, or sign up then accept); single-use links that expire after 7 days; the email from mockup #11 in EN/HE/PT.
+- [ ] Tests: a wrong email, an expired, revoked or used link fail; answers never reveal whether an account exists.
+
+### Phase 39 — The two sides, enforced (2.5 days)
+
+- [ ] The existing pages follow the venue/client split on the server: the venue gets guests without phones, no RSVP or messages, and exports without phones; the client can't change the date, tables or layout.
+- [ ] Every role (personal, client, venue, another venue, a stranger) calls every page's API; each answer is checked against a list of allowed fields.
+
+### Phase 40 — Client team (1 day)
+
+- [ ] The client lead invites editors and viewers, changes their role and removes them, with the email; only the lead manages.
+
+### Phase 41 — Venue changes and notices (1.5 days)
+
+- [ ] Deleting a table or reducing chairs under seated guests: acknowledgement, optional note, and a notice to the client that stays open until fixed; a date, time or space change notifies too; a save based on an outdated layout is refused.
+- [ ] Tests: each notice is created exactly once.
+
+### Phase 42 — "Action needed" email (1 day)
+
+- [ ] Mockup #25 first, for the owner's approval; then the email in EN/HE/PT, sent with the notice.
+
+### Phase 43 — Frontend on the real server (2.5 days)
+
+- [ ] The venue screens use the server for real accounts, through the same service contract.
+- [ ] Playwright: the whole venue → client flow with real accounts and the emails read from Mailpit.
+
+### Phase 44 — Hardening (1.5 days)
+
+- [ ] Full regression, at least 80% coverage on new code, the dependency audit, Hebrew and phone checks on the real-account screens, a migration rehearsal.
+
+### Phase 45 — Release (2 days)
+
+- [ ] Blocked on O-H1 (hosting and email). Back up, migrate, deploy with venues off and check personal events, then turn venues on for a test venue, then the pilot venue. Turning `VENUES_ENABLED` off undoes it.
 
 ---
 
@@ -1902,4 +1955,9 @@ Validation: see the pull request.
 2026-12-02 — Phase 32 — Owner approved the demo; `v2_ui_demo` merged into `main` (PR #55). Venues turned on for the Netlify demo in `netlify.toml`. Checking that build in a browser found a bug: "View as Dana Levi" in the banner on a venue's page showed Page not found (the switch removed the page, and the button with it, before it could open the client's event). The switch now opens the destination first.
 Validation: lint, typecheck, format; unit tests 1750 passed; the venue Playwright tests (desktop and phone) 108 passed against a local venues server, and the changed test fails without the fix; the Netlify-style build checked in a browser (For Venues, I own a venue, the switch).
 Next: check the live demo after Netlify deploys; then the backend phases (33–45).
+
+2026-12-04 — Phase 33 (V2.2 backend) — Phase 32 finished: the live Netlify demo checked with venues on (2026-12-03). Backend phases 33–45 written into this plan. The server's permission split: the 19 checks of the earlier single EDIT use the specific actions, and EDIT is removed from the shared rules (both copies). `VENUES_ENABLED` on the server, off by default, with `VenuesEnabledGuard` for the venue routes to come and `venues` in `/api/system/features`. `v2_backend` created; the Tests workflow runs on pull requests into it (PR #59, which also stops the test run on the Version workflow's own pull requests).
+Validation: backend lint, typecheck; unit tests 809 passed, coverage 96%; integration tests 306 passed (including the role matrix) against the local database; frontend typecheck and the domain and service tests 1134 passed.
+Follow-ups/risks: the refusal of a past event's update now names the part being changed (EDIT_EVENT_SCHEDULE or EDIT_EVENT_SETTINGS) instead of EDIT; nothing in the frontend reads it.
+Next: Phase 34 — the database migration.
 ```

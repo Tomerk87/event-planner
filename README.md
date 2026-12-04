@@ -107,6 +107,7 @@ The database keeps only the wide safety ranges in the last column, so a raised s
 | `EMAIL_MODE` | off | `off` sends nothing; `smtp` sends through `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` |
 | `EMAIL_VERIFY_HOURS` / `PASSWORD_RESET_MINUTES` | 24 / 60 | How long an email's verification or password-reset link works |
 | `EMAIL_LIMIT_PER_HOUR` | 3 | Emails of each kind per address per hour |
+| `VENUES_ENABLED` | false | `true` opens the venues of V2.2 on the server; while off, every venue route answers "not found" (D116) |
 | `GIT_COMMIT` | — | Set by the image build; reported with the version |
 
 The production server also needs `DOMAIN`, `POSTGRES_PASSWORD` and the others described in `deploy/.env.example` and `docs/DEPLOYMENT.md`.

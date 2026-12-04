@@ -7,7 +7,13 @@ name: Tests
 
 on:
   pull_request:
-    branches: [main, v2_ui_demo]
+    branches: [main, v2_ui_demo, v2_backend]
+    # The Version workflow's own pull requests change only these files
+    # (D107). GitHub holds a run on a pull request opened by its bot until a
+    # maintainer approves it, so they don't start one: nothing to test.
+    paths-ignore:
+      - frontend/VERSION
+      - backend/VERSION
   workflow_dispatch:
 
 permissions:

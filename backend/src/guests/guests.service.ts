@@ -85,7 +85,7 @@ export class GuestsService {
 
   /** Adds a guest, or restores a soft-deleted one with the same phone. */
   async create(eventId: string, input: GuestInput, user: User): Promise<Guest> {
-    const { event } = await this.access.authorize(eventId, user, 'EDIT')
+    const { event } = await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const guests = await loadGuests(tx, eventId)
@@ -100,7 +100,7 @@ export class GuestsService {
     input: GuestInput,
     user: User,
   ): Promise<Guest> {
-    const { event } = await this.access.authorize(eventId, user, 'EDIT')
+    const { event } = await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const guests = await loadGuests(tx, eventId)
@@ -125,7 +125,7 @@ export class GuestsService {
     guestIds: readonly string[],
     user: User,
   ): Promise<void> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     await this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const guests = await loadGuests(tx, eventId)
@@ -146,7 +146,7 @@ export class GuestsService {
     input: { status: RsvpStatus; attendees: number | null },
     user: User,
   ): Promise<Guest> {
-    const { event } = await this.access.authorize(eventId, user, 'EDIT')
+    const { event } = await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const guest = activeGuest(await loadGuests(tx, eventId), guestId)
@@ -169,7 +169,7 @@ export class GuestsService {
     tableId: string | null,
     user: User,
   ): Promise<Guest> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'ASSIGN_SEATING')
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const guests = await loadGuests(tx, eventId)
@@ -193,7 +193,7 @@ export class GuestsService {
     group: string | null,
     user: User,
   ): Promise<void> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     await this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const guests = await loadGuests(tx, eventId)
@@ -216,7 +216,7 @@ export class GuestsService {
     inputs: readonly GuestInput[],
     user: User,
   ): Promise<ImportOutcome> {
-    const { event } = await this.access.authorize(eventId, user, 'EDIT')
+    const { event } = await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     if (inputs.length > limits().importMaxRows) {
       throw new DomainError('VALIDATION', {
         field: 'rows',

@@ -83,7 +83,7 @@ export class RsvpService {
     input: RsvpSettingsInput,
     user: User,
   ): Promise<RsvpSettings> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_RSVP_SETTINGS')
     const stored = await this.prisma.rsvpSettings.findUnique({
       where: { eventId },
     })

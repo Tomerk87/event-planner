@@ -354,9 +354,11 @@ describe('events', () => {
       .put(`/api/events/${event.id}`)
       .send(NEW_EVENT)
       .expect(403)
+    // The refusal names the first part being changed: here the date
+    // (PLAN.md Phase 33 split the earlier single EDIT).
     expect(refused.body).toEqual({
       code: 'EVENT_READ_ONLY',
-      details: { action: 'EDIT' },
+      details: { action: 'EDIT_EVENT_SCHEDULE' },
     })
   })
 })

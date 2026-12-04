@@ -38,7 +38,11 @@ export class SystemController {
   @Public()
   @Get('features')
   features(): FeaturesDto {
-    return { email: this.email.enabled, limits: this.config.limits }
+    return {
+      email: this.email.enabled,
+      limits: this.config.limits,
+      venues: this.config.venuesEnabled,
+    }
   }
 
   /** This server's version and commit (D107); nothing else about it. */

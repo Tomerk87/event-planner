@@ -37,7 +37,26 @@ describe('configuration', () => {
       ).trim(),
       commit: null,
       limits: DEFAULT_LIMITS,
+      venuesEnabled: false,
     })
+  })
+
+  it('turns venues on only with VENUES_ENABLED=true (V2.2, D116)', () => {
+    expect(loadConfig({ ...valid, VENUES_ENABLED: 'true' }).venuesEnabled).toBe(
+      true,
+    )
+    expect(loadConfig({ ...valid, VENUES_ENABLED: 'TRUE' }).venuesEnabled).toBe(
+      true,
+    )
+    expect(
+      loadConfig({ ...valid, VENUES_ENABLED: 'false' }).venuesEnabled,
+    ).toBe(false)
+    expect(loadConfig({ ...valid, VENUES_ENABLED: '' }).venuesEnabled).toBe(
+      false,
+    )
+    expect(() => loadConfig({ ...valid, VENUES_ENABLED: 'yes' })).toThrow(
+      'VENUES_ENABLED must be true or false',
+    )
   })
 
   it('reads the adjustable limits from their settings (D110)', () => {

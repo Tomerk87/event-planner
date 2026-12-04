@@ -43,7 +43,7 @@ export class GuestFilesService {
     file: { originalname: string; size: number; buffer: Buffer } | undefined,
     user: User,
   ): Promise<string[][]> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     if (!file) {
       throw new DomainError('VALIDATION', { field: 'file' })
     }
