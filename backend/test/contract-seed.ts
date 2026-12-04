@@ -12,6 +12,7 @@ import argon2 from 'argon2'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '../src/generated/prisma/client.ts'
 import { assertTestDatabase } from './global-setup.ts'
+import { TABLES } from './tables.ts'
 
 /** The password of every seeded account. */
 export const CONTRACT_PASSWORD = 'contract-password'
@@ -33,23 +34,6 @@ interface DemoState {
   tables: Row[]
   layouts: Row[]
 }
-
-const TABLES = [
-  'EmailToken',
-  'Notification',
-  'MessageSend',
-  'Guest',
-  'EventTable',
-  'VenueObject',
-  'UnknownRsvp',
-  'RsvpSettings',
-  'MessageTemplate',
-  'EventInvitation',
-  'EventMembership',
-  'Event',
-  'Session',
-  'User',
-]
 
 async function readInput(): Promise<DemoState> {
   const chunks: Buffer[] = []

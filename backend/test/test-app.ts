@@ -7,6 +7,7 @@ import request from 'supertest'
 import type TestAgent from 'supertest/lib/agent.js'
 import { createAppModule } from '../src/app.module.ts'
 import { readVersion, type AppConfig } from '../src/config.ts'
+import { TABLES } from './tables.ts'
 import { DEFAULT_LIMITS } from '../src/domain/limits.ts'
 import { MAILER, type EmailMessage, type Mailer } from '../src/email/mailer.ts'
 import { PrismaService } from '../src/prisma/prisma.service.ts'
@@ -20,23 +21,6 @@ export interface TestApp {
   browser: () => TestAgent
   close: () => Promise<void>
 }
-
-const TABLES = [
-  'EmailToken',
-  'Notification',
-  'MessageSend',
-  'Guest',
-  'EventTable',
-  'VenueObject',
-  'UnknownRsvp',
-  'RsvpSettings',
-  'MessageTemplate',
-  'EventInvitation',
-  'EventMembership',
-  'Event',
-  'Session',
-  'User',
-]
 
 /** Keeps every email the application sends, instead of delivering it. */
 export class CapturingMailer implements Mailer {

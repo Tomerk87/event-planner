@@ -60,6 +60,12 @@ model User {
   memberships   EventMembership[]
   sends         MessageSend[]
   notifications Notification[]
+
+  // Venues (V2.2)
+  organizationMemberships OrganizationMember[]
+  clientTeams             ClientTeamMember[]
+  clientInvitationsSent   ClientInvitation[]
+  venueNoticeReads        VenueNoticeRead[]
 }
 
 /// A signed-in browser. Only a hash of the cookie's token is stored.
@@ -167,6 +173,11 @@ model Event {
   template      MessageTemplate?
   messageSends  MessageSend[]
   notifications Notification[]
+
+  /// Present only for a venue-managed event (V2.2); an event without one is
+  /// personal, as every event made before venues is.
+  venueEvent   VenueEvent?
+  venueNotices VenueNotice[]
 }
 
 model EventMembership {
@@ -343,4 +354,320 @@ model VenueObject {
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@id([eventId, id])
+}
+
+// ---------------------------------------------------------------------------
+// Venues (V2.2, PRD section 20, D111–D125). Every table below is new; no
+// existing table gains a column, so the events made before venues stay as
+// they were and are personal: an event is venue-managed only when it has a
+// VenueEvent row.
+// ---------------------------------------------------------------------------
+
+/// A user's role in a venue organization (D112).
+enum VenueMemberRole {
+  VENUE_OWNER
+  VENUE_MANAGER
+}
+
+/// The client side of a venue-managed event (D113). Kept apart from the
+/// personal roles (EventRole), which are unchanged.
+enum ClientTeamRole {
+  CLIENT_LEAD
+  CLIENT_EDITOR
+  CLIENT_VIEWER
+}
+
+/// A client invitation link: open, used to accept, or revoked. An open link
+/// past its expiry is expired; that is read from `expiresAt`, not stored.
+enum ClientLinkStatus {
+  OPEN
+  USED
+  REVOKED
+}
+
+/// What a venue changed under the client (D114, D122).
+enum VenueNoticeKind {
+  TABLE_REMOVED
+  TABLE_OVER_CAPACITY
+  DETAILS_CHANGED
+}
+
+/// The parts of an event a DETAILS_CHANGED notice is about.
+enum VenueDetailChange {
+  date
+  address
+  maxAttendees
+}
+
+/// A venue: a business that rents out spaces and runs events in them.
+/// Created by a provisioning script, not by sign-up (V2.2 plan, Phase 35).
+model Organization {
+  id              String       @id @default(uuid()) @db.Uuid
+  name            String
+  /// The language new events start with.
+  defaultLanguage RsvpLanguage @default(en)
+  /// Shown to the venue's clients in "Contact the venue" (D117).
+  contactEmail    String?
+  contactPhone    String?
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+
+  members     OrganizationMember[]
+  invitations OrganizationInvitation[]
+  spaces      VenueSpace[]
+  events      VenueEvent[]
+}
+
+model OrganizationMember {
+  organizationId String          @db.Uuid
+  userId         String          @db.Uuid
+  role           VenueMemberRole
+  /// When they joined the venue.
+  since          DateTime        @default(now()) @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@index([userId])
+}
+
+/// Someone invited to a venue's team who has not joined yet (D112); becomes
+/// a membership when an account with this email exists, as EventInvitation.
+model OrganizationInvitation {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  /// Stored normalized: trimmed and in lower case.
+  email          String
+  role           VenueMemberRole
+  sentAt         DateTime        @default(now()) @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email])
+  @@index([email])
+}
+
+/// A room or area the venue rents out. Archived, never deleted, so the
+/// events held in it keep it.
+model VenueSpace {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  name           String
+  address        String
+  /// People, not chairs; copied to each new event as its maximum attendees.
+  maxPeople      Int
+  /// For information only: more tables only warn (D111).
+  maxTables      Int?
+  /// IANA time zone of the events held here.
+  timeZone       String
+  /// Key of the photo in the image storage; null for the generated cover.
+  photoKey       String?
+  /// Hidden from new events; archiving never touches existing ones.
+  archived       Boolean  @default(false)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  templates    LayoutTemplate[]
+  events       VenueEvent[]
+
+  /// Lets a venue event's space be checked against the event's venue.
+  @@unique([id, organizationId])
+  @@index([organizationId])
+}
+
+/// A space's saved room layout (D111): tables, objects and floor picture.
+/// A new event gets its own copy; later changes here never reach it.
+model LayoutTemplate {
+  id                     String   @id @default(uuid()) @db.Uuid
+  spaceId                String   @db.Uuid
+  name                   String
+  /// The room, in centimetres, as an event's floor plan (D100).
+  roomWidth              Int      @default(2000)
+  roomDepth              Int      @default(1500)
+  floorImageKey          String?
+  floorImageTransparency Int      @default(40)
+  floorImageZoom         Int      @default(100)
+  floorImageRotation     Int      @default(0)
+  /// Goes up with every save, so a stale save is refused.
+  version                Int      @default(0)
+  updatedAt              DateTime @default(now()) @db.Timestamptz(3)
+  archived               Boolean  @default(false)
+
+  space   VenueSpace       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  tables  TemplateTable[]
+  objects TemplateObject[]
+  events  VenueEvent[]
+
+  @@index([spaceId])
+}
+
+/// A table of a layout template; copied to an event as an EventTable.
+model TemplateTable {
+  id         String     @id @default(uuid()) @db.Uuid
+  templateId String     @db.Uuid
+  number     Int
+  capacity   Int
+  shape      TableShape
+  /// Centre on the plan in centimetres; null while not placed.
+  x          Int?
+  y          Int?
+  rotation   Int        @default(0)
+
+  template LayoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, number])
+}
+
+/// Something on a template's plan that is not a table, as VenueObject.
+model TemplateObject {
+  templateId String          @db.Uuid
+  id         String
+  kind       VenueObjectKind
+  x          Int
+  y          Int
+  width      Int
+  height     Int
+  rotation   Int
+  label      String?
+  /// Keeps the order in which the objects were saved.
+  position   Int
+
+  template LayoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@id([templateId, id])
+}
+
+/// What makes an event venue-managed: the venue, the space and the
+/// template its plan was copied from (D113).
+model VenueEvent {
+  eventId        String   @id @db.Uuid
+  organizationId String   @db.Uuid
+  spaceId        String   @db.Uuid
+  /// Null once nothing links it, or for an event made without a template.
+  templateId     String?  @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  event        Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// The space must belong to the same venue.
+  space        VenueSpace      @relation(fields: [spaceId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  template     LayoutTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  client                ClientInvitation?
+  clientLinks           ClientInvitationLink[]
+  clientTeam            ClientTeamMember[]
+  clientTeamInvitations ClientTeamInvitation[]
+
+  @@index([organizationId])
+  @@index([spaceId])
+}
+
+/// The client a venue invited to one of its events (#10).
+model ClientInvitation {
+  eventId    String    @id @db.Uuid
+  name       String
+  /// Stored normalized: trimmed and in lower case.
+  email      String
+  /// When the latest link was sent.
+  sentAt     DateTime  @db.Timestamptz(3)
+  /// The client accepted with the account of this address (D113).
+  acceptedAt DateTime? @db.Timestamptz(3)
+  /// The venue member who sent the latest link.
+  sentById   String?   @db.Uuid
+  /// How many links went to this address: the first, then each Resend.
+  timesSent  Int       @default(1)
+
+  venueEvent VenueEvent @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  sentBy     User?      @relation(fields: [sentById], references: [id], onDelete: SetNull)
+}
+
+/// One emailed link to accept a client invitation (#11, #12). Works once,
+/// for seven days. Only a hash of its token is stored, as for EmailToken.
+model ClientInvitationLink {
+  id        String           @id @default(uuid()) @db.Uuid
+  eventId   String           @db.Uuid
+  /// Stored normalized: trimmed and in lower case.
+  email     String
+  tokenHash String           @unique
+  sentAt    DateTime         @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime         @db.Timestamptz(3)
+  status    ClientLinkStatus @default(OPEN)
+  usedAt    DateTime?        @db.Timestamptz(3)
+
+  venueEvent VenueEvent @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+
+  @@index([eventId])
+}
+
+/// A member of the client side of a venue-managed event (D113, D121).
+model ClientTeamMember {
+  eventId String         @db.Uuid
+  userId  String         @db.Uuid
+  role    ClientTeamRole
+  since   DateTime       @default(now()) @db.Timestamptz(3)
+
+  venueEvent VenueEvent @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId])
+}
+
+/// Someone the client lead invited who has no account yet (D121).
+model ClientTeamInvitation {
+  id      String         @id @default(uuid()) @db.Uuid
+  eventId String         @db.Uuid
+  /// Stored normalized: trimmed and in lower case.
+  email   String
+  /// An editor or a viewer; the lead is the accepted client.
+  role    ClientTeamRole
+  sentAt  DateTime       @default(now()) @db.Timestamptz(3)
+
+  venueEvent VenueEvent @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+
+  @@unique([eventId, email])
+  @@index([email])
+}
+
+/// Something the venue changed under the client (D114, D122). Changing the
+/// room under seated guests needs the client to act; changing the date,
+/// address or maximum is for their information.
+model VenueNotice {
+  id          String              @id @default(uuid()) @db.Uuid
+  eventId     String              @db.Uuid
+  kind        VenueNoticeKind
+  /// The table changed; not a reference, as a removed table is gone.
+  tableId     String?             @db.Uuid
+  tableNumber Int?
+  /// The guest parties and people the change reached when it was made.
+  parties     Int                 @default(0)
+  people      Int                 @default(0)
+  /// A removed table's guests: the notice is open until they have seats.
+  guestIds    String[]            @default([]) @db.Uuid
+  /// What a DETAILS_CHANGED notice is about.
+  changes     VenueDetailChange[] @default([])
+  /// The venue's optional word to the client (VENUE_NOTE_MAX_LENGTH).
+  note        String?
+  actorName   String?
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  /// A removed table's notice the client closed by hand.
+  handledAt   DateTime?           @db.Timestamptz(3)
+
+  event Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  reads VenueNoticeRead[]
+
+  @@index([eventId, createdAt])
+}
+
+/// Who on the client side read a notice.
+model VenueNoticeRead {
+  noticeId String   @db.Uuid
+  userId   String   @db.Uuid
+  readAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  notice VenueNotice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([noticeId, userId])
+  @@index([userId])
 }
