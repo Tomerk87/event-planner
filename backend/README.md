@@ -26,6 +26,7 @@ npm run start:dev    # http://localhost:3000/api, documentation at /api/docs
 | `npm run db:deploy` | Apply pending migrations |
 | `npm run openapi` | Write `openapi.json`, the API contract for the frontend |
 | `npm run super-user -- <email> [--off]` | Grant or remove Super User (database only, PRD §3.2); needs `npm run build` first |
+| `npm run create-venue -- --name "<venue>" --owner <email> [--language en\|he\|pt] [--sample]` | Create a venue (V2.2) with an existing account as its Owner; `--sample` adds two spaces and a layout, for trying venues locally (refused in production); needs `npm run build` first |
 
 ## Notes
 

@@ -42,6 +42,7 @@ import type {
 import type { Language } from '../../i18n/languages.ts'
 import { assertGuestFileSize } from '../spreadsheets.ts'
 import type { Http } from './http.ts'
+import { createApiVenues } from './apiVenues.ts'
 
 /** `GET /auth/me`: the user, and whether their email is verified. */
 type CurrentUser = User & { emailVerified: boolean }
@@ -164,6 +165,8 @@ export function createApiServices(
   preferences: PreferencesService,
   /** The interface language, for the emails a request sends (D88). */
   language: () => Language = () => 'en',
+  /** Venues (V2.2, `VITE_VENUES_ENABLED`); off by default. */
+  venues = false,
 ): Services {
   const event = (eventId: string) => `/events/${at(eventId)}`
 
@@ -401,8 +404,8 @@ export function createApiServices(
     preferences,
 
     demo: null,
-    // Venues come to the server with the V2.2 backend (D116).
-    venues: null,
+    // Venues (V2.2): their server side comes phase by phase (apiVenues.ts).
+    venues: venues ? createApiVenues(http) : null,
   }
 }
 

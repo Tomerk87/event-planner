@@ -9,6 +9,7 @@
  */
 import { PrismaPg } from '@prisma/adapter-pg'
 import argon2 from 'argon2'
+import { createHash } from 'node:crypto'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '../src/generated/prisma/client.ts'
 import { assertTestDatabase } from './global-setup.ts'
@@ -33,6 +34,17 @@ interface DemoState {
   messageSends: Row[]
   tables: Row[]
   layouts: Row[]
+  // Venues (V2.2); absent from a dataset without venues.
+  organizations?: Row[]
+  venueMembers?: Row[]
+  venueMemberInvitations?: Row[]
+  venueSpaces?: Row[]
+  layoutTemplates?: Row[]
+  venueEvents?: Row[]
+  clientInvitationLinks?: Row[]
+  clientTeam?: Row[]
+  clientTeamInvitations?: Row[]
+  venueNotices?: Row[]
 }
 
 async function readInput(): Promise<DemoState> {
@@ -242,5 +254,185 @@ await prisma.messageSend.createMany({
     message: send['message'] as string,
   })),
 })
+await seedVenues()
 await prisma.$disconnect()
 process.stdout.write(JSON.stringify(Object.fromEntries(ids)))
+
+/**
+ * The demo's venues (V2.2, D125): the same sample venue the demo shows, so
+ * the venue contract runs on the same data on both providers. Pictures are
+ * left out, as for the events. A link's token is stored only as its hash,
+ * as the server does; the dataset keeps the token, so a test can open it.
+ */
+async function seedVenues(): Promise<void> {
+  const DAY_MS = 24 * 60 * 60 * 1000
+  const text = (value: unknown) => (value as string | null | undefined) ?? null
+  await prisma.organization.createMany({
+    data: (state.organizations ?? []).map((organization) => ({
+      id: id(organization['id']),
+      name: organization['name'] as string,
+      defaultLanguage: organization['defaultLanguage'] as 'en' | 'he' | 'pt',
+      contactEmail: text(organization['contactEmail']),
+      contactPhone: text(organization['contactPhone']),
+    })),
+  })
+  await prisma.organizationMember.createMany({
+    data: (state.venueMembers ?? []).map((member) => ({
+      organizationId: id(member['organizationId']),
+      userId: id(member['userId']),
+      role: member['role'] as 'VENUE_OWNER' | 'VENUE_MANAGER',
+      since: date(member['since']) ?? new Date(),
+    })),
+  })
+  await prisma.organizationInvitation.createMany({
+    data: (state.venueMemberInvitations ?? []).map((invitation) => ({
+      organizationId: id(invitation['organizationId']),
+      email: invitation['email'] as string,
+      role: invitation['role'] as 'VENUE_OWNER' | 'VENUE_MANAGER',
+      sentAt: new Date(invitation['sentAt'] as string),
+    })),
+  })
+  await prisma.venueSpace.createMany({
+    data: (state.venueSpaces ?? []).map((space) => ({
+      id: id(space['id']),
+      organizationId: id(space['organizationId']),
+      name: space['name'] as string,
+      address: space['address'] as string,
+      maxPeople: space['maxPeople'] as number,
+      maxTables: (space['maxTables'] as number | null) ?? null,
+      timeZone: space['timeZone'] as string,
+      archived: space['archived'] as boolean,
+    })),
+  })
+  for (const template of state.layoutTemplates ?? []) {
+    await prisma.layoutTemplate.create({
+      data: {
+        id: id(template['id']),
+        spaceId: id(template['spaceId']),
+        name: template['name'] as string,
+        roomWidth: template['roomWidth'] as number,
+        roomDepth: template['roomDepth'] as number,
+        floorImageTransparency: template['floorImageTransparency'] as number,
+        floorImageZoom: template['floorImageZoom'] as number,
+        floorImageRotation: template['floorImageRotation'] as number,
+        version: template['version'] as number,
+        updatedAt: new Date(template['updatedAt'] as string),
+        archived: template['archived'] as boolean,
+        tables: {
+          create: (template['tables'] as Row[]).map((table) => ({
+            number: table['number'] as number,
+            capacity: table['capacity'] as number,
+            shape: table['shape'] as 'CIRCLE' | 'RECTANGLE' | 'SQUARE',
+            x: (table['x'] as number | null) ?? null,
+            y: (table['y'] as number | null) ?? null,
+            rotation: table['rotation'] as number,
+          })),
+        },
+        objects: {
+          create: (template['objects'] as Row[]).map((object, position) => ({
+            id: object['id'] as string,
+            kind: object['kind'] as
+              | 'WALL'
+              | 'STAGE'
+              | 'BAR'
+              | 'STAIRS'
+              | 'FOOD_STATION'
+              | 'ENTRANCE'
+              | 'PLANT',
+            x: object['x'] as number,
+            y: object['y'] as number,
+            width: object['width'] as number,
+            height: object['height'] as number,
+            rotation: object['rotation'] as number,
+            label: text(object['label']),
+            position,
+          })),
+        },
+      },
+    })
+  }
+  for (const venueEvent of state.venueEvents ?? []) {
+    const client = venueEvent['client'] as Row | null
+    await prisma.venueEvent.create({
+      data: {
+        eventId: id(venueEvent['eventId']),
+        organizationId: id(venueEvent['organizationId']),
+        spaceId: id(venueEvent['spaceId']),
+        templateId: venueEvent['templateId']
+          ? id(venueEvent['templateId'])
+          : null,
+        client: client
+          ? {
+              create: {
+                name: client['name'] as string,
+                email: client['email'] as string,
+                sentAt: new Date(client['sentAt'] as string),
+                acceptedAt: date(client['acceptedAt']),
+                sentById: client['sentBy'] ? id(client['sentBy']) : null,
+                timesSent: (client['timesSent'] as number | undefined) ?? 1,
+              },
+            }
+          : undefined,
+      },
+    })
+  }
+  await prisma.clientInvitationLink.createMany({
+    data: (state.clientInvitationLinks ?? []).map((link) => {
+      const sentAt = new Date(link['sentAt'] as string)
+      const status = link['status'] as 'OPEN' | 'USED' | 'REVOKED'
+      return {
+        eventId: id(link['eventId']),
+        email: link['email'] as string,
+        tokenHash: createHash('sha256')
+          .update(link['token'] as string)
+          .digest('hex'),
+        sentAt,
+        expiresAt: new Date(sentAt.getTime() + 7 * DAY_MS),
+        status,
+        usedAt: status === 'USED' ? sentAt : null,
+      }
+    }),
+  })
+  await prisma.clientTeamMember.createMany({
+    data: (state.clientTeam ?? []).map((member) => ({
+      eventId: id(member['eventId']),
+      userId: id(member['userId']),
+      role: member['role'] as 'CLIENT_LEAD' | 'CLIENT_EDITOR' | 'CLIENT_VIEWER',
+      since: new Date(member['since'] as string),
+    })),
+  })
+  await prisma.clientTeamInvitation.createMany({
+    data: (state.clientTeamInvitations ?? []).map((invitation) => ({
+      eventId: id(invitation['eventId']),
+      email: invitation['email'] as string,
+      role: invitation['role'] as 'CLIENT_EDITOR' | 'CLIENT_VIEWER',
+      sentAt: new Date(invitation['sentAt'] as string),
+    })),
+  })
+  for (const notice of state.venueNotices ?? []) {
+    const note = text(notice['note'])
+    await prisma.venueNotice.create({
+      data: {
+        id: id(notice['id']),
+        eventId: id(notice['eventId']),
+        kind: notice['kind'] as
+          'TABLE_REMOVED' | 'TABLE_OVER_CAPACITY' | 'DETAILS_CHANGED',
+        tableId: notice['tableId'] ? id(notice['tableId']) : null,
+        tableNumber: (notice['tableNumber'] as number | null) ?? null,
+        parties: notice['parties'] as number,
+        people: notice['people'] as number,
+        guestIds: (notice['guestIds'] as string[]).map(id),
+        changes: notice['changes'] as ('date' | 'address' | 'maxAttendees')[],
+        note: note === '' ? null : note,
+        actorName: text(notice['actorName']),
+        createdAt: new Date(notice['createdAt'] as string),
+        handledAt: date(notice['handledAt']),
+        reads: {
+          create: (notice['readBy'] as string[]).map((userId) => ({
+            userId: id(userId),
+          })),
+        },
+      },
+    })
+  }
+}

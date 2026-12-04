@@ -35,6 +35,22 @@ npm run start:dev
 
 The API listens on http://localhost:3000/api; its documentation is at http://localhost:3000/api/docs and `GET /api/health` reports the database. Email is off by default; `backend/README.md` explains how to turn it on locally with Mailpit, and lists every command.
 
+## Try venues with real accounts (V2.2, being built)
+
+The venues' server side comes phase by phase (`PLAN.md`, phases 35–41); each phase connects its screens. To try what is built so far:
+
+1. In `backend/.env`, set `VENUES_ENABLED=true`. Start the backend as above (`npm run start:dev`).
+2. Start the frontend with venues on: `VITE_VENUES_ENABLED=true npm run dev` in `frontend/`.
+3. Open http://localhost:5173, choose **Sign Up**, and create your account.
+4. Make it the Owner of a sample venue, in `backend/`:
+   ```sh
+   npm run build
+   npm run create-venue -- --name "Grand Garden Hall" --owner you@example.com --sample
+   ```
+5. Sign out and in again. The venue appears in the workspace switcher once its server side is built (Phase 35); until then the app works as before.
+
+A part not built yet answers "The service is not available right now"; nothing else changes for accounts without a venue.
+
 ## The demo
 
 A public preview of the whole product that anyone can open with **Try Demo**, with no account and no server.
@@ -120,7 +136,7 @@ Read when the site is built (`frontend/.env.local` locally, `netlify.toml` or Ne
 |---|---|---|
 | `VITE_DEMO_ENABLED` | true | `false` hides Try Demo; nothing else changes |
 | `VITE_ACCOUNTS_ENABLED` | true | `false` makes a demo-only site with no accounts and no server (the Netlify build) |
-| `VITE_VENUES_ENABLED` | false | `true` adds the venues of V2.2 to the demo: the workspace switcher and a venue's pages (PRD §20, D116). Real accounts have no venues until the backend does |
+| `VITE_VENUES_ENABLED` | false | `true` adds the venues of V2.2: to the demo (the workspace switcher and a venue's pages, PRD §20, D116), and to real accounts as far as the server has them, with its `VENUES_ENABLED` on ("Try venues with real accounts") |
 | `VITE_GOOGLE_MAPS_KEY` | empty | A Google Maps browser key for place suggestions in location fields; empty leaves them plain text (`docs/DEPLOYMENT.md`, "Google location suggestions") |
 | `API_URL` | http://localhost:3000 | Where the development server forwards `/api` (an environment variable of `npm run dev`) |
 

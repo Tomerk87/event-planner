@@ -150,7 +150,10 @@ export function createServices(options: {
   demoEnabled: boolean
   /** False for a demo-only site, which makes no request to the API (D102). */
   accountsEnabled?: boolean
-  /** The venues of V2.2 in the demo (`VITE_VENUES_ENABLED`); off by default. */
+  /**
+   * The venues of V2.2 (`VITE_VENUES_ENABLED`), off by default: in the demo,
+   * and for real accounts as far as the server has them (apiVenues.ts).
+   */
   venuesEnabled?: boolean
   location: Pick<Location, 'search' | 'origin'>
   storage: Storage
@@ -214,6 +217,7 @@ export function createServices(options: {
         baseUrl: apiUrl,
         preferences: createPreferencesService(preferencesPersistence),
         language,
+        venues: venuesEnabled,
       })
     : null
   return combineBackends(demo, api, demoSettings.limits)
