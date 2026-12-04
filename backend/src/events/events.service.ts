@@ -14,7 +14,11 @@ import {
   type EventInput,
 } from '../domain/events.ts'
 import type { Event, User } from '../domain/models.ts'
-import { effectiveRole } from '../domain/permissions.ts'
+import {
+  assertCan,
+  effectiveRole,
+  eventUpdateActions,
+} from '../domain/permissions.ts'
 import { calendarStartOf } from '../domain/rsvpSettings.ts'
 import type { EventRole } from '../domain/roles.ts'
 import { PrismaService } from '../prisma/prisma.service.ts'
@@ -126,7 +130,13 @@ export class EventsService {
   }
 
   async update(eventId: string, input: EventInput, user: User): Promise<Event> {
-    const { event } = await this.access.authorize(eventId, user, 'EDIT')
+    const context = await this.access.contextFor(eventId, user)
+    const { event } = context
+    // The schedule and the settings can belong to different sides of a
+    // venue-managed event (D113); each part changed needs its own right.
+    for (const action of eventUpdateActions(toEvent(event), input)) {
+      assertCan(action, context.actor, { isPastEvent: context.isPast })
+    }
     const fields = validateEventInput(input)
     // A date in the past would lock the event the moment it is saved.
     assertStartsInFuture(fields.startsAt, new Date())

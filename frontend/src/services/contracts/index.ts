@@ -413,6 +413,11 @@ export interface ServerFeatures {
   email: boolean
   /** The limits the server applies, from its settings (D110). */
   limits: Limits
+  /**
+   * Whether the server offers venues (V2.2, `VENUES_ENABLED`). Absent from a
+   * server older than Phase 33; read as off.
+   */
+  venues?: boolean
 }
 
 /**

@@ -393,7 +393,7 @@ describe('system settings (D91)', () => {
     await t
       .browser()
       .get('/api/system/features')
-      .expect(200, { email: true, limits: DEFAULT_LIMITS })
+      .expect(200, { email: true, limits: DEFAULT_LIMITS, venues: false })
 
     const user = t.browser()
     const account = await signUp(user, 'Dana Lev')
@@ -456,6 +456,7 @@ describe('email off (the default, D88)', () => {
       await app.browser().get('/api/system/features').expect(200, {
         email: false,
         limits: DEFAULT_LIMITS,
+        venues: false,
       })
       await app
         .browser()

@@ -157,7 +157,6 @@ const SPLIT_FROM: Record<EventAction, LegacyAction> = {
   VIEW: 'VIEW',
   EXPORT: 'EXPORT',
   EXPORT_GUESTS: 'EXPORT',
-  EDIT: 'EDIT',
   EDIT_EVENT_SCHEDULE: 'EDIT',
   EDIT_EVENT_SETTINGS: 'EDIT',
   EDIT_GUESTS: 'EDIT',
@@ -254,10 +253,10 @@ describe('venue-managed events (D112, D113)', () => {
     }
   })
 
-  it('keep the venue away from phone numbers and the old edit right', () => {
+  it('keep the venue away from phone numbers and the guests', () => {
     for (const role of ['VENUE_OWNER', 'VENUE_MANAGER'] as const) {
       expect(roleCan('EXPORT_GUESTS', role, upcoming)).toBe(false)
-      expect(roleCan('EDIT', role, upcoming)).toBe(false)
+      expect(roleCan('EDIT_GUESTS', role, upcoming)).toBe(false)
     }
     expect(roleCan('EXPORT_GUESTS', 'CLIENT_VIEWER', upcoming)).toBe(false)
   })

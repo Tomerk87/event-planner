@@ -7,10 +7,8 @@ import type { AnyEventRole, EventRole } from './roles.ts'
  * What a user does in an event. Each change to the event is its own action, so
  * the venue and the client of a venue-managed event can each be given only
  * their part (D113); for a personal event every change still needs an Admin.
- *
- * `EDIT` is the earlier single "change anything" action. The backend still
- * checks it until its own permission split (PLAN.md Phase 33); the frontend
- * uses the specific actions below. Remove `EDIT` then.
+ * They replace the earlier single "change anything" action, EDIT (PLAN.md
+ * Phases 24 and 33).
  */
 export type EventAction =
   | 'VIEW'
@@ -18,7 +16,6 @@ export type EventAction =
   | 'EXPORT'
   /** The full guest list, with phone numbers. */
   | 'EXPORT_GUESTS'
-  | 'EDIT'
   /** Date, time, time zone, location and maximum attendees. */
   | 'EDIT_EVENT_SCHEDULE'
   /** Name, photo, RSVP title and the guest settings (language, country, attendees per guest). */
@@ -54,7 +51,6 @@ export function effectiveRole(actor: Actor): EventRole | null {
 
 /** Every change to an event's data; blocked once the event has started. */
 const CHANGES = [
-  'EDIT',
   'EDIT_EVENT_SCHEDULE',
   'EDIT_EVENT_SETTINGS',
   'EDIT_GUESTS',

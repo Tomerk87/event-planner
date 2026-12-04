@@ -123,6 +123,7 @@ export async function createTestApp(
     version: readVersion(),
     commit: null,
     limits: DEFAULT_LIMITS,
+    venuesEnabled: false,
     ...overrides,
   }
   const moduleRef = await Test.createTestingModule({

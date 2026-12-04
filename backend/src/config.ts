@@ -34,6 +34,11 @@ export interface AppConfig {
    * in LIMIT_SETTINGS, each defaulting to DEFAULT_LIMITS.
    */
   limits: Limits
+  /**
+   * Venues (V2.2, D116): off by default. While off, every venue route
+   * answers "not found" and nothing about venues is offered.
+   */
+  venuesEnabled: boolean
 }
 
 /**
@@ -123,6 +128,21 @@ export function readVersion(
   return version
 }
 
+function onOff(
+  env: NodeJS.ProcessEnv,
+  name: string,
+  fallback: boolean,
+): boolean {
+  const raw = env[name]?.trim().toLowerCase()
+  if (!raw) {
+    return fallback
+  }
+  if (raw !== 'true' && raw !== 'false') {
+    throw new Error(`${name} must be true or false`)
+  }
+  return raw === 'true'
+}
+
 /** Reads and checks the configuration; a missing or bad value stops start-up. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const port = Number(env['PORT'] ?? 3000)
@@ -168,6 +188,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     version: readVersion(),
     commit: env['GIT_COMMIT']?.trim() || null,
     limits: readLimits((name) => env[name]),
+    venuesEnabled: onOff(env, 'VENUES_ENABLED', false),
   }
 }
 

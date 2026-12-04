@@ -75,7 +75,7 @@ export class TablesService {
     input: TableInput,
     user: User,
   ): Promise<EventTable> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_TABLES')
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const fields = validateTableInput(
@@ -95,7 +95,7 @@ export class TablesService {
     input: TableInput,
     user: User,
   ): Promise<EventTable> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_TABLES')
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const tables = await this.tablesOf(tx, eventId)
@@ -109,7 +109,7 @@ export class TablesService {
 
   /** Deletes the table and unassigns its guests; guests are never deleted. */
   async remove(eventId: string, tableId: string, user: User): Promise<void> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_TABLES')
     await this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       this.find(await this.tablesOf(tx, eventId), tableId)

@@ -39,7 +39,7 @@ export class LayoutService {
     input: LayoutInput,
     user: User,
   ): Promise<EventLayout> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_LAYOUT')
     let added: string | null = null
     try {
       const { layout, removed } = await this.prisma.$transaction(async (tx) => {

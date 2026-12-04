@@ -50,7 +50,7 @@ export class UnknownGuestsService {
     input: Omit<GuestInput, 'phone'>,
     user: User,
   ): Promise<Guest> {
-    const { event } = await this.access.authorize(eventId, user, 'EDIT')
+    const { event } = await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const unknown = await this.pending(tx, eventId, unknownId)
@@ -78,7 +78,7 @@ export class UnknownGuestsService {
     guestId: string,
     user: User,
   ): Promise<Guest> {
-    const { event } = await this.access.authorize(eventId, user, 'EDIT')
+    const { event } = await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     return this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const unknown = await this.pending(tx, eventId, unknownId)
@@ -95,7 +95,7 @@ export class UnknownGuestsService {
 
   /** Moves the response out of the review list; it is kept and can be restored. */
   async reject(eventId: string, unknownId: string, user: User): Promise<void> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     await this.prisma.$transaction(async (tx) => {
       const unknown = await this.pending(tx, eventId, unknownId)
       await tx.unknownRsvp.update({
@@ -110,7 +110,7 @@ export class UnknownGuestsService {
     unknownId: string,
     user: User,
   ): Promise<UnknownRsvp> {
-    await this.access.authorize(eventId, user, 'EDIT')
+    await this.access.authorize(eventId, user, 'EDIT_GUESTS')
     const unknown = await this.find(this.prisma, eventId, unknownId)
     if (!unknown.rejectedAt) {
       throw new DomainError('NOT_FOUND', { entity: 'unknownRsvp' })
