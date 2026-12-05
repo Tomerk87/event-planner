@@ -7,6 +7,7 @@ import {
   validateOrganizationInput,
   VENUE_MEMBER_ROLES,
   type OrganizationInput,
+  type VenueAccessRole,
   type VenueMemberInvitation,
   type VenueMemberRole,
   type VenueOrganization,
@@ -20,7 +21,8 @@ import { toOrganization, VenueAccessService } from './venue-access.service.ts'
 /** A venue the user belongs to, with their role (the workspace switcher). */
 export interface VenueWorkspace {
   organization: VenueOrganization
-  role: VenueMemberRole
+  /** SUPER_USER on a venue a Super User only looks at (D128). */
+  role: VenueAccessRole
 }
 
 export interface VenueMemberSummary {
@@ -58,18 +60,30 @@ export class VenuesService {
     private readonly email: EmailService,
   ) {}
 
-  /** The user's venues, by name. */
+  /** The user's venues, by name; every venue for a Super User (D128). */
   async listWorkspaces(user: User): Promise<VenueWorkspace[]> {
     const memberships = await this.prisma.organizationMember.findMany({
       where: { userId: user.id },
       include: { organization: true },
     })
-    return memberships
-      .map((member) => ({
-        organization: toOrganization(member.organization),
-        role: member.role,
-      }))
-      .sort((a, b) => a.organization.name.localeCompare(b.organization.name))
+    const workspaces: VenueWorkspace[] = memberships.map((member) => ({
+      organization: toOrganization(member.organization),
+      role: member.role,
+    }))
+    if (user.isSuperUser) {
+      const others = await this.prisma.organization.findMany({
+        where: { id: { notIn: memberships.map((m) => m.organizationId) } },
+      })
+      workspaces.push(
+        ...others.map((organization) => ({
+          organization: toOrganization(organization),
+          role: 'SUPER_USER' as const,
+        })),
+      )
+    }
+    return workspaces.sort((a, b) =>
+      a.organization.name.localeCompare(b.organization.name),
+    )
   }
 
   async getWorkspace(

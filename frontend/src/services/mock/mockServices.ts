@@ -69,6 +69,7 @@ import {
   isVenueSide,
   type AnyEventRole,
   type EventRole,
+  seesPersonalDetails,
 } from '../../domain/roles.ts'
 import {
   isNoticeOpen,
@@ -567,11 +568,22 @@ export function createMockServices(options: MockOptions): Services {
     }
   }
 
-  /** A guest as this viewer may see it: without the phone for the venue. */
+  /**
+   * What shows guests' personal details (unknown responses, who was sent
+   * what, a guest's message): never the venue, nor a Super User on someone
+   * else's event (D111, D128).
+   */
+  function assertSeesPersonalDetails(context: EventContext): void {
+    if (!seesPersonalDetails(context.role)) {
+      throw new DomainError('FORBIDDEN', { action: 'PERSONAL_DETAILS' })
+    }
+  }
+
+  /** A guest as this viewer may see it: without the phone for the venue or a Super User. */
   function guestFor(context: EventContext, guest: Guest): Guest {
-    return isVenueSide(context.role)
-      ? { ...guest, phone: '', normalizedPhone: '' }
-      : guest
+    return seesPersonalDetails(context.role)
+      ? guest
+      : { ...guest, phone: '', normalizedPhone: '' }
   }
 
   function eventGuests(eventId: Id): Guest[] {
@@ -1440,7 +1452,7 @@ export function createMockServices(options: MockOptions): Services {
     unknownGuests: {
       list: (eventId) =>
         run('unknownGuests.list', () => {
-          assertNotVenueSide(authorize(eventId, 'VIEW'))
+          assertSeesPersonalDetails(authorize(eventId, 'VIEW'))
           return state.unknownRsvps
             .filter(
               (unknown) => unknown.eventId === eventId && !unknown.rejectedAt,
@@ -1450,7 +1462,7 @@ export function createMockServices(options: MockOptions): Services {
 
       listRejected: (eventId) =>
         run('unknownGuests.listRejected', () => {
-          assertNotVenueSide(authorize(eventId, 'VIEW'))
+          assertSeesPersonalDetails(authorize(eventId, 'VIEW'))
           return state.unknownRsvps
             .filter(
               (unknown) => unknown.eventId === eventId && unknown.rejectedAt,
@@ -1698,7 +1710,7 @@ export function createMockServices(options: MockOptions): Services {
       getValues: (eventId, guestId) =>
         run('messages.getValues', () => {
           const context = authorize(eventId, 'VIEW')
-          assertNotVenueSide(context)
+          assertSeesPersonalDetails(context)
           const { event } = context
           return messageValuesFor(
             guestId === null
@@ -1712,7 +1724,7 @@ export function createMockServices(options: MockOptions): Services {
       preview: (eventId, guestId) =>
         run('messages.preview', () => {
           const context = authorize(eventId, 'VIEW')
-          assertNotVenueSide(context)
+          assertSeesPersonalDetails(context)
           const { event } = context
           return prepareMessage(event, activeGuest(eventId, guestId))
         }),
@@ -1739,7 +1751,7 @@ export function createMockServices(options: MockOptions): Services {
 
       listSends: (eventId) =>
         run('messages.listSends', () => {
-          assertNotVenueSide(authorize(eventId, 'VIEW'))
+          assertSeesPersonalDetails(authorize(eventId, 'VIEW'))
           const guestsById = new Map(
             eventGuests(eventId).map((guest) => [guest.id, guest]),
           )
@@ -2079,10 +2091,10 @@ export function createMockServices(options: MockOptions): Services {
             warnings: computeDashboardWarnings(event, metrics, guests, tables),
             recentActivity: deriveRecentActivity(
               guests,
-              // Message history is the client's alone (D111).
-              isVenueSide(context.role)
-                ? []
-                : state.messageSends.filter((send) => send.eventId === eventId),
+              // Who was sent what is personal (D111, D128).
+              seesPersonalDetails(context.role)
+                ? state.messageSends.filter((send) => send.eventId === eventId)
+                : [],
               RECENT_ACTIVITY_LIMIT,
             ).map((entry) => ({
               ...entry,
@@ -2129,10 +2141,10 @@ export function createMockServices(options: MockOptions): Services {
                 ),
               ),
               request.headings,
-              // The venue's seating export has no phones (D118).
-              isVenueSide(context.role)
-                ? SEATING_EXPORT_COLUMNS_WITHOUT_PHONE
-                : undefined,
+              // No phones for the venue (D118) or a Super User (D128).
+              seesPersonalDetails(context.role)
+                ? undefined
+                : SEATING_EXPORT_COLUMNS_WITHOUT_PHONE,
             ),
             request,
           )

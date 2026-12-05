@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { randomUUID } from 'node:crypto'
-import { EventAccessService, isUuid } from '../access/event-access.service.ts'
+import {
+  EventAccessService,
+  guestFor,
+  isUuid,
+} from '../access/event-access.service.ts'
 import { DomainError } from '../domain/errors.ts'
 import {
   addGuest,
@@ -49,12 +53,12 @@ export class GuestsService {
 
   /** Active guests only. */
   async list(eventId: string, user: User): Promise<Guest[]> {
-    await this.access.authorize(eventId, user, 'VIEW')
+    const context = await this.access.authorize(eventId, user, 'VIEW')
     const rows = await this.prisma.guest.findMany({
       where: { eventId, deleted: false },
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
     })
-    return rows.map(toGuest)
+    return rows.map((row) => guestFor(context, toGuest(row)))
   }
 
   /** A filtered, sorted page of the active guests, as the Guests page shows. */
@@ -69,13 +73,19 @@ export class GuestsService {
       locale: string
     },
   ): Promise<Page<Guest>> {
-    await this.access.authorize(eventId, user, 'VIEW')
+    const context = await this.access.authorize(eventId, user, 'VIEW')
     const [rows, tables] = await Promise.all([
       this.prisma.guest.findMany({ where: { eventId, deleted: false } }),
       this.prisma.eventTable.findMany({ where: { eventId } }),
     ])
+    // Phones are taken out before searching, so they can't be searched for
+    // by someone who doesn't see them (D128).
     const matching = sortGuests(
-      filterGuests(rows.map(toGuest), query.filters, query.locale),
+      filterGuests(
+        rows.map((row) => guestFor(context, toGuest(row))),
+        query.filters,
+        query.locale,
+      ),
       query.sort ?? DEFAULT_GUEST_SORT,
       tables.map(toTable),
       query.locale,
@@ -169,8 +179,8 @@ export class GuestsService {
     tableId: string | null,
     user: User,
   ): Promise<Guest> {
-    await this.access.authorize(eventId, user, 'ASSIGN_SEATING')
-    return this.prisma.$transaction(async (tx) => {
+    const context = await this.access.authorize(eventId, user, 'ASSIGN_SEATING')
+    const saved = await this.prisma.$transaction(async (tx) => {
       await lockEvent(tx, eventId)
       const guests = await loadGuests(tx, eventId)
       const guest = activeGuest(guests, guestId)
@@ -184,6 +194,7 @@ export class GuestsService {
       assertCanAssign(guest, table && toTable(table), guests)
       return saveGuest(tx, { ...guest, tableId }, false)
     })
+    return guestFor(context, saved)
   }
 
   /** Moves the guests to one group, replacing any they had; null clears it. */

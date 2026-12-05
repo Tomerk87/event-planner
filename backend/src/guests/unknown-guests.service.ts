@@ -25,7 +25,8 @@ export class UnknownGuestsService {
 
   /** Responses awaiting review, newest first. */
   async list(eventId: string, user: User): Promise<UnknownRsvp[]> {
-    await this.access.authorize(eventId, user, 'VIEW')
+    // Each holds a phone: only for those who see personal details (D128).
+    await this.access.authorizePersonal(eventId, user, 'VIEW')
     const rows = await this.prisma.unknownRsvp.findMany({
       where: { eventId, rejectedAt: null },
       orderBy: { submittedAt: 'desc' },
@@ -35,7 +36,7 @@ export class UnknownGuestsService {
 
   /** Rejected responses, most recently rejected first. */
   async listRejected(eventId: string, user: User): Promise<UnknownRsvp[]> {
-    await this.access.authorize(eventId, user, 'VIEW')
+    await this.access.authorizePersonal(eventId, user, 'VIEW')
     const rows = await this.prisma.unknownRsvp.findMany({
       where: { eventId, rejectedAt: { not: null } },
       orderBy: { rejectedAt: 'desc' },

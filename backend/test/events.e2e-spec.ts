@@ -161,7 +161,7 @@ describe('events', () => {
     await stranger.get('/api/events/not-a-uuid').expect(404)
   })
 
-  it('gives a Super User every event as Owner without a membership', async () => {
+  it('gives a Super User every event, as SUPER_USER, without a membership (D128)', async () => {
     const owner = t.browser()
     await signUp(owner, 'Owner')
     const event = await createEvent(owner)
@@ -172,7 +172,7 @@ describe('events', () => {
     const list = await admin.get('/api/events').expect(200)
 
     expect(list.body).toHaveLength(1)
-    expect(list.body[0]).toMatchObject({ role: 'OWNER' })
+    expect(list.body[0]).toMatchObject({ role: 'SUPER_USER' })
     await admin.delete(`/api/events/${event.id}`).expect(204)
   })
 

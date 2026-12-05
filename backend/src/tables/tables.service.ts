@@ -4,9 +4,12 @@ import { DomainError } from '../domain/errors.ts'
 import {
   buildSeatingDetailRows,
   buildSeatingExportTable,
+  SEATING_EXPORT_COLUMNS,
+  SEATING_EXPORT_COLUMNS_WITHOUT_PHONE,
   type SeatingExportColumn,
 } from '../domain/exports.ts'
 import type { EventTable, User } from '../domain/models.ts'
+import { seesPersonalDetails } from '../domain/roles.ts'
 import {
   tableOccupancy,
   validateTableInput,
@@ -127,7 +130,7 @@ export class TablesService {
     request: SeatingExportRequest,
     user: User,
   ): Promise<{ bytes: Buffer; contentType: string }> {
-    await this.access.authorize(eventId, user, 'EXPORT')
+    const context = await this.access.authorize(eventId, user, 'EXPORT')
     const [guests, tables] = await Promise.all([
       this.prisma.guest.findMany({ where: { eventId, deleted: false } }),
       this.prisma.eventTable.findMany({
@@ -143,6 +146,10 @@ export class TablesService {
     const table = buildSeatingExportTable(
       buildSeatingDetailRows(guests.map(toGuest), tables.map(toTable)),
       request.headings,
+      // No phone column for those who don't see personal details (D128).
+      seesPersonalDetails(context.role)
+        ? SEATING_EXPORT_COLUMNS
+        : SEATING_EXPORT_COLUMNS_WITHOUT_PHONE,
     )
     return writeSpreadsheet(table, request.format, request)
   }

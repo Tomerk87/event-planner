@@ -111,5 +111,11 @@ describe('canManagePermissions', () => {
       'VIEWER',
     ])
     expect(manageableRoles({ role: 'ADMIN', isPastEvent: true })).toEqual([])
+    // A Super User on someone else's event, as an Owner, even once past (D128).
+    expect(manageableRoles({ role: 'SUPER_USER', isPastEvent: true })).toEqual([
+      'OWNER',
+      'ADMIN',
+      'VIEWER',
+    ])
   })
 })

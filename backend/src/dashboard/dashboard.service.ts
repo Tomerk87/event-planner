@@ -10,6 +10,7 @@ import {
   type DashboardWarnings,
 } from '../domain/metrics.ts'
 import type { User } from '../domain/models.ts'
+import { seesPersonalDetails } from '../domain/roles.ts'
 import { PrismaService } from '../prisma/prisma.service.ts'
 import { toGuest, toSend, toTable } from '../prisma/mappers.ts'
 
@@ -36,7 +37,7 @@ export class DashboardService {
   ) {}
 
   async get(eventId: string, user: User): Promise<Dashboard> {
-    const { event } = await this.access.authorize(eventId, user, 'VIEW')
+    const { event, role } = await this.access.authorize(eventId, user, 'VIEW')
     const [guestRows, tableRows, sendRows] = await Promise.all([
       this.prisma.guest.findMany({ where: { eventId } }),
       this.prisma.eventTable.findMany({ where: { eventId } }),
@@ -53,7 +54,8 @@ export class DashboardService {
       warnings: computeDashboardWarnings(event, metrics, guests, tables),
       recentActivity: deriveRecentActivity(
         guests,
-        sendRows.map(toSend),
+        // The messages sent are personal details (D128).
+        seesPersonalDetails(role) ? sendRows.map(toSend) : [],
         RECENT_ACTIVITY_LIMIT,
       ).map((entry) => ({
         ...entry,

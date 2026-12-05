@@ -7,12 +7,18 @@ import {
   assertRoleCan,
   can,
   canHandleRole,
+  effectiveRole,
   eventUpdateActions,
   roleCan,
   type Actor,
   type EventAction,
 } from './permissions.ts'
-import { EVENT_ROLES, VENUE_EVENT_ROLES, type EventRole } from './roles.ts'
+import {
+  EVENT_ROLES,
+  seesPersonalDetails,
+  VENUE_EVENT_ROLES,
+  type EventRole,
+} from './roles.ts'
 
 const actor = (role: EventRole | null, isSuperUser = false): Actor => ({
   userId: 'u-me',
@@ -174,11 +180,10 @@ const SPLIT_FROM: Record<EventAction, LegacyAction> = {
 const ACTIONS = Object.keys(SPLIT_FROM) as EventAction[]
 
 describe('personal events keep the rules they had before the split', () => {
+  // Super Users changed on purpose (D128); their rules are tested below.
   const actors: [string, Actor][] = [
     ...EVENT_ROLES.map((role): [string, Actor] => [role, actor(role)]),
     ['no access', actor(null)],
-    ['Super User', actor(null, true)],
-    ['Super User who is a Viewer', actor('VIEWER', true)],
   ]
   const cases = actors.flatMap(([name, who]) =>
     ACTIONS.flatMap((action) =>
@@ -239,7 +244,12 @@ describe('venue-managed events (D112, D113)', () => {
         (action) => action !== 'MANAGE_PERMISSIONS',
       ),
     )
-    expect(allowed('CLIENT_VIEWER')).toEqual(['VIEW', 'EXPORT'])
+    // A client viewer sees and downloads the guest list, as a Viewer (D128).
+    expect(allowed('CLIENT_VIEWER')).toEqual([
+      'VIEW',
+      'EXPORT',
+      'EXPORT_GUESTS',
+    ])
   })
 
   it("never let one side change the other side's part", () => {
@@ -258,7 +268,7 @@ describe('venue-managed events (D112, D113)', () => {
       expect(roleCan('EXPORT_GUESTS', role, upcoming)).toBe(false)
       expect(roleCan('EDIT_GUESTS', role, upcoming)).toBe(false)
     }
-    expect(roleCan('EXPORT_GUESTS', 'CLIENT_VIEWER', upcoming)).toBe(false)
+    expect(roleCan('EXPORT_GUESTS', 'CLIENT_VIEWER', upcoming)).toBe(true)
   })
 
   it('make every change read-only once the event is past', () => {
@@ -363,5 +373,74 @@ describe('the actions an event update needs (D113)', () => {
 
   it('still needs the right to change the settings to save nothing', () => {
     expect(eventUpdateActions(event, input())).toEqual(['EDIT_EVENT_SETTINGS'])
+  })
+})
+
+describe('a Super User on someone else’s event (D128)', () => {
+  const upcoming = { isPastEvent: false }
+  const past = { isPastEvent: true }
+  const superUser = actor(null, true)
+
+  it('acts as SUPER_USER there, and with their own role where they are a member', () => {
+    expect(effectiveRole(superUser)).toBe('SUPER_USER')
+    expect(effectiveRole(actor('VIEWER', true))).toBe('VIEWER')
+    expect(effectiveRole(actor('ADMIN', true))).toBe('ADMIN')
+    expect(effectiveRole(actor(null))).toBeNull()
+  })
+
+  it('may do what an Owner may, except what shows or uses personal details', () => {
+    const allowed = ACTIONS.filter((action) => can(action, superUser, upcoming))
+    expect(allowed).toEqual(
+      ACTIONS.filter(
+        (action) =>
+          can(action, actor('OWNER'), upcoming) &&
+          ![
+            'EXPORT_GUESTS',
+            'EDIT_GUESTS',
+            'EDIT_MESSAGE',
+            'SEND_MESSAGE',
+          ].includes(action),
+      ),
+    )
+    for (const action of [
+      'EXPORT_GUESTS',
+      'EDIT_GUESTS',
+      'EDIT_MESSAGE',
+      'SEND_MESSAGE',
+    ] as const) {
+      expect(codeOf(() => assertCan(action, superUser, upcoming))).toBe(
+        'FORBIDDEN',
+      )
+    }
+  })
+
+  it('is read-only on a past event, but still manages access there', () => {
+    expect(codeOf(() => assertCan('EDIT_TABLES', superUser, past))).toBe(
+      'EVENT_READ_ONLY',
+    )
+    expect(can('VIEW', superUser, past)).toBe(true)
+    expect(can('MANAGE_PERMISSIONS', superUser, past)).toBe(true)
+    expect(can('DUPLICATE_EVENT', superUser, past)).toBe(true)
+  })
+
+  it('handles every role, as an Owner does', () => {
+    for (const role of EVENT_ROLES) {
+      expect(canHandleRole(superUser, role)).toBe(true)
+    }
+  })
+
+  it('never sees personal details, nor does the venue', () => {
+    expect(seesPersonalDetails('SUPER_USER')).toBe(false)
+    expect(seesPersonalDetails('VENUE_OWNER')).toBe(false)
+    expect(seesPersonalDetails('VENUE_MANAGER')).toBe(false)
+    for (const role of [
+      ...EVENT_ROLES,
+      'CLIENT_LEAD',
+      'CLIENT_EDITOR',
+      'CLIENT_VIEWER',
+    ] as const) {
+      expect(seesPersonalDetails(role)).toBe(true)
+    }
+    expect(seesPersonalDetails(null)).toBe(false)
   })
 })

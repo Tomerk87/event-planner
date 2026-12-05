@@ -87,7 +87,12 @@ export class MessagesService {
     guestId: string | null,
     user: User,
   ): Promise<MessageValues> {
-    const { event: row } = await this.access.authorize(eventId, user, 'VIEW')
+    // A guest's details, phone included (D128).
+    const { event: row } = await this.access.authorizePersonal(
+      eventId,
+      user,
+      'VIEW',
+    )
     const event = toEvent(row)
     const guest =
       guestId === null
@@ -101,7 +106,7 @@ export class MessagesService {
     guestId: string,
     user: User,
   ): Promise<MessagePreview> {
-    const { event } = await this.access.authorize(eventId, user, 'VIEW')
+    const { event } = await this.access.authorizePersonal(eventId, user, 'VIEW')
     const resolved = toEvent(event)
     const guest = await this.activeGuest(eventId, guestId)
     return this.prepare(resolved, await this.templateOf(resolved), guest)
@@ -145,7 +150,8 @@ export class MessagesService {
 
   /** Newest first, including sends to guests deleted since. */
   async listSends(eventId: string, user: User): Promise<SentMessage[]> {
-    await this.access.authorize(eventId, user, 'VIEW')
+    // Who was sent what: the message history (D128).
+    await this.access.authorizePersonal(eventId, user, 'VIEW')
     const rows = await this.prisma.messageSend.findMany({
       where: { eventId },
       include: { guest: true },

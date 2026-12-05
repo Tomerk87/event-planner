@@ -3300,7 +3300,8 @@
             "enum": [
               "OWNER",
               "ADMIN",
-              "VIEWER"
+              "VIEWER",
+              "SUPER_USER"
             ],
             "type": "string"
           },
@@ -3328,7 +3329,8 @@
             "enum": [
               "OWNER",
               "ADMIN",
-              "VIEWER"
+              "VIEWER",
+              "SUPER_USER"
             ],
             "type": "string"
           },
@@ -5056,9 +5058,11 @@
         "type": "object",
         "properties": {
           "role": {
+            "description": "SUPER_USER on a venue a Super User only looks at (D128).",
             "enum": [
               "VENUE_OWNER",
-              "VENUE_MANAGER"
+              "VENUE_MANAGER",
+              "SUPER_USER"
             ],
             "type": "string"
           },

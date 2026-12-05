@@ -41,7 +41,8 @@
     "VENUE_MANAGER": "Gerente do Espaço",
     "CLIENT_LEAD": "Cliente Principal",
     "CLIENT_EDITOR": "Editor",
-    "CLIENT_VIEWER": "Visualizador"
+    "CLIENT_VIEWER": "Visualizador",
+    "SUPER_USER": "Superusuário"
   },
   "eventSelector": {
     "label": "Evento atual: {{name}}. Trocar de evento",
@@ -1280,6 +1281,10 @@
       "done": "WhatsApp aberto para {{name}}.",
       "emptyTemplate": "O modelo de mensagem está vazio. Escreva-o primeiro na página Mensagens.",
       "editTemplate": "Editar mensagem"
+    },
+    "noAccess": {
+      "title": "Você não pode abrir esta página",
+      "body": "As mensagens mostram quem recebeu o quê, e isso fica com a equipe do evento."
     }
   },
   "settings": {
@@ -1673,7 +1678,8 @@
   },
   "venueRoles": {
     "VENUE_OWNER": "Proprietário",
-    "VENUE_MANAGER": "Gerente"
+    "VENUE_MANAGER": "Gerente",
+    "SUPER_USER": "Superusuário (somente leitura)"
   },
   "venueNav": {
     "label": "Navegação do local",
@@ -2439,5 +2445,10 @@
     "fix": "Ajustar Mesas",
     "handled": "Já Resolvi",
     "markRead": "Marcar como Lido"
+  },
+  "superUserGuests": {
+    "noteTitle": "Você está vendo este evento como superusuário",
+    "noteBody": "Os convidados aparecem sem seus dados pessoais: números de telefone, respostas de telefones desconhecidos e as mensagens enviadas ficam com a equipe do evento. Acomode os convidados em Mesas.",
+    "phonesHidden": "Os números de telefone ficam ocultos para superusuários"
   }
 }

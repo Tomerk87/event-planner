@@ -266,9 +266,11 @@ describe('My Events', () => {
     ])
   })
 
-  it('offers duplicate and delete everywhere to a Super User, and nowhere to a Viewer', async () => {
+  it('offers duplicate and delete to a Super User on an event they’re not a member of, and nowhere to a Viewer (D128)', async () => {
     const services = createTestServices({
-      persistence: superUserPersistence(TEST_NOW),
+      persistence: superUserPersistence(TEST_NOW, undefined, [
+        DEMO_EVENTS.viewer,
+      ]),
     })
     await openEvents('/events', services)
 

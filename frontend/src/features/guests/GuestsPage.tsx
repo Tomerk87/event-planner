@@ -17,7 +17,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { canPerform } from '../../domain/access.ts'
-import { isVenueSide } from '../../domain/roles.ts'
+import { isVenueSide, seesPersonalDetails } from '../../domain/roles.ts'
 import { computeDashboardMetrics } from '../../domain/metrics.ts'
 import type { Guest } from '../../domain/models.ts'
 import { useFormatters } from '../../i18n/format.ts'
@@ -58,22 +58,24 @@ export function GuestsPage() {
   const canSeat = access !== null && canPerform(access, 'ASSIGN_SEATING')
   const canSend = access !== null && canPerform(access, 'SEND_MESSAGE')
   const canExport = access !== null && canPerform(access, 'EXPORT_GUESTS')
-  // The venue sees the client's list read-only, without phones (#17, D111).
+  // The venue sees the client's list read-only, without phones (#17, D111);
+  // so does a Super User on someone else's event (D128).
   const venueSide = isVenueSide(access?.role ?? null)
+  const privateView = access !== null && !seesPersonalDetails(access.role)
   // The layout has already loaded the event, so this read comes from the cache.
   const info = useEventAccessInfo(eventId)
   const guests = useGuests(eventId)
   const tables = useTables(eventId)
-  const unknown = useUnknownGuests(eventId, access !== null && !venueSide)
+  const unknown = useUnknownGuests(eventId, access !== null && !privateView)
   const rejected = useRejectedUnknownGuests(
     eventId,
-    access !== null && !venueSide,
+    access !== null && !privateView,
   )
   const [dialog, setDialog] = useState<'add' | 'import' | null>(null)
   const exportGuests = useGuestExport(eventId, info.data?.event.name ?? '')
   const exportSeating = useSeatingExport(eventId, info.data?.event.name ?? '')
   const tab = params.get('tab') === 'unknown' ? 'unknown' : 'guests'
-  const queries = venueSide
+  const queries = privateView
     ? [guests, tables]
     : [guests, tables, unknown, rejected]
   const failed = queries.find((query) => query.isError)
@@ -82,12 +84,12 @@ export function GuestsPage() {
     event !== undefined &&
     guests.data !== undefined &&
     tables.data !== undefined &&
-    (venueSide || (unknown.data !== undefined && rejected.data !== undefined))
+    (privateView || (unknown.data !== undefined && rejected.data !== undefined))
   const list = guests.data ?? []
   const onExport = (fileFormat: FileFormat, selection: readonly Guest[]) =>
     void exportGuests(fileFormat, selection)
 
-  const actions = venueSide ? (
+  const actions = privateView ? (
     <Menu
       label={t('venueGuests.seatingExport')}
       triggerClassName={styles.exportButton}
@@ -245,19 +247,31 @@ export function GuestsPage() {
         </Card>
       ) : (
         <div className={styles.stack}>
-          {venueSide ? (
+          {privateView ? (
             <>
-              <Notice title={t('venueGuests.noteTitle')}>
-                <p>
-                  {venue?.clientName
-                    ? t('venueGuests.noteBody', { client: venue.clientName })
-                    : t('venueGuests.noteBodyNoClient')}
-                </p>
-                <p className={styles.venueNoteMeta}>
-                  <EyeOff aria-hidden="true" />
-                  {t('venueGuests.phonesHidden', { venue: venue?.name ?? '' })}
-                </p>
-              </Notice>
+              {venueSide ? (
+                <Notice title={t('venueGuests.noteTitle')}>
+                  <p>
+                    {venue?.clientName
+                      ? t('venueGuests.noteBody', { client: venue.clientName })
+                      : t('venueGuests.noteBodyNoClient')}
+                  </p>
+                  <p className={styles.venueNoteMeta}>
+                    <EyeOff aria-hidden="true" />
+                    {t('venueGuests.phonesHidden', {
+                      venue: venue?.name ?? '',
+                    })}
+                  </p>
+                </Notice>
+              ) : (
+                <Notice title={t('superUserGuests.noteTitle')}>
+                  <p>{t('superUserGuests.noteBody')}</p>
+                  <p className={styles.venueNoteMeta}>
+                    <EyeOff aria-hidden="true" />
+                    {t('superUserGuests.phonesHidden')}
+                  </p>
+                </Notice>
+              )}
               <KpiGrid label={t('venueGuests.kpis.label')} dense>
                 {venueKpis.map(({ id, value, icon: Icon, tone, unit }) => (
                   <KpiCard

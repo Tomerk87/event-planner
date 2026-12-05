@@ -298,16 +298,45 @@ describe('simulated demo role', () => {
     )
   })
 
-  it('treats a Super User as Owner everywhere, still read-only on past events', async () => {
-    const services = create(superUserPersistence(NOW))
+  it('gives a Super User an Owner’s powers without personal details, and their own role where a member (D128)', async () => {
+    const services = create(
+      superUserPersistence(NOW, undefined, [EVENTS.viewer, EVENTS.past]),
+    )
 
-    expect((await services.events.get(EVENTS.viewer)).role).toBe('OWNER')
+    expect((await services.events.get(EVENTS.viewer)).role).toBe('SUPER_USER')
+    expect((await services.events.get(EVENTS.owner)).role).toBe('OWNER')
     expect(await codeOf(services.permissions.list(EVENTS.viewer))).toBe(
       'NO_ERROR',
     )
-    expect(await codeOf(services.guests.create(EVENTS.past, newGuest))).toBe(
-      'EVENT_READ_ONLY',
-    )
+    const guests = await services.guests.list(EVENTS.viewer)
+    expect(guests.length).toBeGreaterThan(0)
+    expect(guests.every((guest) => guest.phone === '')).toBe(true)
+    expect(
+      (await services.guests.list(EVENTS.owner)).some(
+        (guest) => guest.phone !== '',
+      ),
+    ).toBe(true)
+    for (const read of [
+      services.unknownGuests.list(EVENTS.viewer),
+      services.messages.listSends(EVENTS.viewer),
+      services.guests.create(EVENTS.viewer, newGuest),
+    ]) {
+      expect(await codeOf(read)).toBe('FORBIDDEN')
+    }
+    expect(
+      (await services.dashboard.get(EVENTS.viewer)).recentActivity.some(
+        (entry) => entry.kind === 'INVITATION_SENT',
+      ),
+    ).toBe(false)
+    expect(
+      await codeOf(
+        services.tables.create(EVENTS.past, {
+          number: 900,
+          capacity: 8,
+          shape: 'CIRCLE',
+        }),
+      ),
+    ).toBe('EVENT_READ_ONLY')
   })
 
   it('never gives access to an event the user is not a member of, except as a Super User', async () => {
@@ -332,7 +361,7 @@ describe('simulated demo role', () => {
     expect(await services.events.list()).toHaveLength(5)
 
     const superUser = create(superUserPersistence(NOW, state))
-    expect((await superUser.events.get(EVENTS.admin)).role).toBe('OWNER')
+    expect((await superUser.events.get(EVENTS.admin)).role).toBe('SUPER_USER')
     expect(await superUser.events.list()).toHaveLength(6)
   })
 
@@ -436,14 +465,15 @@ describe('role and action matrix', () => {
   const NO = 'FORBIDDEN'
   const ENDED = 'EVENT_READ_ONLY'
 
-  // Per action: the outcome for Viewer, Admin, Owner and Super User.
+  // Per action: the outcome for Viewer, Admin, Owner and Super User (not a
+  // member: an Owner's powers without personal details, D128).
   const expected = {
     upcoming: {
       'view guests': [OK, OK, OK, OK],
       'export data (read tables)': [OK, OK, OK, OK],
-      'add a guest': [NO, OK, OK, OK],
+      'add a guest': [NO, OK, OK, NO],
       'add a table': [NO, OK, OK, OK],
-      'save the message': [NO, OK, OK, OK],
+      'save the message': [NO, OK, OK, NO],
       'see permissions': [NO, OK, OK, OK],
       'invite a Viewer': [NO, OK, OK, OK],
       'invite an Owner': [NO, NO, OK, OK],
@@ -453,9 +483,9 @@ describe('role and action matrix', () => {
     past: {
       'view guests': [OK, OK, OK, OK],
       'export data (read tables)': [OK, OK, OK, OK],
-      'add a guest': [NO, ENDED, ENDED, ENDED],
+      'add a guest': [NO, ENDED, ENDED, NO],
       'add a table': [NO, ENDED, ENDED, ENDED],
-      'save the message': [NO, ENDED, ENDED, ENDED],
+      'save the message': [NO, ENDED, ENDED, NO],
       'see permissions': [NO, OK, OK, OK],
       'invite a Viewer': [NO, ENDED, OK, OK],
       'invite an Owner': [NO, ENDED, OK, OK],
@@ -515,7 +545,12 @@ describe('role and action matrix', () => {
             // Super User is a real account's flag, not a simulated role.
             const services =
               role === 'SUPER_USER'
-                ? create(superUserPersistence(NOW))
+                ? create(
+                    superUserPersistence(NOW, undefined, [
+                      EVENTS.owner,
+                      EVENTS.past,
+                    ]),
+                  )
                 : create()
             if (role !== 'SUPER_USER') {
               await services.demo?.setRole(role)

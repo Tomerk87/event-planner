@@ -14,6 +14,11 @@ import {
 export function superUserState(
   now: Date,
   state: DemoState = generateDemoState(now),
+  /**
+   * Events the Super User is not a member of, where they act as SUPER_USER
+   * (D128); on the others they keep their own role.
+   */
+  notMemberOf: readonly string[] = [],
 ): DemoState {
   return {
     ...state,
@@ -21,12 +26,23 @@ export function superUserState(
     users: state.users.map((user) =>
       user.id === state.currentUserId ? { ...user, isSuperUser: true } : user,
     ),
+    memberships: state.memberships.filter(
+      (membership) =>
+        !(
+          membership.userId === state.currentUserId &&
+          notMemberOf.includes(membership.eventId)
+        ),
+    ),
   }
 }
 
-export function superUserPersistence(now: Date, state?: DemoState) {
+export function superUserPersistence(
+  now: Date,
+  state?: DemoState,
+  notMemberOf: readonly string[] = [],
+) {
   return createMemoryPersistence<StoredDemo>({
     version: DATASET_VERSION,
-    state: superUserState(now, state),
+    state: superUserState(now, state, notMemberOf),
   })
 }

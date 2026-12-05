@@ -47,6 +47,7 @@ import type {
   VenueNotice,
   VenueEventStatus,
   VenueMemberInvitation,
+  VenueAccessRole,
   VenueMemberRole,
   VenueOrganization,
   VenueSpace,
@@ -586,7 +587,8 @@ export interface DemoTime {
 /** A venue the user belongs to, with their role in it (D112). */
 export interface VenueWorkspace {
   organization: VenueOrganization
-  role: VenueMemberRole
+  /** SUPER_USER on a venue a Super User only looks at (D128). */
+  role: VenueAccessRole
 }
 
 /** One event of a venue, as its My Events page shows it (D115). */

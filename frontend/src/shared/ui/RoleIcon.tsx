@@ -3,6 +3,7 @@ import {
   Eye,
   Pencil,
   Shield,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -17,6 +18,8 @@ const icons: Record<AnyEventRole, LucideIcon> = {
   CLIENT_LEAD: Crown,
   CLIENT_EDITOR: Pencil,
   CLIENT_VIEWER: Eye,
+  // The people who run Event Planner (D128).
+  SUPER_USER: ShieldCheck,
 }
 
 interface RoleIconProps {

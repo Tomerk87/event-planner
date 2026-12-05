@@ -419,8 +419,10 @@ describe('permissions', () => {
       expect(can(action, actor(role), active)).toBe(expected[role])
     })
 
-    it('is allowed for a Super User without a membership', () => {
-      expect(can(action, actor(null, true), active)).toBe(true)
+    it('is allowed for a Super User without a membership, unless it shows personal details (D128)', () => {
+      expect(can(action, actor(null, true), active)).toBe(
+        !['EDIT_GUESTS', 'SEND_MESSAGE'].includes(action),
+      )
     })
 
     it('is refused without a membership', () => {
@@ -431,7 +433,7 @@ describe('permissions', () => {
   })
 
   it.each(['EDIT_GUESTS', 'SEND_MESSAGE'] as const)(
-    'blocks %s on a past event for every role, including a Super User',
+    'blocks %s on a past event for every role',
     (action) => {
       expect(codeOf(() => assertCan(action, actor('OWNER'), past))).toBe(
         'EVENT_READ_ONLY',
@@ -439,11 +441,14 @@ describe('permissions', () => {
       expect(codeOf(() => assertCan(action, actor('ADMIN'), past))).toBe(
         'EVENT_READ_ONLY',
       )
-      expect(codeOf(() => assertCan(action, actor(null, true), past))).toBe(
-        'EVENT_READ_ONLY',
-      )
     },
   )
+
+  it('blocks a change on a past event for a Super User too', () => {
+    expect(
+      codeOf(() => assertCan('EDIT_TABLES', actor(null, true), past)),
+    ).toBe('EVENT_READ_ONLY')
+  })
 
   it('reports a Viewer of a past event as forbidden, not read-only', () => {
     expect(codeOf(() => assertCan('EDIT_GUESTS', actor('VIEWER'), past))).toBe(
@@ -458,8 +463,9 @@ describe('permissions', () => {
     },
   )
 
-  it('treats a Super User as an Owner whatever their membership', () => {
-    expect(effectiveRole(actor('VIEWER', true))).toBe('OWNER')
+  it('treats a Super User as SUPER_USER, or as their own role where a member (D128)', () => {
+    expect(effectiveRole(actor(null, true))).toBe('SUPER_USER')
+    expect(effectiveRole(actor('VIEWER', true))).toBe('VIEWER')
     expect(effectiveRole(actor(null))).toBeNull()
   })
 

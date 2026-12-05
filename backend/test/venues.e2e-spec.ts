@@ -466,6 +466,47 @@ describe('the venue workspace and team (Phase 35)', () => {
     ).toEqual([])
   })
 
+  it('lets a Super User see every venue, read-only (D128)', async () => {
+    const { owner, manager, org, other } = await venue()
+    const support = await person('Support Person')
+    await t.prisma.user.update({
+      where: { id: support.id },
+      data: { isSuperUser: true },
+    })
+    const listed = (await support.browser.get('/api/venues').expect(200))
+      .body as { organization: { id: string; name: string }; role: string }[]
+    expect(listed.map((w) => [w.organization.name, w.role])).toEqual([
+      ['Grand Garden Hall', 'SUPER_USER'],
+      ['Seaside Terrace', 'SUPER_USER'],
+    ])
+    expect(
+      (await support.browser.get(`/api/venues/${org}`).expect(200)).body.role,
+    ).toBe('SUPER_USER')
+    const team = await support.browser
+      .get(`/api/venues/${org}/team`)
+      .expect(200)
+    expect(team.body.members).toHaveLength(2)
+    await support.browser.get(`/api/venues/${other}/team`).expect(200)
+
+    // Looking only: every change is refused.
+    await support.browser.put(`/api/venues/${org}`).send(settings).expect(403)
+    await support.browser
+      .post(`/api/venues/${org}/team/invitations`)
+      .send({ email: 'x@example.com', role: 'VENUE_MANAGER' })
+      .expect(403)
+    await support.browser
+      .put(`/api/venues/${org}/team/members/${manager.id}`)
+      .send({ role: 'VENUE_OWNER' })
+      .expect(403)
+    await support.browser
+      .delete(`/api/venues/${org}/team/members/${owner.id}`)
+      .expect(403)
+    // An unknown venue is still not found.
+    await support.browser
+      .get('/api/venues/00000000-0000-4000-8000-000000000000')
+      .expect(404)
+  })
+
   it('changes roles and removes members as the Owner, never oneself', async () => {
     const { owner, manager, stranger, org } = await venue()
     const members = async () =>
