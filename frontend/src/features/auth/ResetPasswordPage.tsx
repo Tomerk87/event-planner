@@ -9,9 +9,10 @@ import {
 import { isDomainError } from '../../domain/errors.ts'
 import { describeError } from '../../shared/errorMessage.ts'
 import { Button } from '../../shared/ui/Button.tsx'
-import { TextField } from '../../shared/ui/Field.tsx'
+import { PasswordField } from '../../shared/ui/Field.tsx'
 import { Notice } from '../../shared/ui/Notice.tsx'
 import { AuthPage } from './AuthPage.tsx'
+import { passwordError } from './passwordError.ts'
 
 /** Where Sign In says the password was changed. */
 export interface SignInState {
@@ -29,7 +30,8 @@ export function ResetPasswordPage() {
   const token = params.get('token') ?? ''
   const { session, accountEmail, signOut } = useSession()
   const [password, setPassword] = useState('')
-  const [invalid, setInvalid] = useState(false)
+  // The refusal of the password, which says why (D126); null while none.
+  const [invalid, setInvalid] = useState<unknown>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
   const [isPending, setIsPending] = useState(false)
@@ -59,12 +61,12 @@ export function ResetPasswordPage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setInvalid(false)
+    setInvalid(null)
     setFailure(null)
     try {
       validateNewPassword(password)
-    } catch {
-      setInvalid(true)
+    } catch (error) {
+      setInvalid(error)
       return
     }
     setIsPending(true)
@@ -83,7 +85,7 @@ export function ResetPasswordPage() {
         if (isDomainError(error, 'LINK_EXPIRED')) {
           setExpired(true)
         } else if (isDomainError(error, 'VALIDATION')) {
-          setInvalid(true)
+          setInvalid(error)
         } else {
           setFailure(describeError(t, error))
         }
@@ -98,21 +100,16 @@ export function ResetPasswordPage() {
       onSubmit={handleSubmit}
       footer={footer}
     >
-      <TextField
+      <PasswordField
         label={t('auth.reset.field')}
-        type="password"
         autoComplete="new-password"
         required
         value={password}
         hint={t('auth.fields.passwordHint', { min: PASSWORD_MIN_LENGTH })}
-        error={
-          invalid
-            ? t('auth.errors.passwordLength', { min: PASSWORD_MIN_LENGTH })
-            : undefined
-        }
+        error={invalid === null ? undefined : passwordError(t, invalid)}
         onChange={(change) => {
           setPassword(change.target.value)
-          setInvalid(false)
+          setInvalid(null)
         }}
       />
       <Button type="submit" fullWidth loading={isPending}>

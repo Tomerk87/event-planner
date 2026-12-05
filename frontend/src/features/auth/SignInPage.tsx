@@ -7,7 +7,7 @@ import { isDomainError } from '../../domain/errors.ts'
 import { useServerFeatures } from '../../services/queries.ts'
 import { describeError } from '../../shared/errorMessage.ts'
 import { Button } from '../../shared/ui/Button.tsx'
-import { TextField } from '../../shared/ui/Field.tsx'
+import { PasswordField, TextField } from '../../shared/ui/Field.tsx'
 import { Notice } from '../../shared/ui/Notice.tsx'
 import { useEnterDemo } from '../landing/useEnterDemo.ts'
 import { AuthPage, DemoLink } from './AuthPage.tsx'
@@ -90,9 +90,8 @@ export function SignInPage() {
           setFieldError((current) => (current === 'email' ? null : current))
         }}
       />
-      <TextField
+      <PasswordField
         label={t('auth.fields.password')}
-        type="password"
         autoComplete="current-password"
         required
         value={password}

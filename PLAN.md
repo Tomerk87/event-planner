@@ -965,6 +965,14 @@ Added with the owner on 2026-12-04: from Phase 35 on, each phase also connects i
 - [x] The venue rules (`domain/venues.ts`) and their tests copied to the server, kept identical by `sameAsFrontend.test.ts`.
 - [x] `npm run create-venue` (brought forward from Phase 35): a venue with an existing account as its Owner, `--sample` for two spaces and a layout; and "Try venues with real accounts" in `README.md`.
 
+### Phase 34c — Password standard (1 day)
+
+Owner request, 2026-12-05 (D126).
+
+- [x] New passwords: at least 12 and at most 200 characters, any characters, no required mix; common and leaked ones, repetitions, straight runs and the person's own name or email name refused, on the pages and on the server (shared `domain/accounts.ts`, `domain/commonPasswords.ts`). Existing passwords keep signing in.
+- [x] Show password on every password field; the hint and each refusal in EN/HE/PT.
+- [x] Sign in with Google and two-factor sign-in recorded in `docs/FUTURE_FEATURES.md`.
+
 ### Phase 35 — Venue workspace and team (2 days)
 
 - [ ] Workspaces, venue settings, team (invite, change role, remove, resend, cancel), the team invitation email. Connect the switcher, Venue Settings and Team; switch on the `workspace` area on the API.
@@ -1979,5 +1987,10 @@ Next: Phase 35 — the venue workspace and team.
 2026-12-04 — Phase 34b (V2.2 backend) — Connecting groundwork, so each phase from 35 on connects its screens: `apiVenues.ts` for real accounts (`VITE_VENUES_ENABLED`), answering as a server without venues until each phase connects its operations; the venue contract (`venuesContract.ts`) with its first area (the workspace), passing on the demo and switched off on the API until Phase 35; the contract seed loads the demo's venues; the venue rules shared with the server; `npm run create-venue` with `--sample`; README "Try venues with real accounts".
 Validation: frontend lint, typecheck, format; unit tests 1760 passed (the venue contract on the demo, `apiVenues`, new tests of the venue rules' limits, objects and notices, shared with the server); `npm run test:api` 65 passed with the venues seeded before each test, the venue area skipped there; backend lint, typecheck, format; unit and integration tests 1163 passed with coverage 95.97 / 89.67 / 97.51 / 96.09, above every minimum; `npm run create-venue` checked by hand.
 Follow-ups/risks: the venue contract holds the workspace area only; each phase adds its own area from the demo's venue tests.
+Next: Phase 35 — the venue workspace and team.
+
+2026-12-05 — Phase 34c — Password standard (D126): 12 to 200 characters, no required mix, common and leaked passwords (NCSC list, 1,197 of 12+ characters), repetitions, straight runs and the person's name or email name refused, on the pages and the server from the shared rules; a reset checks the account's own name and leaves the link usable after a refusal. Show password on Sign Up, Sign In and Reset Password; texts in EN/HE/PT. Google sign-in and two-factor sign-in added to future features.
+Validation: frontend lint, typecheck; unit tests 1768 passed; backend unit tests and the integration tests passed (the reset refusals included); Playwright entry, email and real-account tests (desktop, phone, email) 53 passed locally.
+Follow-ups/risks: the tests now find the password field by `/^Password/`, since "Show password" is also labelled.
 Next: Phase 35 — the venue workspace and team.
 ```

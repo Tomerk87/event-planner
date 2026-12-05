@@ -6,12 +6,18 @@ import { PASSWORD_MIN_LENGTH, validateSignUp } from '../../domain/accounts.ts'
 import { isDomainError } from '../../domain/errors.ts'
 import { describeError } from '../../shared/errorMessage.ts'
 import { Button } from '../../shared/ui/Button.tsx'
-import { TextField } from '../../shared/ui/Field.tsx'
+import { PasswordField, TextField } from '../../shared/ui/Field.tsx'
 import { useEnterDemo } from '../landing/useEnterDemo.ts'
 import { AuthPage, DemoLink } from './AuthPage.tsx'
+import { passwordError } from './passwordError.ts'
 
 type Field = 'name' | 'email' | 'password'
-type FieldError = { field: Field; reason: 'invalid' | 'taken' }
+type FieldError = {
+  field: Field
+  reason: 'invalid' | 'taken'
+  /** The refusal itself, which says why a password was refused (D126). */
+  error?: unknown
+}
 
 export function SignUpPage() {
   const { t } = useTranslation()
@@ -34,7 +40,7 @@ export function SignUpPage() {
       ? error.details.field
       : null
     if (field === 'name' || field === 'email' || field === 'password') {
-      setFieldError({ field, reason: 'invalid' })
+      setFieldError({ field, reason: 'invalid', error })
     } else if (isDomainError(error, 'EMAIL_TAKEN')) {
       setFieldError({ field: 'email', reason: 'taken' })
     } else {
@@ -74,7 +80,7 @@ export function SignUpPage() {
     }
     return field === 'name'
       ? t('auth.errors.name')
-      : t('auth.errors.passwordLength', { min: PASSWORD_MIN_LENGTH })
+      : passwordError(t, fieldError.error)
   }
 
   return (
@@ -117,9 +123,8 @@ export function SignUpPage() {
           clearError('email')
         }}
       />
-      <TextField
+      <PasswordField
         label={t('auth.fields.password')}
-        type="password"
         autoComplete="new-password"
         required
         value={password}

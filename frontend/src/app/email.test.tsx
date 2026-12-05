@@ -36,7 +36,7 @@ async function setUp(
     await backend.auth.signUp({
       name: 'Riley Stone',
       email: 'riley@example.com',
-      password: 'long-enough',
+      password: 'long-enough-pass',
     })
   }
   if (options.superUser) {
@@ -121,13 +121,13 @@ describe('forgot and reset password', () => {
       level: 1,
       name: 'Choose a new password',
     })
-    fill(/New password/, 'short')
+    fill(/^New password/, 'short')
     fireEvent.click(screen.getByRole('button', { name: 'Save Password' }))
     expect(
-      await screen.findByText('Use at least 8 characters.'),
+      await screen.findByText('Use at least 12 characters.'),
     ).toBeInTheDocument()
 
-    fill(/New password/, 'battery-staple')
+    fill(/^New password/, 'battery-staple')
     fireEvent.click(screen.getByRole('button', { name: 'Save Password' }))
 
     expect(
@@ -143,8 +143,8 @@ describe('forgot and reset password', () => {
     const { backend } = await setUp({ email: emailOn() })
     renderApp('/reset-password?token=old', undefined, { backend })
 
-    await screen.findByLabelText(/New password/)
-    fill(/New password/, 'battery-staple')
+    await screen.findByLabelText(/^New password/)
+    fill(/^New password/, 'battery-staple')
     fireEvent.click(screen.getByRole('button', { name: 'Save Password' }))
 
     expect(

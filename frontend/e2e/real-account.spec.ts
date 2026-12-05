@@ -27,7 +27,7 @@ async function signUp(page: Page, email: string) {
   await page.goto('/signup')
   await page.getByLabel(/Full name/).fill('Riley Stone')
   await page.getByLabel(/Email/).fill(email)
-  await page.getByLabel(/Password/).fill(TEST_PASSWORD)
+  await page.getByLabel(/^Password/).fill(TEST_PASSWORD)
   await page.getByRole('button', { name: 'Sign Up' }).click()
   await expect(page).toHaveURL(/\/events$/)
 }

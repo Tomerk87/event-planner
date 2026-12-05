@@ -61,7 +61,7 @@ async function signUp(page: Page, name: string, email: string) {
   await page.goto('/signup')
   await page.getByLabel(/Full name/).fill(name)
   await page.getByLabel(/Email/).fill(email)
-  await page.getByLabel(/Password/).fill(TEST_PASSWORD)
+  await page.getByLabel(/^Password/).fill(TEST_PASSWORD)
   await page.getByRole('button', { name: 'Sign Up' }).click()
   await expect(page).toHaveURL(/\/events$/)
 }
@@ -146,7 +146,7 @@ test('an invitation is emailed, and gives access only once the email is verified
   await guest.page.goto(accept)
   await expect(guest.page.getByLabel(/Email/)).toHaveValue(invited)
   await guest.page.getByLabel(/Full name/).fill('Ada Admin')
-  await guest.page.getByLabel(/Password/).fill(TEST_PASSWORD)
+  await guest.page.getByLabel(/^Password/).fill(TEST_PASSWORD)
   await guest.page.getByRole('button', { name: 'Sign Up' }).click()
   await expect(guest.page).toHaveURL(/\/events$/)
   await expect(guest.page.getByText('No events yet')).toBeVisible()
@@ -175,7 +175,7 @@ test('a forgotten password is reset from the emailed link, ending every session'
 
   const { text } = await emailTo(other.page, email, /Reset your/)
   await other.page.goto(linkIn(text, '/reset-password'))
-  await other.page.getByLabel(/New password/).fill('a-brand-new-password')
+  await other.page.getByLabel(/^New password/).fill('a-brand-new-password')
   await other.page.getByRole('button', { name: 'Save Password' }).click()
   await expect(
     other.page.getByText(
@@ -183,7 +183,7 @@ test('a forgotten password is reset from the emailed link, ending every session'
     ),
   ).toBeVisible()
   await other.page.getByLabel(/Email/).fill(email)
-  await other.page.getByLabel(/Password/).fill('a-brand-new-password')
+  await other.page.getByLabel(/^Password/).fill('a-brand-new-password')
   await other.page.getByRole('button', { name: 'Sign In' }).click()
   await expect(other.page).toHaveURL(/\/events$/)
   await other.close()

@@ -26,10 +26,10 @@ function fill(label: RegExp | string, value: string) {
   change(screen.getByLabelText(label), { target: { value } })
 }
 
-function signUpAs(name: string, email: string, password = 'long-enough') {
+function signUpAs(name: string, email: string, password = 'long-enough-pass') {
   fill(/Full name/, name)
   fill(/Email/, email)
-  fill(/Password/, password)
+  fill(/^Password/, password)
   fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }))
 }
 
@@ -226,7 +226,7 @@ describe('sign up, log out and sign in', () => {
     const session = await backend.auth.signUp({
       name: 'Riley Stone',
       email: 'riley@example.com',
-      password: 'long-enough',
+      password: 'long-enough-pass',
     })
     await backend.servicesFor(session).events.create({
       name: 'Housewarming',
@@ -254,7 +254,7 @@ describe('sign up, log out and sign in', () => {
     )
     await screen.findByRole('heading', { level: 1, name: 'Sign in' })
     fill(/Email/, 'Riley@Example.com')
-    fill(/Password/, 'whatever')
+    fill(/^Password/, 'whatever')
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }))
 
     expect(
@@ -291,7 +291,7 @@ describe('sign up, log out and sign in', () => {
     await backend.auth.signUp({
       name: 'Riley Stone',
       email: 'riley@example.com',
-      password: 'long-enough',
+      password: 'long-enough-pass',
     })
     const { router } = renderApp('/events', undefined, { backend })
     await screen.findByText('No events yet')
@@ -337,7 +337,7 @@ describe('sign up, log out and sign in', () => {
     await backend.auth.signUp({
       name: 'Dana',
       email: 'dana@example.com',
-      password: 'long-enough',
+      password: 'long-enough-pass',
     })
     await backend.auth.signOut()
     renderSignedOut('/signup', backend)
@@ -349,15 +349,27 @@ describe('sign up, log out and sign in', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }))
     expect(screen.getByText('Enter your name.')).toBeInTheDocument()
 
-    signUpAs('Riley', 'riley', 'long-enough')
+    signUpAs('Riley', 'riley', 'long-enough-pass')
     expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument()
 
     signUpAs('Riley', 'riley@example.com', 'short')
-    expect(screen.getByText('Use at least 8 characters.')).toBeInTheDocument()
-    expect(screen.getByLabelText(/Password/)).toHaveAttribute(
+    expect(screen.getByText('Use at least 12 characters.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute(
       'aria-invalid',
       'true',
     )
+
+    // Common, easily guessed or personal passwords are refused (D126).
+    signUpAs('Riley', 'riley@example.com', 'qwerty123456')
+    expect(
+      screen.getByText(
+        'This password is too common or easy to guess. Try a few unrelated words.',
+      ),
+    ).toBeInTheDocument()
+    signUpAs('Riley Stone', 'riley.stone@example.com', 'riley.stone2026')
+    expect(
+      screen.getByText('Don’t use your name or email in your password.'),
+    ).toBeInTheDocument()
 
     signUpAs('Dana Again', 'DANA@example.com')
     expect(
@@ -366,6 +378,29 @@ describe('sign up, log out and sign in', () => {
       ),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign Up' })).toBeEnabled()
+  })
+
+  it('shows the password on request, and hides it again (D126)', async () => {
+    renderSignedOut('/signup')
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Create your account',
+    })
+    const field = screen.getByLabelText(/^Password/)
+    const show = screen.getByRole('button', { name: 'Show password' })
+    expect(field).toHaveAttribute('type', 'password')
+    expect(show).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(show)
+    expect(field).toHaveAttribute('type', 'text')
+    expect(show).toHaveAttribute('aria-pressed', 'true')
+    expect(show).toHaveAttribute('title', 'Hide password')
+    fireEvent.click(show)
+    expect(field).toHaveAttribute('type', 'password')
+    expect(
+      screen.getByText(
+        'At least 12 characters. A few unrelated words make a strong password that is easy to remember.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('refuses to sign in an unknown email without saying whether it exists, and explains missing details', async () => {
@@ -379,7 +414,7 @@ describe('sign up, log out and sign in', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }))
     expect(screen.getByText('Enter your password.')).toBeInTheDocument()
 
-    fill(/Password/, 'whatever')
+    fill(/^Password/, 'whatever')
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
