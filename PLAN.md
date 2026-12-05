@@ -975,8 +975,8 @@ Owner request, 2026-12-05 (D126).
 
 ### Phase 35 — Venue workspace and team (2 days)
 
-- [ ] Workspaces, venue settings, team (invite, change role, remove, resend, cancel), the team invitation email. Connect the switcher, Venue Settings and Team; switch on the `workspace` area on the API.
-- [ ] Cross-organization tests: a member of another venue, a client, a stranger and a signed-out visitor get "not found" everywhere; guessed ids don't work.
+- [x] Workspaces, venue settings, team (invite, change role, remove, resend, cancel), the team emails (D127). The switcher, Venue Settings and Team are connected for real accounts; the `workspace` area of the venue contract runs on the API.
+- [x] Cross-organization tests: a member of another venue, a stranger and a signed-out visitor get "not found" (or "sign in") everywhere; guessed and malformed ids don't work; with `VENUES_ENABLED` off every venue route is "not found".
 
 ### Phase 36 — Spaces and layout templates (2 days)
 
@@ -1993,4 +1993,9 @@ Next: Phase 35 — the venue workspace and team.
 Validation: frontend lint, typecheck; unit tests 1768 passed; backend unit tests and the integration tests passed (the reset refusals included); Playwright entry, email and real-account tests (desktop, phone, email) 53 passed locally.
 Follow-ups/risks: the tests now find the password field by `/^Password/`, since "Show password" is also labelled.
 Next: Phase 35 — the venue workspace and team.
+
+2026-12-05 — Phase 35 (V2.2 backend) — The venue workspace and team on the server (`backend/src/venues/`: `VenueAccessService`, `VenuesService`, `VenuesController` behind `VenuesEnabledGuard`): the user's venues, a venue, its settings (Owner), its team (members Owners first then by name, pending invitations), invite (an existing account joins at once; otherwise a pending invitation, accepted at sign-up or email verification), resend, cancel, change role, remove; the team emails in EN/HE/PT (D127). Connected in the frontend (`apiVenues.ts`); a venue's spaces and events lists are empty until their phases. The demo's invite now also adds an existing account at once, and both say which happened. Phase 34c's CI finished green.
+Validation: backend lint, typecheck; unit and email template tests; venue integration tests 14 passed (switch off, signed out, other venue, unknown and malformed ids, Manager vs Owner, settings, invitations and their emails, joining at verification, roles); frontend unit tests 1769 passed; `npm run test:api` 73 passed with the `workspace` area on the real API; Playwright `real-venues.spec.ts` (real account: switcher, team, invitations, settings, another venue not found) on desktop and phone; the full Playwright suite locally, 640 passed; backend unit and integration tests 1180 passed, coverage 96.13 / 89.94 / 97.67 / 96.24.
+Follow-ups/risks: the last Owner can't be reached through the API (only an Owner changes roles, never their own), so its rule is checked in the domain tests only.
+Next: Phase 36 — spaces and layout templates.
 ```

@@ -54,6 +54,8 @@ export async function setup(): Promise<void> {
       AUTH_ATTEMPTS_PER_MINUTE: '100000',
       RSVP_LIMIT_PER_IP: '100000',
       RSVP_LIMIT_PER_PHONE: '100000',
+      // Venues on (V2.2): the venue contract runs on the areas built.
+      VENUES_ENABLED: 'true',
     },
   })
   await waitForHealth()

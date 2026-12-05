@@ -1922,9 +1922,11 @@
       "role": "Função",
       "send": "Enviar Convite",
       "sent": "Convite enviado para {{email}}.",
-      "demoNote": "A demonstração não envia e-mail; o convite fica pendente.",
+      "demoNote": "A demonstração não envia e-mails: quem tem conta entra na hora, os demais ficam pendentes.",
       "alreadyMember": "Esta pessoa já está na equipe do local.",
-      "alreadyInvited": "Este e-mail já foi convidado para a equipe."
+      "alreadyInvited": "Este e-mail já foi convidado para a equipe.",
+      "joined": "{{email}} entrou na equipe.",
+      "note": "Quem tem conta entra na hora. Os demais recebem um e-mail para criar uma com este endereço."
     },
     "roleDialog": {
       "title": "Mudar Função",

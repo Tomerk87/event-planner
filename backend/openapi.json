@@ -2541,6 +2541,352 @@
           "notifications"
         ]
       }
+    },
+    "/api/venues": {
+      "get": {
+        "operationId": "VenuesController_listWorkspaces",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "summary": "The venues the user belongs to, by name.",
+        "tags": [
+          "venues"
+        ]
+      }
+    },
+    "/api/venues/{organizationId}": {
+      "get": {
+        "operationId": "VenuesController_getWorkspace",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "tags": [
+          "venues"
+        ]
+      },
+      "put": {
+        "operationId": "VenuesController_updateOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "summary": "Venue Settings (D117); the Owner only.",
+        "tags": [
+          "venues"
+        ]
+      }
+    },
+    "/api/venues/{organizationId}/team": {
+      "get": {
+        "operationId": "VenuesController_getTeam",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "tags": [
+          "venues"
+        ]
+      }
+    },
+    "/api/venues/{organizationId}/team/invitations": {
+      "post": {
+        "operationId": "VenuesController_inviteMember",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "summary": "A member at once for an existing account, a pending invitation otherwise.",
+        "tags": [
+          "venues"
+        ]
+      }
+    },
+    "/api/venues/{organizationId}/team/invitations/resend": {
+      "post": {
+        "operationId": "VenuesController_resendMemberInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "tags": [
+          "venues"
+        ]
+      }
+    },
+    "/api/venues/{organizationId}/team/invitations/cancel": {
+      "post": {
+        "operationId": "VenuesController_cancelMemberInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "tags": [
+          "venues"
+        ]
+      }
+    },
+    "/api/venues/{organizationId}/team/members/{userId}": {
+      "put": {
+        "operationId": "VenuesController_changeMemberRole",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "tags": [
+          "venues"
+        ]
+      },
+      "delete": {
+        "operationId": "VenuesController_removeMember",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "ep_session": []
+          }
+        ],
+        "tags": [
+          "venues"
+        ]
+      }
     }
   },
   "info": {
@@ -2643,11 +2989,16 @@
                 "$ref": "#/components/schemas/LimitsDto"
               }
             ]
+          },
+          "venues": {
+            "type": "boolean",
+            "description": "Whether this server offers venues (V2.2, `VENUES_ENABLED`)."
           }
         },
         "required": [
           "email",
-          "limits"
+          "limits",
+          "venues"
         ]
       },
       "VersionDto": {
@@ -3177,22 +3528,13 @@
       "InviteResultDto": {
         "type": "object",
         "properties": {
-          "kind": {
-            "enum": [
-              "member",
-              "invitation"
-            ],
-            "type": "string"
-          },
-          "member": {
-            "$ref": "#/components/schemas/MemberDto"
-          },
-          "invitation": {
-            "$ref": "#/components/schemas/InvitationDto"
+          "joined": {
+            "type": "boolean",
+            "description": "True when an existing account joined at once; false for an invitation."
           }
         },
         "required": [
-          "kind"
+          "joined"
         ]
       },
       "RoleDto": {
@@ -4675,6 +5017,239 @@
             "description": "The notice to mark read; every notice when left out."
           }
         }
+      },
+      "OrganizationDto": {
+        "type": "object",
+        "properties": {
+          "defaultLanguage": {
+            "enum": [
+              "en",
+              "he",
+              "pt"
+            ],
+            "type": "string"
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "defaultLanguage",
+          "contactEmail",
+          "contactPhone",
+          "id",
+          "name"
+        ]
+      },
+      "WorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "enum": [
+              "VENUE_OWNER",
+              "VENUE_MANAGER"
+            ],
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/OrganizationDto"
+          }
+        },
+        "required": [
+          "role",
+          "organization"
+        ]
+      },
+      "OrganizationInputDto": {
+        "type": "object",
+        "properties": {
+          "defaultLanguage": {
+            "enum": [
+              "en",
+              "he",
+              "pt"
+            ],
+            "type": "string"
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 254
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "defaultLanguage",
+          "contactEmail",
+          "contactPhone",
+          "name"
+        ]
+      },
+      "TeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "enum": [
+              "VENUE_OWNER",
+              "VENUE_MANAGER"
+            ],
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "nullable": true
+          },
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "isYou": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "role",
+          "since",
+          "userId",
+          "name",
+          "email",
+          "isYou"
+        ]
+      },
+      "TeamInvitationDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "enum": [
+              "VENUE_OWNER",
+              "VENUE_MANAGER"
+            ],
+            "type": "string"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "sentAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "organizationId",
+          "email",
+          "sentAt"
+        ]
+      },
+      "TeamDto": {
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberDto"
+            }
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamInvitationDto"
+            }
+          }
+        },
+        "required": [
+          "members",
+          "invitations"
+        ]
+      },
+      "InviteMemberDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "enum": [
+              "en",
+              "he",
+              "pt"
+            ],
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "VENUE_OWNER",
+              "VENUE_MANAGER"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "role",
+          "email"
+        ]
+      },
+      "InvitationEmailDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "enum": [
+              "en",
+              "he",
+              "pt"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "MemberRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "enum": [
+              "VENUE_OWNER",
+              "VENUE_MANAGER"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ]
       }
     }
   }

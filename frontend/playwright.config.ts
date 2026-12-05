@@ -90,6 +90,9 @@ export default defineConfig({
         AUTH_ATTEMPTS_PER_MINUTE: '100000',
         RSVP_LIMIT_PER_IP: '100000',
         RSVP_LIMIT_PER_PHONE: '100000',
+        // Venues on the server (V2.2): only the venues-* projects' frontend
+        // (VITE_VENUES_ENABLED) uses them; the others prove nothing changes.
+        VENUES_ENABLED: 'true',
       },
     },
     {

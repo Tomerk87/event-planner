@@ -1,6 +1,15 @@
-import { DomainError } from '../../domain/errors.ts'
-import type { ServerFeatures, VenuesService } from '../contracts/index.ts'
+import { DomainError, isDomainError } from '../../domain/errors.ts'
+import type { Language } from '../../i18n/languages.ts'
+import type { VenueOrganization } from '../../domain/venues.ts'
+import type {
+  ServerFeatures,
+  VenueTeam,
+  VenueWorkspace,
+  VenuesService,
+} from '../contracts/index.ts'
 import type { Http } from './http.ts'
+
+const at = (id: string) => encodeURIComponent(id)
 
 /**
  * Venues for real accounts (V2.2), on with `VITE_VENUES_ENABLED`. Each backend
@@ -15,7 +24,12 @@ import type { Http } from './http.ts'
  * is not built. The server says whether it has venues on
  * (`/api/system/features`, `VENUES_ENABLED`).
  */
-export function createApiVenues(http: Http): VenuesService {
+export function createApiVenues(
+  http: Http,
+  /** The interface language, for the emails a request sends (D88). */
+  language: () => Language = () => 'en',
+): VenuesService {
+  const venue = (organizationId: string) => `/venues/${at(organizationId)}`
   let serverVenues: Promise<boolean> | null = null
   /** Asked once; asked again after a failed answer. */
   function serverHasVenues(): Promise<boolean> {
@@ -38,18 +52,51 @@ export function createApiVenues(http: Http): VenuesService {
   }
 
   return {
-    // Phase 35: the workspace, its settings and team.
-    listWorkspaces: async () => [],
-    getWorkspace: pending(35),
-    updateOrganization: pending(35),
-    getTeam: pending(35),
-    inviteMember: pending(35),
-    changeMemberRole: pending(35),
-    removeMember: pending(35),
-    resendMemberInvitation: pending(35),
-    cancelMemberInvitation: pending(35),
-    // Phase 36: spaces and layout templates.
-    listSpaces: pending(36),
+    // Phase 35: the workspace, its settings and team. A server with venues
+    // off answers "not found": no venues, so the app looks as before.
+    listWorkspaces: async () => {
+      try {
+        return await http.get<VenueWorkspace[]>('/venues')
+      } catch (error) {
+        if (isDomainError(error, 'NOT_FOUND')) {
+          return []
+        }
+        throw error
+      }
+    },
+    getWorkspace: (organizationId) =>
+      http.get<VenueWorkspace>(venue(organizationId)),
+    updateOrganization: (organizationId, input) =>
+      http.put<VenueOrganization>(venue(organizationId), input),
+    getTeam: (organizationId) =>
+      http.get<VenueTeam>(`${venue(organizationId)}/team`),
+    inviteMember: (organizationId, input) =>
+      http.post<{ joined: boolean }>(
+        `${venue(organizationId)}/team/invitations`,
+        {
+          email: input.email,
+          role: input.role,
+          language: language(),
+        },
+      ),
+    changeMemberRole: (organizationId, userId, role) =>
+      http.put<void>(`${venue(organizationId)}/team/members/${at(userId)}`, {
+        role,
+      }),
+    removeMember: (organizationId, userId) =>
+      http.delete(`${venue(organizationId)}/team/members/${at(userId)}`),
+    resendMemberInvitation: (organizationId, email) =>
+      http.post<void>(`${venue(organizationId)}/team/invitations/resend`, {
+        email,
+        language: language(),
+      }),
+    cancelMemberInvitation: (organizationId, email) =>
+      http.post<void>(`${venue(organizationId)}/team/invitations/cancel`, {
+        email,
+      }),
+    // Phase 36: spaces and layout templates. The list is empty until then,
+    // so a venue's pages open; anything else says "not available yet".
+    listSpaces: async () => [],
     getSpace: pending(36),
     createSpace: pending(36),
     updateSpace: pending(36),
@@ -63,8 +110,8 @@ export function createApiVenues(http: Http): VenuesService {
     addTemplateTable: pending(36),
     updateTemplateTable: pending(36),
     removeTemplateTable: pending(36),
-    // Phase 37: the venue's events.
-    listEvents: pending(37),
+    // Phase 37: the venue's events; the list is empty until then.
+    listEvents: async () => [],
     createEvent: pending(37),
     // Phase 38: the client invitation.
     getEventPeople: pending(38),

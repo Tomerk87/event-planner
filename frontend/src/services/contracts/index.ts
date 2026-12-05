@@ -872,10 +872,14 @@ export interface VenuesService {
   /** Members and pending invitations; every member can see them. */
   getTeam(organizationId: Id): Promise<VenueTeam>
   /** Invites someone by email (the Owner only). */
+  /**
+   * Adds someone to the team: `joined` when an existing account joined at
+   * once, otherwise a pending invitation was sent (D90, Phase 35).
+   */
   inviteMember(
     organizationId: Id,
     input: { email: string; role: VenueMemberRole },
-  ): Promise<void>
+  ): Promise<{ joined: boolean }>
   changeMemberRole(
     organizationId: Id,
     userId: Id,

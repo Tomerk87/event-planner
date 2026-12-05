@@ -20,6 +20,7 @@ import { PrismaService } from '../prisma/prisma.service.ts'
 import { toUser } from '../prisma/mappers.ts'
 import { notify } from '../notifications/notify.ts'
 import { hashSessionToken, newSessionToken } from './session-token.ts'
+import { VenuesService } from '../venues/venues.service.ts'
 
 export interface StartedSession {
   user: User
@@ -300,6 +301,8 @@ export class AuthService {
     userId: string,
     email: string,
   ): Promise<void> {
+    // Venue team invitations to this address become membership too (V2.2).
+    await VenuesService.acceptInvitations(tx, userId, email)
     const invitations = await tx.eventInvitation.findMany({
       where: { email },
       include: { event: { select: { id: true, name: true } } },

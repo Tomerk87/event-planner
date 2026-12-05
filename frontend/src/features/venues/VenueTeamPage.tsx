@@ -44,6 +44,7 @@ import {
   useResendMemberInvitation,
 } from './venueMutations.ts'
 import { useVenueTeam, useVenueWorkspace } from './venueQueries.ts'
+import { useSession } from '../../app/session/sessionContext.ts'
 
 type Row =
   | { kind: 'member'; member: VenueMemberSummary }
@@ -67,6 +68,7 @@ function InviteDialog({
   const { t } = useTranslation()
   const { showToast } = useToast()
   const invite = useInviteMember(organizationId)
+  const inDemo = useSession().session?.workspace === 'demo'
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<VenueMemberRole>('VENUE_MANAGER')
   const [error, setError] = useState<string | null>(null)
@@ -76,10 +78,15 @@ function InviteDialog({
     invite.mutate(
       { email, role },
       {
-        onSuccess: () => {
+        onSuccess: ({ joined }) => {
           showToast({
             tone: 'success',
-            message: t('venueTeam.inviteDialog.sent', { email: email.trim() }),
+            message: t(
+              joined
+                ? 'venueTeam.inviteDialog.joined'
+                : 'venueTeam.inviteDialog.sent',
+              { email: email.trim() },
+            ),
           })
           onClose()
         },
@@ -122,7 +129,13 @@ function InviteDialog({
             </option>
           ))}
         </SelectField>
-        <p className={styles.note}>{t('venueTeam.inviteDialog.demoNote')}</p>
+        <p className={styles.note}>
+          {t(
+            inDemo
+              ? 'venueTeam.inviteDialog.demoNote'
+              : 'venueTeam.inviteDialog.note',
+          )}
+        </p>
         <div className={styles.actions}>
           <Button variant="ghost" onClick={onClose}>
             {t('common.cancel')}

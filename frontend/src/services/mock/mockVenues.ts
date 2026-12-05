@@ -1104,7 +1104,27 @@ export function createMockVenues(
         if (invitationsOf(organizationId).some((i) => i.email === email)) {
           throw new DomainError('ALREADY_INVITED')
         }
-        // The demo sends no email; the invitation waits as "pending".
+        // An existing account joins at once, as on the server (and as for
+        // an event, D90); any other address waits as "pending". The demo
+        // sends no email.
+        const account = data.users.find(
+          (user) => normalizeEmail(user.email) === email,
+        )
+        if (account) {
+          context.commit({
+            ...data,
+            venueMembers: [
+              ...data.venueMembers,
+              {
+                organizationId,
+                userId: account.id,
+                role: input.role,
+                since: now().toISOString(),
+              },
+            ],
+          })
+          return { joined: true }
+        }
         context.commit({
           ...data,
           venueMemberInvitations: [
@@ -1117,6 +1137,7 @@ export function createMockVenues(
             },
           ],
         })
+        return { joined: false }
       }),
 
     changeMemberRole: (organizationId, userId, role) =>

@@ -12,9 +12,10 @@ const PEOPLE = { owner: 'usr-1', manager: 'usr-v1', outsider: 'usr-c1' }
 describeVenuesContract(
   'mock provider',
   async () => {
+    const state = generateDemoState(NOW)
     const persistence = createMemoryPersistence<StoredDemo>({
       version: DATASET_VERSION,
-      state: generateDemoState(NOW),
+      state,
     })
     return {
       as: async (person) =>
@@ -25,6 +26,8 @@ describeVenuesContract(
           actingUserId: PEOPLE[person],
         }).venues!,
       id: (demoId) => demoId,
+      emailOf: (person) =>
+        state.users.find((user) => user.id === PEOPLE[person])!.email,
     }
   },
   ['workspace'],
