@@ -447,8 +447,10 @@ describe('WhatsApp Messages', () => {
     )
     await router.navigate(`/events/${MAIN}/messages`)
     await screen.findByRole('heading', { name: 'Message Template' })
-    // Typing before the page has loaded again would be lost.
+    // Typing before the page has loaded again would be lost: the preview
+    // and the editor load separately, so wait for both.
     await preview()
+    await screen.findByRole('textbox', { name: /^Message/ })
 
     type('Unsaved')
     fireEvent.click(screen.getByRole('link', { name: 'Guests' }))
