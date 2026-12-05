@@ -35,6 +35,12 @@ export const VENUE_MEMBER_ROLES = [
   'VENUE_MANAGER',
 ] as const satisfies readonly VenueMemberRole[]
 
+/**
+ * How someone reaches a venue: as a member, or as a Super User, who may look
+ * at every venue but change nothing (D128).
+ */
+export type VenueAccessRole = VenueMemberRole | 'SUPER_USER'
+
 export type VenueLanguage = 'en' | 'he' | 'pt'
 
 export interface VenueOrganization {
@@ -201,13 +207,19 @@ const MANAGER_ACTIONS: ReadonlySet<VenueAction> = new Set([
   'MANAGE_EVENTS',
 ])
 
-/** The Owner may do everything; a Manager all but the team and settings. */
+/**
+ * The Owner may do everything; a Manager all but the team and settings; a
+ * Super User only look (D128).
+ */
 export function venueCan(
-  role: VenueMemberRole | null,
+  role: VenueAccessRole | null,
   action: VenueAction,
 ): boolean {
   if (role === 'VENUE_OWNER') {
     return true
+  }
+  if (role === 'SUPER_USER') {
+    return action === 'VIEW_VENUE'
   }
   return role === 'VENUE_MANAGER' && MANAGER_ACTIONS.has(action)
 }
@@ -507,7 +519,7 @@ export function validateOrganizationInput(
  * changes or removes themselves, and a venue always keeps an Owner.
  */
 export function assertCanChangeVenueMember(
-  actor: { userId: Id; role: VenueMemberRole | null },
+  actor: { userId: Id; role: VenueAccessRole | null },
   members: readonly Pick<VenueMember, 'userId' | 'role'>[],
   change: { userId: Id; newRole: VenueMemberRole | null },
 ): void {

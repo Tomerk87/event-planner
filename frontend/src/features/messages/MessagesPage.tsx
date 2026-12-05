@@ -1,4 +1,5 @@
 import {
+  Lock,
   ArrowLeft,
   ArrowRight,
   Bold,
@@ -73,6 +74,7 @@ import {
 import styles from './Messages.module.css'
 import { MessageText } from './MessageText.tsx'
 import { SendMessageDialog } from './SendMessageDialog.tsx'
+import { seesPersonalDetails } from '../../domain/roles.ts'
 
 const SENT_PAGE_SIZE = 10
 const EMOJIS = [
@@ -745,7 +747,28 @@ function Messages({ eventId, saved }: { eventId: string; saved: string }) {
 export function MessagesPage() {
   const { t } = useTranslation()
   const { eventId = '' } = useParams()
-  const template = useMessageTemplate(eventId)
+  const access = useEventAccess()
+  // Who was sent what is personal: not for a Super User or the venue (D128).
+  const mayOpen = access === null || seesPersonalDetails(access.role)
+  const template = useMessageTemplate(eventId, mayOpen)
+
+  if (!mayOpen) {
+    return (
+      <>
+        <PageHeader
+          title={t('pages.messages')}
+          subtitle={t('messages.subtitle')}
+        />
+        <Card>
+          <EmptyState
+            icon={<Lock />}
+            title={t('messages.noAccess.title')}
+            description={t('messages.noAccess.body')}
+          />
+        </Card>
+      </>
+    )
+  }
 
   if (!template.data) {
     return (

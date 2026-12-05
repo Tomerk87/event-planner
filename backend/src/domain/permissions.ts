@@ -1,7 +1,7 @@
 import { DomainError } from './errors.ts'
 import type { EventInput } from './events.ts'
 import type { EventMembership, Id } from './models.ts'
-import type { AnyEventRole, EventRole } from './roles.ts'
+import type { AnyEventRole, EventRole, SystemEventRole } from './roles.ts'
 
 /**
  * What a user does in an event. Each change to the event is its own action, so
@@ -44,9 +44,14 @@ export interface Actor {
   role: EventRole | null
 }
 
-/** A Super User has Owner-equivalent capability on every event. */
-export function effectiveRole(actor: Actor): EventRole | null {
-  return actor.isSuperUser ? 'OWNER' : actor.role
+/**
+ * The role an actor acts with: their own membership, or, for a Super User
+ * on an event they're not a member of, SUPER_USER (D128).
+ */
+export function effectiveRole(
+  actor: Actor,
+): EventRole | SystemEventRole | null {
+  return actor.role ?? (actor.isSuperUser ? 'SUPER_USER' : null)
 }
 
 /** Every change to an event's data; blocked once the event has started. */
@@ -87,13 +92,34 @@ const VENUE_MANAGER_ACTIONS = [
 ] as const satisfies readonly EventAction[]
 
 /** The client's part of a venue-managed event (D113). */
+/**
+ * A Super User on someone else's event (D128): what an Owner may do, except
+ * what shows or uses guests' personal details (guests and their answers, the
+ * full guest list, the message and its sending).
+ */
+const SUPER_USER_ACTIONS = [
+  'VIEW',
+  'EXPORT',
+  'EDIT_EVENT_SCHEDULE',
+  'EDIT_EVENT_SETTINGS',
+  'ASSIGN_SEATING',
+  'EDIT_TABLES',
+  'EDIT_LAYOUT',
+  'EDIT_RSVP_SETTINGS',
+  'VIEW_PERMISSIONS',
+  'MANAGE_PERMISSIONS',
+  'DUPLICATE_EVENT',
+  'DELETE_EVENT',
+] as const satisfies readonly EventAction[]
+
+/** A client viewer sees and downloads the guest list, as a Viewer (D128). */
 const CLIENT_VIEWER_ACTIONS = [
   'VIEW',
   'EXPORT',
+  'EXPORT_GUESTS',
 ] as const satisfies readonly EventAction[]
 const CLIENT_EDITOR_ACTIONS = [
   ...CLIENT_VIEWER_ACTIONS,
-  'EXPORT_GUESTS',
   'EDIT_EVENT_SETTINGS',
   'EDIT_GUESTS',
   'ASSIGN_SEATING',
@@ -117,12 +143,14 @@ const ROLE_ACTIONS: Record<AnyEventRole, ReadonlySet<EventAction>> = {
   CLIENT_VIEWER: new Set(CLIENT_VIEWER_ACTIONS),
   CLIENT_EDITOR: new Set(CLIENT_EDITOR_ACTIONS),
   CLIENT_LEAD: new Set([...CLIENT_EDITOR_ACTIONS, 'MANAGE_PERMISSIONS']),
+  SUPER_USER: new Set(SUPER_USER_ACTIONS),
 }
 
 /** Roles that keep managing their side's permissions once an event is past. */
 const MANAGES_PERMISSIONS_WHEN_PAST: ReadonlySet<AnyEventRole> = new Set([
   'OWNER',
   'CLIENT_LEAD',
+  'SUPER_USER',
 ])
 
 /**
@@ -250,7 +278,11 @@ function assertMayHandleRole(actor: Actor, role: EventRole): void {
  */
 export function canHandleRole(actor: Actor, role: EventRole): boolean {
   const own = effectiveRole(actor)
-  return own === 'OWNER' || (own === 'ADMIN' && role !== 'OWNER')
+  return (
+    own === 'OWNER' ||
+    own === 'SUPER_USER' ||
+    (own === 'ADMIN' && role !== 'OWNER')
+  )
 }
 
 /**

@@ -35,11 +35,13 @@ const keys = {
 
 export function useMessageTemplate(
   eventId: string,
+  enabled = true,
 ): UseQueryResult<MessageTemplate> {
   const { messages } = useServices()
   return useQuery({
     queryKey: keys.template(eventId),
     queryFn: () => messages.getTemplate(eventId),
+    enabled,
   })
 }
 

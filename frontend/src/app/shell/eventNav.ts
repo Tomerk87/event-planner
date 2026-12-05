@@ -9,7 +9,11 @@ import {
   Users,
 } from 'lucide-react'
 import { canOpenPermissions } from '../../domain/access.ts'
-import { isVenueSide, type AnyEventRole } from '../../domain/roles.ts'
+import {
+  isVenueSide,
+  seesPersonalDetails,
+  type AnyEventRole,
+} from '../../domain/roles.ts'
 import type { ShellNavItem } from './AppShell.tsx'
 
 /**
@@ -30,14 +34,17 @@ export function getEventNavItems(
     // RSVP and messages are the client's; the venue never sees them (#19).
     ...(isVenueSide(role ?? null)
       ? []
-      : [
-          { to: `${base}/rsvp`, label: t('nav.rsvp'), icon: Mail },
+      : [{ to: `${base}/rsvp`, label: t('nav.rsvp'), icon: Mail }]),
+    // The messages show who was sent what: not to a Super User (D128).
+    ...(role === undefined || seesPersonalDetails(role)
+      ? [
           {
             to: `${base}/messages`,
             label: t('nav.messages'),
             icon: MessageSquareMore,
           },
-        ]),
+        ]
+      : []),
     { to: `${base}/layout`, label: t('nav.eventLayout'), icon: Table2 },
     { to: `${base}/settings`, label: t('nav.eventSettings'), icon: Settings },
   ]

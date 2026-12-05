@@ -978,6 +978,20 @@ Owner request, 2026-12-05 (D126).
 - [x] Workspaces, venue settings, team (invite, change role, remove, resend, cancel), the team emails (D127). The switcher, Venue Settings and Team are connected for real accounts; the `workspace` area of the venue contract runs on the API.
 - [x] Cross-organization tests: a member of another venue, a stranger and a signed-out visitor get "not found" (or "sign in") everywhere; guessed and malformed ids don't work; with `VENUES_ENABLED` off every venue route is "not found".
 
+### Phase 35b — Super User: an Owner's powers, no personal details (1.5 days)
+
+Owner request, 2026-12-05 (D128).
+
+- [x] `SUPER_USER` event role for a Super User on an event they're not a member of: an Owner's powers without guests' personal details; members keep their own role. Shared rules (`roles.ts`, `permissions.ts`, `access.ts`).
+- [x] Server: phones removed from guest answers (and before a guest search), unknown answers, message history, previews and the full guest list refused, no sends in the dashboard's activity, a seating list without phones; the full guest list download needs `EXPORT_GUESTS`. `test/super-user.e2e-spec.ts` proves no answer holds a phone.
+- [x] Read-only access to every venue; a client viewer may download the full guest list.
+- [x] Screens: the role's name and icon, Guests without phones with a note, no Messages in the menu and the page locked, read-only venues. The demo provider applies the same privacy.
+- [x] The permissions page (artifact "Permissions Matrix") updated.
+
+### Phase 35c — An event's location is required (0.5 day)
+
+- [ ] Location asked when creating an event, never cleared in Event Settings, enforced by the server; an RSVP needs a location, a date and a time (D130).
+
 ### Phase 36 — Spaces and layout templates (2 days)
 
 - [ ] Spaces: create, edit, archive and restore. Templates: create, rename, duplicate, archive, edit the tables and the plan, floor picture upload.
@@ -986,6 +1000,11 @@ Owner request, 2026-12-05 (D126).
 
 - [ ] Creates the event and copies the template in one transaction; lists the venue's events with their statuses.
 - [ ] Tests: new ids; a repeated request makes no second event; a later template change leaves the event as it was; a failure part-way saves nothing.
+
+### Phase 37b — Cancelling a venue event and the client leaving (3 days)
+
+- [ ] Deleting only before the client joins; then Cancel Event by the Venue Owner: a booking record for the venue, the client told (bell and email), the guest list read-only for 30 days, then deleted (D129).
+- [ ] "Keep planning on my own" for the client lead at any time: the event becomes personal in place with its guests, answers, RSVP page, message, tables and seating; the venue's room drawing, address and maximum stay; the RSVP and sending pause until a location is added and the date, time and texts are confirmed; the venue told.
 
 ### Phase 38 — Client invitations (2 days)
 
@@ -1998,4 +2017,9 @@ Next: Phase 35 — the venue workspace and team.
 Validation: backend lint, typecheck; unit and email template tests; venue integration tests 14 passed (switch off, signed out, other venue, unknown and malformed ids, Manager vs Owner, settings, invitations and their emails, joining at verification, roles); frontend unit tests 1769 passed; `npm run test:api` 73 passed with the `workspace` area on the real API; Playwright `real-venues.spec.ts` (real account: switcher, team, invitations, settings, another venue not found) on desktop and phone; the full Playwright suite locally, 640 passed; backend unit and integration tests 1180 passed, coverage 96.13 / 89.94 / 97.67 / 96.24.
 Follow-ups/risks: the last Owner can't be reached through the API (only an Owner changes roles, never their own), so its rule is checked in the domain tests only.
 Next: Phase 36 — spaces and layout templates.
+
+2026-12-05 — Phase 35b (V2.2 backend) — Super User privacy (D128): `SUPER_USER` event role (an Owner's powers, no personal details; members keep their own role), enforced on the server (`authorizePersonal`, `guestFor`, the dashboard, the seating list, the full guest list now on `EXPORT_GUESTS`) and in the demo provider; read-only venues; a client viewer downloads the full guest list. Screens: role name and icon, Guests without phones with a note, Messages hidden and locked. Decided with the owner: D129 (cancelling and leaving, Phase 37b) and D130 (location required, Phase 35c); import with tables in future features.
+Validation: shared rule tests both sides; backend unit and integration tests 1131 passed, coverage 96.2 / 90.25 / 97.69 / 96.31, including the role matrix with the new Super User column and `super-user.e2e-spec.ts` (checked to fail when phones leak); frontend unit tests 1716 passed; `npm run test:api` 73 passed; the full Playwright suite, 640 passed.
+Follow-ups/risks: a Super User on venue-managed events (read-only, no personal details) is enforced on the server with the venue split (Phase 39).
+Next: Phase 35c — an event's location is required.
 ```

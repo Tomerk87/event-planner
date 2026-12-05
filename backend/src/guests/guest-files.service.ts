@@ -58,13 +58,13 @@ export class GuestFilesService {
     return rows
   }
 
-  /** The guest export, with every field; Viewers may export too. */
+  /** The full guest list, phones included; Viewers may download it too. */
   async export(
     eventId: string,
     request: ExportRequest,
     user: User,
   ): Promise<{ bytes: Buffer; contentType: string }> {
-    await this.access.authorize(eventId, user, 'EXPORT')
+    await this.access.authorizePersonal(eventId, user, 'EXPORT_GUESTS')
     const [guests, tables] = await Promise.all([
       this.prisma.guest.findMany({
         where: {

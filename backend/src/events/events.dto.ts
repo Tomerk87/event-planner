@@ -94,8 +94,8 @@ export class EventDto {
 
 export class EventAccessInfoDto {
   event!: EventDto
-  @ApiProperty({ enum: ['OWNER', 'ADMIN', 'VIEWER'] })
-  role!: 'OWNER' | 'ADMIN' | 'VIEWER'
+  @ApiProperty({ enum: ['OWNER', 'ADMIN', 'VIEWER', 'SUPER_USER'] })
+  role!: 'OWNER' | 'ADMIN' | 'VIEWER' | 'SUPER_USER'
   isPast!: boolean
 }
 

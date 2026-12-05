@@ -27,12 +27,13 @@ const ENDED = 'EVENT_READ_ONLY'
 const HIDDEN = 'NOT_FOUND'
 
 // The outcome of each action for Viewer, Admin, Owner, Super User and someone outside the event.
+// A Super User acts as an Owner, without guests' personal details (D128).
 const EXPECTED = {
   upcoming: {
     'view the event': [OK, OK, OK, OK, HIDDEN],
     'list guests': [OK, OK, OK, OK, HIDDEN],
-    'export guests': [OK, OK, OK, OK, HIDDEN],
-    'add a guest': [NO, OK, OK, OK, HIDDEN],
+    'export guests': [OK, OK, OK, NO, HIDDEN],
+    'add a guest': [NO, OK, OK, NO, HIDDEN],
     'edit the event': [NO, OK, OK, OK, HIDDEN],
     'see permissions': [NO, OK, OK, OK, HIDDEN],
     'invite a Viewer': [NO, OK, OK, OK, HIDDEN],
@@ -40,9 +41,9 @@ const EXPECTED = {
     'duplicate the event': [NO, NO, OK, OK, HIDDEN],
     'delete the event': [NO, NO, OK, OK, HIDDEN],
     'view the dashboard': [OK, OK, OK, OK, HIDDEN],
-    'list sent messages': [OK, OK, OK, OK, HIDDEN],
-    'send a message': [NO, OK, OK, OK, HIDDEN],
-    'edit the message template': [NO, OK, OK, OK, HIDDEN],
+    'list sent messages': [OK, OK, OK, NO, HIDDEN],
+    'send a message': [NO, OK, OK, NO, HIDDEN],
+    'edit the message template': [NO, OK, OK, NO, HIDDEN],
     'view RSVP settings': [OK, OK, OK, OK, HIDDEN],
     'edit RSVP settings': [NO, OK, OK, OK, HIDDEN],
     'list tables': [OK, OK, OK, OK, HIDDEN],
@@ -52,8 +53,8 @@ const EXPECTED = {
   past: {
     'view the event': [OK, OK, OK, OK, HIDDEN],
     'list guests': [OK, OK, OK, OK, HIDDEN],
-    'export guests': [OK, OK, OK, OK, HIDDEN],
-    'add a guest': [NO, ENDED, ENDED, ENDED, HIDDEN],
+    'export guests': [OK, OK, OK, NO, HIDDEN],
+    'add a guest': [NO, ENDED, ENDED, NO, HIDDEN],
     'edit the event': [NO, ENDED, ENDED, ENDED, HIDDEN],
     'see permissions': [NO, OK, OK, OK, HIDDEN],
     'invite a Viewer': [NO, ENDED, OK, OK, HIDDEN],
@@ -61,9 +62,9 @@ const EXPECTED = {
     'duplicate the event': [NO, NO, OK, OK, HIDDEN],
     'delete the event': [NO, NO, OK, OK, HIDDEN],
     'view the dashboard': [OK, OK, OK, OK, HIDDEN],
-    'list sent messages': [OK, OK, OK, OK, HIDDEN],
-    'send a message': [NO, ENDED, ENDED, ENDED, HIDDEN],
-    'edit the message template': [NO, ENDED, ENDED, ENDED, HIDDEN],
+    'list sent messages': [OK, OK, OK, NO, HIDDEN],
+    'send a message': [NO, ENDED, ENDED, NO, HIDDEN],
+    'edit the message template': [NO, ENDED, ENDED, NO, HIDDEN],
     'view RSVP settings': [OK, OK, OK, OK, HIDDEN],
     'edit RSVP settings': [NO, ENDED, ENDED, ENDED, HIDDEN],
     'list tables': [OK, OK, OK, OK, HIDDEN],

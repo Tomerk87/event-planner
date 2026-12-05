@@ -388,9 +388,11 @@ describe('Permissions page: who may do what', () => {
     expect(within(rowOf('Jordan Hale')).getAllByRole('button')).toHaveLength(2)
   })
 
-  it('lets a Super User manage an event they only view', async () => {
+  it('lets a Super User manage an event they’re not a member of (D128)', async () => {
     const services = createTestServices({
-      persistence: superUserPersistence(TEST_NOW),
+      persistence: superUserPersistence(TEST_NOW, undefined, [
+        DEMO_EVENTS.viewer,
+      ]),
     })
     await openPermissions(DEMO_EVENTS.viewer, services)
 

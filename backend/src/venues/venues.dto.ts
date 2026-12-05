@@ -43,8 +43,9 @@ export class OrganizationDto {
 
 export class WorkspaceDto {
   organization!: OrganizationDto
-  @ApiProperty({ enum: MEMBER_ROLES })
-  role!: MemberRole
+  /** SUPER_USER on a venue a Super User only looks at (D128). */
+  @ApiProperty({ enum: [...MEMBER_ROLES, 'SUPER_USER'] })
+  role!: MemberRole | 'SUPER_USER'
 }
 
 export class TeamMemberDto {

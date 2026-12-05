@@ -41,7 +41,8 @@
     "VENUE_MANAGER": "Venue Manager",
     "CLIENT_LEAD": "Client Lead",
     "CLIENT_EDITOR": "Editor",
-    "CLIENT_VIEWER": "Viewer"
+    "CLIENT_VIEWER": "Viewer",
+    "SUPER_USER": "Super User"
   },
   "eventSelector": {
     "label": "Current event: {{name}}. Switch event",
@@ -1280,6 +1281,10 @@
       "done": "WhatsApp opened for {{name}}.",
       "emptyTemplate": "The message template is empty. Write it on the Messages page first.",
       "editTemplate": "Edit message"
+    },
+    "noAccess": {
+      "title": "You cannot open this page",
+      "body": "The messages show who was sent what, which stays with the event’s own team."
     }
   },
   "settings": {
@@ -1672,7 +1677,8 @@
   },
   "venueRoles": {
     "VENUE_OWNER": "Owner",
-    "VENUE_MANAGER": "Manager"
+    "VENUE_MANAGER": "Manager",
+    "SUPER_USER": "Super User (read-only)"
   },
   "venueNav": {
     "label": "Venue navigation",
@@ -2438,5 +2444,10 @@
     "fix": "Fix Seating",
     "handled": "I’ve Handled It",
     "markRead": "Mark as Read"
+  },
+  "superUserGuests": {
+    "noteTitle": "You’re seeing this event as a Super User",
+    "noteBody": "Its guests are shown without their personal details: phone numbers, answers from unknown phones and the messages sent stay with the event’s own team. Seat guests from Event Layout.",
+    "phonesHidden": "Phone numbers are hidden from Super Users"
   }
 }

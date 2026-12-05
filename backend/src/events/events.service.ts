@@ -20,14 +20,15 @@ import {
   eventUpdateActions,
 } from '../domain/permissions.ts'
 import { calendarStartOf } from '../domain/rsvpSettings.ts'
-import type { EventRole } from '../domain/roles.ts'
+import type { EventRole, SystemEventRole } from '../domain/roles.ts'
 import { PrismaService } from '../prisma/prisma.service.ts'
 import { rsvpSettingsData, toEvent } from '../prisma/mappers.ts'
 import { ImageStorage, imageUrl } from '../storage/image-storage.ts'
 
 export interface EventAccessInfo {
   event: Event
-  role: EventRole
+  /** SUPER_USER for a Super User on an event they're not a member of (D128). */
+  role: EventRole | SystemEventRole
   isPast: boolean
 }
 

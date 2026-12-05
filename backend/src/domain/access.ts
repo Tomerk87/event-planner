@@ -38,7 +38,7 @@ export function canOpenPermissions(role: AnyEventRole): boolean {
 
 /**
  * Whether the user may change who has access. An Admin loses this once the
- * event is past; an Owner (or a Super User, who counts as one) keeps it.
+ * event is past; an Owner (or a Super User on someone else's event) keeps it.
  */
 export function canManagePermissions(access: EventAccess): boolean {
   return canPerform(access, 'MANAGE_PERMISSIONS')
@@ -49,7 +49,8 @@ export function manageableRoles(access: EventAccess): EventRole[] {
   if (!canManagePermissions(access)) {
     return []
   }
-  return access.role === 'OWNER'
+  // A Super User handles every role, as an Owner does (D128).
+  return access.role === 'OWNER' || access.role === 'SUPER_USER'
     ? ['OWNER', 'ADMIN', 'VIEWER']
     : access.role === 'ADMIN'
       ? ['ADMIN', 'VIEWER']

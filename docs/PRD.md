@@ -43,8 +43,9 @@ Authenticated users see an Events homepage containing events they can access. Ea
 
 | Capability | Viewer | Admin | Owner | Super User |
 |---|:---:|:---:|:---:|:---:|
-| View event pages and export data | Yes | Yes | Yes | Yes |
-| Edit event operational data, guests, RSVP, messages and tables (active event) | No | Yes | Yes | Yes |
+| View event pages and export data | Yes | Yes | Yes | Yes, without personal details¹ |
+| Edit event operational data, RSVP settings and tables (active event) | No | Yes | Yes | Yes |
+| Edit guests, the message, and send messages (active event) | No | Yes | Yes | No¹ |
 | Duplicate or delete an event | No | No | Yes | Yes |
 | Open Permissions page or access its API | No | Yes | Yes | Yes |
 | Grant/manage Viewer and Admin roles (except own role) | No | Yes | Yes | Yes |
@@ -55,7 +56,7 @@ Authenticated users see an Events homepage containing events they can access. Ea
 - Owners can manage other Owners but cannot modify their own event permission.
 - Every event must retain at least one Owner.
 - The event creator automatically becomes an Owner.
-- Super Users have Owner-equivalent capabilities across all events without requiring individual event memberships; there is no UI for assigning Super User.
+- ¹ **Super User (D128):** on an event they're not a member of, a Super User acts as `SUPER_USER`: an Owner's powers over the event (its schedule, settings, RSVP page, tables, floor plan, seating, permissions, duplicating and deleting), without its guests' personal details. They never see phone numbers, answers from unknown phones, the messages sent or the full guest list, and can't add or edit guests or use the Messages page. On an event they're a member of, they hold their own role in full. They see every venue read-only. There is no UI for assigning Super User (`npm run super-user`).
 - Past-event read-only rules apply to operational modifications regardless of role.
 - On a past event, permissions can be changed only by an Owner or a Super User. An Admin can still open the Permissions page and see who has access, but cannot invite, change or remove anyone.
 - All restrictions must be enforced by the server, not only by hiding UI controls.
@@ -111,7 +112,7 @@ The demo never sends email and shows none of these.
 
 The event navigation is identical on every event-level page and uses this order. The event selector, which shows the current event and switches between events, sits at the top of the sidebar. Permissions is not shown to Viewers. Entries that appear in some mockups but are not listed here (Budget, Vendors, Timeline, Photo Sharing) are not part of the MVP; see `docs/FUTURE_FEATURES.md`.
 
-Inside an event, the user's avatar carries an icon for their role in that event, using the same icons as the role badges on the Permissions page: crown for Owner, shield for Admin, people icon for Viewer. A Super User without a membership in the event shows the Owner crown. No role icon is shown outside an event, including the Homepage.
+Inside an event, the user's avatar carries an icon for their role in that event, using the same icons as the role badges on the Permissions page: crown for Owner, shield for Admin, people icon for Viewer. A Super User without a membership in the event shows a shield with a check and "Super User". No role icon is shown outside an event, including the Homepage.
 
 The Profile and Settings entries that appear in the mockups are not part of the MVP; see `docs/FUTURE_FEATURES.md`. The notification bell is built (D95, 2026-10-15): it lists access given, role changes and removed access, and, for Owners and Admins, unknown RSVP answers waiting for review.
 

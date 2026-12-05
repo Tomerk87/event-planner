@@ -719,3 +719,28 @@ describe('the venue’s changes under the client (D114, D122)', () => {
     expect(isNoticeOpen(changed, [], [], 'usr-c2')).toBe(true)
   })
 })
+
+describe('a Super User in a venue (D128)', () => {
+  it('may look, and change nothing', () => {
+    const actions: VenueAction[] = [
+      'VIEW_VENUE',
+      'MANAGE_SPACES',
+      'MANAGE_EVENTS',
+      'MANAGE_TEAM',
+      'MANAGE_SETTINGS',
+    ]
+    expect(actions.filter((action) => venueCan('SUPER_USER', action))).toEqual([
+      'VIEW_VENUE',
+    ])
+  })
+
+  it('changes nobody on the team', () => {
+    expect(() =>
+      assertCanChangeVenueMember(
+        { userId: 'usr-9', role: 'SUPER_USER' },
+        [{ userId: 'usr-1', role: 'VENUE_OWNER' }],
+        { userId: 'usr-1', newRole: 'VENUE_MANAGER' },
+      ),
+    ).toThrow(DomainError)
+  })
+})

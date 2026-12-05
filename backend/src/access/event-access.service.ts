@@ -1,22 +1,29 @@
 import { Injectable } from '@nestjs/common'
 import { DomainError } from '../domain/errors.ts'
 import { isEventPast } from '../domain/eventTime.ts'
-import type { User } from '../domain/models.ts'
+import type { Guest, User } from '../domain/models.ts'
 import {
   assertCan,
   effectiveRole,
   type Actor,
   type EventAction,
 } from '../domain/permissions.ts'
-import type { EventRole } from '../domain/roles.ts'
+import {
+  seesPersonalDetails,
+  type EventRole,
+  type SystemEventRole,
+} from '../domain/roles.ts'
 import type { Event as EventRow } from '../generated/prisma/client.ts'
 import { PrismaService } from '../prisma/prisma.service.ts'
 
 export interface EventContext {
   event: EventRow
   actor: Actor
-  /** Effective role: a Super User counts as Owner. */
-  role: EventRole
+  /**
+   * The role acted with: the membership, or SUPER_USER for a Super User on
+   * an event they're not a member of (D128).
+   */
+  role: EventRole | SystemEventRole
   isPast: boolean
 }
 
@@ -79,4 +86,31 @@ export class EventAccessService {
     assertCan(action, context.actor, { isPastEvent: context.isPast })
     return context
   }
+
+  /**
+   * As `authorize`, for a read that shows guests' personal details (phones,
+   * answers from unknown phones, the messages sent): refused to a role that
+   * doesn't see them (D128; the venue's side in Phase 39).
+   */
+  async authorizePersonal(
+    eventId: string,
+    user: User,
+    action: EventAction,
+  ): Promise<EventContext> {
+    const context = await this.authorize(eventId, user, action)
+    if (!seesPersonalDetails(context.role)) {
+      throw new DomainError('FORBIDDEN', { action: 'PERSONAL_DETAILS' })
+    }
+    return context
+  }
+}
+
+/** A guest as a role that doesn't see personal details gets it (D128). */
+export function guestFor(
+  context: Pick<EventContext, 'role'>,
+  guest: Guest,
+): Guest {
+  return seesPersonalDetails(context.role)
+    ? guest
+    : { ...guest, phone: '', normalizedPhone: '' }
 }
