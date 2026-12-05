@@ -952,8 +952,8 @@ Each phase is one pull request into `v2_backend`, with the full checks (lint, ty
 
 ### Phase 34 — Database migration (2 days)
 
-- [ ] New tables: organizations, members and their invitations, spaces, layout templates (tables, objects, floor picture), client invitation links, client team and its invitations, venue notices. Events get a personal/venue link and the venue snapshot fields.
-- [ ] Only adds: existing events become personal and are otherwise untouched. Tested on a database with today's data shapes, and on an empty one.
+- [x] New tables: organizations, members and their invitations, spaces, layout templates (tables, objects, floor picture), the venue event, the client invitation, its links, the client team and its invitations, venue notices and who read them (D125). An event is venue-managed when it has a `VenueEvent` row; no existing table gains a column.
+- [x] Only adds: existing events stay as they were and are personal. `test/migration.e2e-spec.ts` runs it on a database holding today's data (same rows, columns, rules and indexes after it) and with every migration on an empty one.
 
 ### Phase 35 — Venue workspace and team (2 days)
 
@@ -1960,4 +1960,9 @@ Next: check the live demo after Netlify deploys; then the backend phases (33–4
 Validation: backend lint, typecheck; unit tests 809 passed, coverage 96%; integration tests 306 passed (including the role matrix) against the local database; frontend typecheck and the domain and service tests 1134 passed.
 Follow-ups/risks: the refusal of a past event's update now names the part being changed (EDIT_EVENT_SCHEDULE or EDIT_EVENT_SETTINGS) instead of EDIT; nothing in the frontend reads it.
 Next: Phase 34 — the database migration.
+
+2026-12-04 — Phase 34 (V2.2 backend) — The venues migration (`20261204160124_venues`, D125): 14 new tables and 5 new types, with the database's own checks (ranges like the event's, a link used exactly when it has a time of use, no lead invitation, notes up to 300 characters) and references (a venue's event only in its own space; a space with events can't be deleted). No existing table is altered. One shared list of tables (`test/tables.ts`) for the tests and the contract seed, with a test that it holds every table.
+Validation: backend lint, typecheck; unit tests 809 passed; integration tests 310 passed against the local database, including the migration test on today's data and on an empty database; the migration test fails when the migration adds a column to Event or changes a guest (checked by hand, then removed); `prisma migrate diff` shows the schema and the migrations match.
+Follow-ups/risks: one client lead per event is the application's rule (Phase 38), not the database's. Venue name and address are read live from the venue and space, not copied to the event; the event keeps its own location.
+Next: Phase 35 — the venue workspace and team.
 ```
