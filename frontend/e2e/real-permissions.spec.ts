@@ -84,7 +84,7 @@ test('an Owner invites by role; an invitation becomes access at sign-up', async 
   await admin.goto('/signup')
   await admin.getByLabel(/Full name/).fill('Ada Admin')
   await admin.getByLabel(/Email/).fill(adminEmail)
-  await admin.getByLabel(/Password/).fill('correct-horse-battery')
+  await admin.getByLabel(/^Password/).fill('correct-horse-battery')
   await admin.getByRole('button', { name: 'Sign Up' }).click()
   await expect(admin.getByText('Board Meeting')).toBeVisible()
   await admin.goto(`/events/${event.id}/permissions`)

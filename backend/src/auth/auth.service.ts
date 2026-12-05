@@ -174,6 +174,12 @@ export class AuthService {
     const passwordHash = await argon2.hash(password)
     await this.prisma.$transaction(async (tx) => {
       const found = await this.useToken(tx, token, 'RESET_PASSWORD')
+      // Not the person's own email name or name (D126); a refusal here
+      // leaves the link unused, so it can be tried again.
+      const user = await tx.user.findUniqueOrThrow({
+        where: { id: found.userId },
+      })
+      validateNewPassword(password, { email: user.email, name: user.name })
       await tx.user.update({
         where: { id: found.userId },
         data: { passwordHash },

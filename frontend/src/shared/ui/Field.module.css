@@ -115,3 +115,32 @@
   font-size: var(--font-size-xs);
   color: var(--color-danger);
 }
+
+/* A password's show button (D126), inside the field at its end. */
+.withTrailingButton {
+  padding-inline-end: var(--space-10);
+}
+
+.trailingButton {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--space-10);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.trailingButton:hover {
+  color: var(--color-text);
+}
+
+.trailingButton svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}

@@ -356,13 +356,16 @@
       "name": "Nome completo",
       "email": "E-mail",
       "password": "Senha",
-      "passwordHint": "Pelo menos {{min}} caracteres."
+      "passwordHint": "Pelo menos {{min}} caracteres. Algumas palavras sem relação entre si formam uma senha forte e fácil de lembrar."
     },
     "errors": {
       "name": "Digite seu nome.",
       "email": "Digite um endereço de e-mail válido.",
       "passwordRequired": "Digite sua senha.",
-      "passwordLength": "Use pelo menos {{min}} caracteres."
+      "passwordLength": "Use pelo menos {{min}} caracteres.",
+      "passwordLong": "Use no máximo {{max}} caracteres.",
+      "passwordCommon": "Esta senha é muito comum ou fácil de adivinhar. Tente algumas palavras sem relação entre si.",
+      "passwordPersonal": "Não use seu nome ou e-mail na senha."
     },
     "tryDemoInstead": "Ou explore a demonstração sem conta",
     "backToSignIn": "Voltar para a tela de login",
@@ -391,6 +394,10 @@
       "resendHint": "Você pode pedir um novo e-mail de confirmação.",
       "signInHint": "Entre para pedir um novo e-mail de confirmação.",
       "resend": "Enviar um novo link"
+    },
+    "password": {
+      "show": "Mostrar senha",
+      "hide": "Ocultar senha"
     }
   },
   "events": {

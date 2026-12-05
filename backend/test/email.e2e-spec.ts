@@ -201,7 +201,25 @@ describe('password reset', () => {
       .expect(400)
     expect(short.body).toEqual({
       code: 'VALIDATION',
-      details: { field: 'password', min: 8 },
+      details: { field: 'password', reason: 'short', min: 12, max: 200 },
+    })
+    // Not the person's own name or email name (D126); the link still works.
+    const personal = await t
+      .browser()
+      .post('/api/auth/reset-password')
+      .send({ token, password: 'dana.lev forever' })
+      .expect(400)
+    expect(personal.body).toMatchObject({
+      code: 'VALIDATION',
+      details: { field: 'password', reason: 'personal' },
+    })
+    const common = await t
+      .browser()
+      .post('/api/auth/reset-password')
+      .send({ token, password: 'qwerty123456' })
+      .expect(400)
+    expect(common.body).toMatchObject({
+      details: { field: 'password', reason: 'common' },
     })
     await t
       .browser()

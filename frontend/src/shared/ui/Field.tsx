@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cx } from './cx.ts'
 import styles from './Field.module.css'
@@ -115,6 +116,58 @@ export function TextField({
             {...aria}
             {...rest}
           />
+        </div>
+      )}
+    </FieldShell>
+  )
+}
+
+type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'icon'>
+
+/**
+ * A password, with a button to show what was typed (D126): seeing it helps
+ * to type a long password right. It starts hidden, and the button says what
+ * it does and whether the password is shown.
+ */
+export function PasswordField({
+  label,
+  hint,
+  error,
+  hideLabel,
+  className,
+  ...rest
+}: PasswordFieldProps) {
+  const { t } = useTranslation()
+  const [shown, setShown] = useState(false)
+  return (
+    <FieldShell
+      label={label}
+      hint={hint}
+      error={error}
+      hideLabel={hideLabel}
+      required={rest.required}
+    >
+      {(aria) => (
+        <div className={styles.control}>
+          <input
+            className={cx(styles.input, styles.withTrailingButton, className)}
+            {...aria}
+            {...rest}
+            type={shown ? 'text' : 'password'}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          <button
+            type="button"
+            className={styles.trailingButton}
+            aria-label={t('auth.password.show')}
+            aria-pressed={shown}
+            title={t(shown ? 'auth.password.hide' : 'auth.password.show')}
+            onClick={() => setShown((value) => !value)}
+          >
+            {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          </button>
         </div>
       )}
     </FieldShell>
