@@ -1,28 +1,47 @@
 import { describe, expect, it } from 'vitest'
 import { DomainError, type DomainErrorCode } from '../../domain/errors.ts'
+// The backend's API description, written by `npm run openapi` there.
+import openApi from '../../../../backend/openapi.json'
 import { createApiBackend } from './apiBackend.ts'
 import { createApiVenues } from './apiVenues.ts'
 import type { Http } from './http.ts'
 
-/** A server answering only its features; counts the requests. */
-function server(features: () => Promise<unknown>) {
-  const requests: string[] = []
-  const answer = async (path: string): Promise<never> => {
-    requests.push(path)
-    if (path === '/system/features') {
-      return (await features()) as never
+interface Call {
+  method: string
+  path: string
+  body?: unknown
+}
+
+/**
+ * A server that answers its features and records every other request. With
+ * venues off, the venue routes answer "not found", as the real one does.
+ */
+function server(options: { venues?: boolean; failFeatures?: () => boolean }) {
+  const calls: Call[] = []
+  const answer =
+    (method: string) =>
+    async (path: string, body?: unknown): Promise<never> => {
+      calls.push({ method, path, ...(body === undefined ? {} : { body }) })
+      if (path === '/system/features') {
+        if (options.failFeatures?.()) {
+          throw new DomainError('UNAVAILABLE')
+        }
+        return { email: false, limits: {}, venues: options.venues } as never
+      }
+      if (path.startsWith('/venues') && options.venues !== true) {
+        throw new DomainError('NOT_FOUND', { entity: 'route' })
+      }
+      return (path === '/venues' ? [] : undefined) as never
     }
-    throw new Error(`unexpected request ${path}`)
-  }
   const http: Http = {
-    get: answer,
-    post: answer,
-    put: answer,
-    delete: answer,
-    download: answer,
-    upload: answer,
+    get: answer('GET'),
+    post: answer('POST'),
+    put: answer('PUT'),
+    delete: answer('DELETE'),
+    download: answer('POST'),
+    upload: answer('POST'),
   }
-  return { http, requests }
+  return { http, calls }
 }
 
 async function codeOf(action: Promise<unknown>): Promise<DomainErrorCode> {
@@ -37,67 +56,129 @@ async function codeOf(action: Promise<unknown>): Promise<DomainErrorCode> {
   throw new Error('expected a refusal')
 }
 
-const limits = {}
+/** Whether a request matches a route of the backend's API description. */
+function documented({ method, path }: Call): boolean {
+  const paths = openApi.paths as Record<string, Record<string, unknown>>
+  return Object.entries(paths).some(([route, operations]) => {
+    const pattern = new RegExp(
+      `^${route.replace(/^\/api/, '').replace(/\{[^}]+\}/g, '[^/]+')}$`,
+    )
+    return pattern.test(path) && method.toLowerCase() in operations
+  })
+}
 
-describe('venues for real accounts before their server side (Phase 34b)', () => {
-  it('shows no venues and no notices, so every page looks as before', async () => {
-    const { http, requests } = server(async () => ({ email: false, limits }))
+describe('venues for real accounts (Phases 34b–35)', () => {
+  it('calls the server for the workspace, settings and team (Phase 35)', async () => {
+    const { http, calls } = server({ venues: true })
+    const venues = createApiVenues(http, () => 'he')
+    await venues.listWorkspaces()
+    await venues.getWorkspace('org 1')
+    await venues.updateOrganization('org-1', {
+      name: 'Hall',
+      defaultLanguage: 'en',
+      contactEmail: null,
+      contactPhone: null,
+    })
+    await venues.getTeam('org-1')
+    await venues.inviteMember('org-1', {
+      email: 'a@example.com',
+      role: 'VENUE_MANAGER',
+    })
+    await venues.changeMemberRole('org-1', 'usr-2', 'VENUE_OWNER')
+    await venues.removeMember('org-1', 'usr-2')
+    await venues.resendMemberInvitation('org-1', 'a@example.com')
+    await venues.cancelMemberInvitation('org-1', 'a@example.com')
+    expect(calls).toEqual([
+      { method: 'GET', path: '/venues' },
+      { method: 'GET', path: '/venues/org%201' },
+      {
+        method: 'PUT',
+        path: '/venues/org-1',
+        body: {
+          name: 'Hall',
+          defaultLanguage: 'en',
+          contactEmail: null,
+          contactPhone: null,
+        },
+      },
+      { method: 'GET', path: '/venues/org-1/team' },
+      {
+        method: 'POST',
+        path: '/venues/org-1/team/invitations',
+        body: { email: 'a@example.com', role: 'VENUE_MANAGER', language: 'he' },
+      },
+      {
+        method: 'PUT',
+        path: '/venues/org-1/team/members/usr-2',
+        body: { role: 'VENUE_OWNER' },
+      },
+      { method: 'DELETE', path: '/venues/org-1/team/members/usr-2' },
+      {
+        method: 'POST',
+        path: '/venues/org-1/team/invitations/resend',
+        body: { email: 'a@example.com', language: 'he' },
+      },
+      {
+        method: 'POST',
+        path: '/venues/org-1/team/invitations/cancel',
+        body: { email: 'a@example.com' },
+      },
+    ])
+    // Every request is one the server describes.
+    expect(calls.filter((call) => !documented(call))).toEqual([])
+  })
+
+  it('shows no venues while the server has them off, so every page looks as before', async () => {
+    const { http } = server({ venues: false })
     const venues = createApiVenues(http)
     expect(await venues.listWorkspaces()).toEqual([])
     expect(await venues.listNotices()).toEqual([])
-    expect(await venues.listNotices('event-1')).toEqual([])
-    // Nothing is asked of the server for them.
-    expect(requests).toEqual([])
-  })
-
-  it('answers "not found" while the server has venues off', async () => {
-    const { http } = server(async () => ({
-      email: false,
-      limits,
-      venues: false,
-    }))
-    const venues = createApiVenues(http)
     expect(await codeOf(venues.getWorkspace('org-1'))).toBe('NOT_FOUND')
-    expect(await codeOf(venues.getClientInvitation('token'))).toBe('NOT_FOUND')
   })
 
-  it('reads a server from before Phase 33, without the setting, as off', async () => {
-    const { http } = server(async () => ({ email: false, limits }))
+  it('opens a venue’s pages before their parts are built: empty lists', async () => {
+    const { http, calls } = server({ venues: true })
     const venues = createApiVenues(http)
-    expect(await codeOf(venues.listSpaces('org-1'))).toBe('NOT_FOUND')
+    expect(await venues.listSpaces('org-1')).toEqual([])
+    expect(await venues.listEvents('org-1')).toEqual([])
+    expect(await venues.listNotices('event-1')).toEqual([])
+    expect(calls).toEqual([])
   })
 
-  it('says "not available yet" for a part not built, with the server on', async () => {
-    const { http, requests } = server(async () => ({
-      email: false,
-      limits,
-      venues: true,
-    }))
+  it('says "not available yet" for a part not built, and "not found" with venues off', async () => {
+    const on = createApiVenues(server({ venues: true }).http)
+    expect(await codeOf(on.createSpace('org-1', {} as never))).toBe(
+      'UNAVAILABLE',
+    )
+    expect(await codeOf(on.getClientInvitation('token'))).toBe('UNAVAILABLE')
+    expect(await codeOf(on.handleNotice('event-1', 'notice-1'))).toBe(
+      'UNAVAILABLE',
+    )
+    const off = createApiVenues(server({ venues: false }).http)
+    expect(await codeOf(off.getEventPeople('org-1', 'event-1'))).toBe(
+      'NOT_FOUND',
+    )
+    // A server from before Phase 33 says nothing about venues: off.
+    const old = createApiVenues(server({}).http)
+    expect(await codeOf(old.getSpace('org-1', 'space-1'))).toBe('NOT_FOUND')
+  })
+
+  it('asks the server’s setting once, and again after it could not answer', async () => {
+    let fail = true
+    const { http, calls } = server({ venues: true, failFeatures: () => fail })
     const venues = createApiVenues(http)
-    expect(await codeOf(venues.getTeam('org-1'))).toBe('UNAVAILABLE')
+    expect(await codeOf(venues.getTemplate('org-1', 'tpl-1'))).toBe('NOT_FOUND')
+    fail = false
+    expect(await codeOf(venues.getTemplate('org-1', 'tpl-1'))).toBe(
+      'UNAVAILABLE',
+    )
     expect(await codeOf(venues.createEvent('org-1', {} as never))).toBe(
       'UNAVAILABLE',
     )
-    expect(await codeOf(venues.handleNotice('event-1', 'notice-1'))).toBe(
-      'UNAVAILABLE',
-    )
-    // The server's setting is asked once.
-    expect(requests).toEqual(['/system/features'])
-  })
-
-  it('asks again after the server could not answer', async () => {
-    let fail = true
-    const { http, requests } = server(async () => {
-      if (fail) {
-        throw new DomainError('UNAVAILABLE')
-      }
-      return { email: false, limits, venues: true }
-    })
-    const venues = createApiVenues(http)
-    expect(await codeOf(venues.getWorkspace('org-1'))).toBe('NOT_FOUND')
-    fail = false
-    expect(await codeOf(venues.getWorkspace('org-1'))).toBe('UNAVAILABLE')
-    expect(requests).toHaveLength(2)
+    expect(calls.map((call) => call.path)).toEqual([
+      '/system/features',
+      '/system/features',
+    ])
   })
 
   it('is there only with VITE_VENUES_ENABLED', () => {

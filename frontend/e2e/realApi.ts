@@ -101,11 +101,11 @@ export async function answerRsvpByApi(
 }
 
 /** Runs backend/test/e2e-tools.ts on the test database. */
-function testDatabase(...args: string[]): void {
-  execFileSync('node', ['test/e2e-tools.ts', ...args], {
+function testDatabase(...args: string[]): string {
+  return execFileSync('node', ['test/e2e-tools.ts', ...args], {
     cwd: path.resolve(import.meta.dirname, '../../backend'),
     stdio: 'pipe',
-  })
+  }).toString('utf8')
 }
 
 /** Moves the event's start into the past, as time passing would. */
@@ -115,4 +115,12 @@ export function makePast(eventId: string): void {
 
 export function makeSuperUser(email: string): void {
   testDatabase('super-user', email)
+}
+
+/**
+ * A sample venue (two spaces, a layout) with this account as its Owner, as
+ * `npm run create-venue -- --sample` makes one (V2.2). Returns its id.
+ */
+export function createVenueFor(email: string, name: string): string {
+  return testDatabase('create-venue', email, name)
 }

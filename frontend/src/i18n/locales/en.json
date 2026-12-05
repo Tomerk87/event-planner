@@ -1921,9 +1921,11 @@
       "role": "Role",
       "send": "Send Invitation",
       "sent": "Invitation sent to {{email}}.",
-      "demoNote": "The demo sends no email; the invitation waits as pending.",
+      "demoNote": "The demo sends no email: someone with an account joins at once, anyone else waits as pending.",
       "alreadyMember": "This person is already on the venue’s team.",
-      "alreadyInvited": "This email is already invited to the team."
+      "alreadyInvited": "This email is already invited to the team.",
+      "joined": "{{email}} joined the team.",
+      "note": "Someone with an account joins at once. Anyone else gets an email to create one with this address."
     },
     "roleDialog": {
       "title": "Change Role",

@@ -1,5 +1,6 @@
 import type { IsoDateTime, RsvpLanguage } from '../domain/models.ts'
 import type { EventRole } from '../domain/roles.ts'
+import type { VenueMemberRole } from '../domain/venues.ts'
 import { PICTURES, type PictureName } from './images.ts'
 import type { EmailImage, EmailMessage } from './mailer.ts'
 
@@ -504,6 +505,166 @@ export function accessGranted(
       details,
       button: { label: 'Abrir evento', url: input.url },
       notes: ['O evento agora aparece na sua página Meus Eventos.'],
+      footer: [
+        SECURE.pt.email,
+        'Se você não esperava este e-mail, pode ignorá-lo com segurança.',
+      ],
+    },
+  }
+  return compose(language, layouts[language])
+}
+
+/** The venue team's roles, as the venue's own pages name them (D112). */
+const VENUE_ROLE: Record<EmailLanguage, Record<VenueMemberRole, string>> = {
+  en: { VENUE_OWNER: 'Owner', VENUE_MANAGER: 'Manager' },
+  he: { VENUE_OWNER: 'בעלים', VENUE_MANAGER: 'מנהל/ת' },
+  pt: { VENUE_OWNER: 'Proprietário', VENUE_MANAGER: 'Gerente' },
+}
+
+/** What an email about a venue's team says (V2.2, D112). */
+export interface VenueInvite {
+  inviter: string
+  venue: string
+  role: VenueMemberRole
+  url: string
+}
+
+function venueRoleDetail(
+  language: EmailLanguage,
+  role: VenueMemberRole,
+): Detail[] {
+  return [
+    {
+      picture: 'role',
+      label: DETAIL_LABELS[language].role,
+      value: VENUE_ROLE[language][role],
+    },
+  ]
+}
+
+/** To an address with no verified account: sign up to join the venue's team. */
+export function venueInvitation(
+  language: EmailLanguage,
+  input: VenueInvite,
+): Content {
+  const venue = typed(language, input.venue)
+  const inviter = typed(language, input.inviter)
+  const greeting = greet(language)
+  const details = venueRoleDetail(language, input.role)
+  const layouts: Record<EmailLanguage, Layout> = {
+    en: {
+      kind: 'venue-invitation',
+      subject: `Join the team of "${venue}" on Event Planner`,
+      hero: 'envelope',
+      title: `Join the team of ${venue}`,
+      greeting,
+      body: [
+        [`${inviter} invited you to the team of `, { strong: venue }, '.'],
+      ],
+      details,
+      button: { label: 'Accept Invitation', url: input.url },
+      notes: [
+        'Create your account with this email address, and the venue will appear in your workspace switcher.',
+      ],
+      footer: [
+        SECURE.en.invitation,
+        "If you weren't expecting this, you can safely ignore this email.",
+      ],
+    },
+    he: {
+      kind: 'venue-invitation',
+      subject: `הצטרפות לצוות של "${venue}" ב-Event Planner`,
+      hero: 'envelope',
+      title: `הצטרפות לצוות של ${venue}`,
+      greeting,
+      body: [
+        [`הוזמנת על ידי ${inviter} להצטרף לצוות של `, { strong: venue }, '.'],
+      ],
+      details,
+      button: { label: 'קבלת ההזמנה', url: input.url },
+      notes: [
+        'יש ליצור חשבון עם כתובת האימייל הזו, והאולם יופיע בבורר סביבות העבודה.',
+      ],
+      footer: [
+        SECURE.he.invitation,
+        'אם לא ציפית להודעה הזו, אפשר להתעלם ממנה בבטחה.',
+      ],
+    },
+    pt: {
+      kind: 'venue-invitation',
+      subject: `Junte-se à equipe de "${venue}" no Event Planner`,
+      hero: 'envelope',
+      title: `Junte-se à equipe de ${venue}`,
+      greeting,
+      body: [
+        [`${inviter} convidou você para a equipe de `, { strong: venue }, '.'],
+      ],
+      details,
+      button: { label: 'Aceitar convite', url: input.url },
+      notes: [
+        'Crie sua conta com este endereço de e-mail, e o local aparecerá ao trocar de espaço de trabalho.',
+      ],
+      footer: [
+        SECURE.pt.invitation,
+        'Se você não esperava este convite, pode ignorar este e-mail com segurança.',
+      ],
+    },
+  }
+  return compose(language, layouts[language])
+}
+
+/** To an existing account that joined a venue's team at once. */
+export function venueAccessGranted(
+  language: EmailLanguage,
+  input: VenueInvite & { name: string },
+): Content {
+  const venue = typed(language, input.venue)
+  const inviter = typed(language, input.inviter)
+  const greeting = greet(language, input.name)
+  const details = venueRoleDetail(language, input.role)
+  const layouts: Record<EmailLanguage, Layout> = {
+    en: {
+      kind: 'venue-access-granted',
+      subject: `You joined the team of "${venue}"`,
+      hero: 'envelope',
+      title: `You joined the team of ${venue}`,
+      greeting,
+      body: [[`${inviter} added you to the team of `, { strong: venue }, '.']],
+      details,
+      button: { label: 'Open the Venue', url: input.url },
+      notes: ['The venue now appears in your workspace switcher.'],
+      footer: [
+        SECURE.en.email,
+        "If you weren't expecting this, you can safely ignore this email.",
+      ],
+    },
+    he: {
+      kind: 'venue-access-granted',
+      subject: `הצטרפת לצוות של "${venue}"`,
+      hero: 'envelope',
+      title: `הצטרפת לצוות של ${venue}`,
+      greeting,
+      body: [[`צורפת על ידי ${inviter} לצוות של `, { strong: venue }, '.']],
+      details,
+      button: { label: 'פתיחת האולם', url: input.url },
+      notes: ['האולם מופיע עכשיו בבורר סביבות העבודה.'],
+      footer: [
+        SECURE.he.email,
+        'אם לא ציפית להודעה הזו, אפשר להתעלם ממנה בבטחה.',
+      ],
+    },
+    pt: {
+      kind: 'venue-access-granted',
+      subject: `Você entrou na equipe de "${venue}"`,
+      hero: 'envelope',
+      title: `Você entrou na equipe de ${venue}`,
+      greeting,
+      body: [
+        [`${inviter} adicionou você à equipe de `, { strong: venue }, '.'],
+      ],
+      details,
+      button: { label: 'Abrir o local', url: input.url },
+      notes: ['O local agora aparece ao trocar de espaço de trabalho.'],
       footer: [
         SECURE.pt.email,
         'Se você não esperava este e-mail, pode ignorá-lo com segurança.',

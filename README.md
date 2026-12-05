@@ -47,7 +47,7 @@ The venues' server side comes phase by phase (`PLAN.md`, phases 35–41); each p
    npm run build
    npm run create-venue -- --name "Grand Garden Hall" --owner you@example.com --sample
    ```
-5. Sign out and in again. The venue appears in the workspace switcher once its server side is built (Phase 35); until then the app works as before.
+5. Open **My Events**: the venue is in the workspace switcher (Phase 35). Its Team and Settings work on the server; its spaces and events come in the next phases.
 
 A part not built yet answers "The service is not available right now"; nothing else changes for accounts without a venue.
 

@@ -39,6 +39,12 @@ describe('mailer', () => {
 })
 
 describe('email texts', () => {
+  const venueInvite = {
+    inviter: 'Riley',
+    venue: 'Grand <Hall>',
+    role: 'VENUE_MANAGER' as const,
+    url: 'https://x/signup',
+  }
   const invite = {
     inviter: 'Riley',
     event: {
@@ -68,6 +74,8 @@ describe('email texts', () => {
         emails.invitation(language, invite),
         emails.accessGranted(language, { ...invite, name: 'Dana' }),
         emails.testEmail(language, { url: 'https://x' }),
+        emails.venueInvitation(language, venueInvite),
+        emails.venueAccessGranted(language, { ...venueInvite, name: 'Dana' }),
       ]
       for (const email of all) {
         expect(email.html).toContain(`lang="${language}"`)
@@ -83,9 +91,31 @@ describe('email texts', () => {
         'invitation',
         'access-granted',
         'test',
+        'venue-invitation',
+        'venue-access-granted',
       ])
     },
   )
+
+  it('invites to a venue’s team with the venue and the role, escaping typed values', () => {
+    const en = emails.venueInvitation('en', venueInvite)
+    expect(en.subject).toBe('Join the team of "Grand <Hall>" on Event Planner')
+    expect(en.text).toContain('Riley invited you to the team of Grand <Hall>.')
+    expect(en.text).toContain('Role: Manager')
+    expect(en.text).toContain('Accept Invitation: https://x/signup')
+    expect(en.html).toContain('Grand &lt;Hall&gt;')
+    expect(en.html).not.toContain('<Hall>')
+    expect(emails.venueInvitation('he', venueInvite).text).toContain(
+      'הרשאה: מנהל/ת',
+    )
+    expect(
+      emails.venueAccessGranted('pt', {
+        ...venueInvite,
+        role: 'VENUE_OWNER',
+        name: 'Dana',
+      }).text,
+    ).toContain('Permissão: Proprietário')
+  })
 
   it('names the inviter, the role and the event day, and escapes typed values in the HTML only', () => {
     const en = emails.invitation('en', invite)

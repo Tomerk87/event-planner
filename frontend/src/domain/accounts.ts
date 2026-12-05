@@ -41,7 +41,7 @@ export function assertEmail(email: string): string {
 
 /** Characters as a person counts them: an emoji or a Hebrew letter is one. */
 function characterCount(text: string): number {
-  return [...text].length
+  return Array.from(text).length
 }
 
 function refusePassword(reason: string): never {
@@ -55,7 +55,7 @@ function refusePassword(reason: string): never {
 
 /** The same few characters over and over, such as aaaaaaaaaaaa or abcabcabcabc. */
 function isRepetition(password: string): boolean {
-  const characters = [...password]
+  const characters = Array.from(password)
   for (let size = 1; size <= 4; size += 1) {
     if (
       characters.length >= size * 3 &&
@@ -71,7 +71,7 @@ function isRepetition(password: string): boolean {
 
 /** A run up or down the alphabet or the digits, such as 123456789012. */
 function isSequence(password: string): boolean {
-  const codes = [...password.toLowerCase()].map((character) => {
+  const codes = Array.from(password.toLowerCase()).map((character) => {
     const digit = '0123456789'.indexOf(character)
     return digit >= 0
       ? { kind: 'digit', value: digit }

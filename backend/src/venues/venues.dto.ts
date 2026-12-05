@@ -1,0 +1,99 @@
+import { ApiProperty } from '@nestjs/swagger'
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator'
+import { LanguageDto } from '../auth/auth.dto.ts'
+
+const MEMBER_ROLES = ['VENUE_OWNER', 'VENUE_MANAGER'] as const
+type MemberRole = (typeof MEMBER_ROLES)[number]
+const LANGUAGES = ['en', 'he', 'pt'] as const
+type Language = (typeof LANGUAGES)[number]
+
+/** Shapes only; the rules (lengths, email form) are in src/domain/venues.ts. */
+export class OrganizationInputDto {
+  @IsString()
+  @MaxLength(200)
+  name!: string
+
+  @ApiProperty({ enum: LANGUAGES })
+  @IsIn(LANGUAGES)
+  defaultLanguage!: Language
+
+  @ApiProperty({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  contactEmail!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  contactPhone!: string | null
+}
+
+export class OrganizationDto {
+  id!: string
+  name!: string
+  @ApiProperty({ enum: LANGUAGES })
+  defaultLanguage!: Language
+  @ApiProperty({ type: String, nullable: true })
+  contactEmail!: string | null
+  @ApiProperty({ type: String, nullable: true })
+  contactPhone!: string | null
+}
+
+export class WorkspaceDto {
+  organization!: OrganizationDto
+  @ApiProperty({ enum: MEMBER_ROLES })
+  role!: MemberRole
+}
+
+export class TeamMemberDto {
+  userId!: string
+  name!: string
+  email!: string
+  @ApiProperty({ enum: MEMBER_ROLES })
+  role!: MemberRole
+  @ApiProperty({ type: String, nullable: true })
+  since!: string | null
+  isYou!: boolean
+}
+
+export class TeamInvitationDto {
+  organizationId!: string
+  email!: string
+  @ApiProperty({ enum: MEMBER_ROLES })
+  role!: MemberRole
+  sentAt!: string
+}
+
+export class TeamDto {
+  members!: TeamMemberDto[]
+  invitations!: TeamInvitationDto[]
+}
+
+export class InviteMemberDto extends LanguageDto {
+  @IsString()
+  @MaxLength(254)
+  email!: string
+
+  @ApiProperty({ enum: MEMBER_ROLES })
+  @IsIn(MEMBER_ROLES)
+  role!: MemberRole
+}
+
+export class MemberRoleDto {
+  @ApiProperty({ enum: MEMBER_ROLES })
+  @IsIn(MEMBER_ROLES)
+  role!: MemberRole
+}
+
+export class InvitationEmailDto extends LanguageDto {
+  @IsString()
+  @MaxLength(254)
+  email!: string
+}
+
+export class InviteResultDto {
+  /** True when an existing account joined at once; false for an invitation. */
+  joined!: boolean
+}

@@ -405,7 +405,7 @@ export function createApiServices(
 
     demo: null,
     // Venues (V2.2): their server side comes phase by phase (apiVenues.ts).
-    venues: venues ? createApiVenues(http) : null,
+    venues: venues ? createApiVenues(http, language) : null,
   }
 }
 

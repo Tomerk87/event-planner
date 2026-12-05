@@ -29,6 +29,8 @@ export interface VenueContractSetup {
   as(person: VenuePerson): Promise<VenuesService>
   /** The provider's id of a sample record, from the dataset's id. */
   id(demoId: string): string
+  /** The sign-in email of a person. */
+  emailOf(person: VenuePerson): string
 }
 
 async function codeOf(
@@ -74,13 +76,14 @@ export function describeVenuesContract(
         const t = await setup()
         const outsider = await t.as('outsider')
         const manager = await t.as('manager')
+        // Each asked in turn, so no refusal goes unobserved.
         for (const action of [
-          outsider.getWorkspace(t.id('org-1')),
-          outsider.getTeam(t.id('org-1')),
-          manager.getWorkspace(t.id('org-2')),
-          manager.getTeam(t.id('org-2')),
+          () => outsider.getWorkspace(t.id('org-1')),
+          () => outsider.getTeam(t.id('org-1')),
+          () => manager.getWorkspace(t.id('org-2')),
+          () => manager.getTeam(t.id('org-2')),
         ]) {
-          expect(await codeOf(action)).toBe('NOT_FOUND')
+          expect(await codeOf(action())).toBe('NOT_FOUND')
         }
       })
 
@@ -155,10 +158,12 @@ export function describeVenuesContract(
         const t = await setup()
         const owner = await t.as('owner')
         const org = t.id('org-1')
-        await owner.inviteMember(org, {
-          email: ' New.Person@Example.com ',
-          role: 'VENUE_MANAGER',
-        })
+        expect(
+          await owner.inviteMember(org, {
+            email: ' New.Person@Example.com ',
+            role: 'VENUE_MANAGER',
+          }),
+        ).toEqual({ joined: false })
         expect(
           (await owner.getTeam(org)).invitations.map((i) => i.email),
         ).toContain('new.person@example.com')
@@ -183,6 +188,31 @@ export function describeVenuesContract(
         expect(
           (await owner.getTeam(org)).invitations.map((i) => i.email),
         ).not.toContain('new.person@example.com')
+      })
+
+      it('adds an existing account at once, without a pending invitation', async () => {
+        const t = await setup()
+        const owner = await t.as('owner')
+        const org = t.id('org-1')
+        expect(
+          await owner.inviteMember(org, {
+            email: t.emailOf('outsider').toUpperCase(),
+            role: 'VENUE_MANAGER',
+          }),
+        ).toEqual({ joined: true })
+        const team = await owner.getTeam(org)
+        expect(team.invitations.map((i) => i.email)).not.toContain(
+          t.emailOf('outsider'),
+        )
+        const added = team.members.find(
+          (member) => member.email === t.emailOf('outsider'),
+        )
+        expect(added?.role).toBe('VENUE_MANAGER')
+        expect(
+          (await (await t.as('outsider')).listWorkspaces()).map(
+            ({ organization, role }) => [organization.name, role],
+          ),
+        ).toEqual([['Grand Garden Hall', 'VENUE_MANAGER']])
       })
 
       it('changes a role and removes a member, but never oneself', async () => {

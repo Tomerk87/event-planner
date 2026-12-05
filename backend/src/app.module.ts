@@ -21,6 +21,7 @@ import { RsvpModule } from './rsvp/rsvp.module.ts'
 import { StorageModule } from './storage/storage.module.ts'
 import { SystemController } from './system/system.controller.ts'
 import { TablesModule } from './tables/tables.module.ts'
+import { VenuesModule } from './venues/venues.module.ts'
 
 /** The routes the attempt limit applies to. */
 const AUTH_ATTEMPTS = new Set([
@@ -84,6 +85,7 @@ export function createAppModule(config: AppConfig = loadConfig()) {
       LayoutModule,
       DashboardModule,
       NotificationsModule,
+      VenuesModule,
     ],
     controllers: [HealthController, SystemController],
     providers: [
