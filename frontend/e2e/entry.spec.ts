@@ -57,6 +57,7 @@ async function createEvent(page: Page, name: string) {
   await dialog.getByLabel(/Event Name/).fill(name)
   await dialog.getByLabel(/^Date/).fill('2031-02-02')
   await dialog.getByLabel(/^Time \*/).fill('18:00')
+  await dialog.getByLabel(/^Location/).fill('Video call')
   await dialog.getByRole('button', { name: 'Create Event' }).click()
   await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
 }

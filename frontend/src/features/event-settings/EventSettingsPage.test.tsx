@@ -118,7 +118,15 @@ describe('Event Settings', () => {
     const { metrics } = await services.dashboard.get(MAIN)
 
     type('Event Name', 'Our Big Day')
+    // Every event keeps a location (D130): clearing it is refused.
     type('Location', '')
+    save()
+    expect(
+      await screen.findByText(
+        'Enter where the event takes place, such as an address or “Video call”.',
+      ),
+    ).toBeInTheDocument()
+    type('Location', 'Video call')
     type('Maximum Attendees', '3000')
     type('Maximum Attendees per Guest', '2')
     save()
@@ -127,7 +135,7 @@ describe('Event Settings', () => {
     expect(await savedEvent(services)).toEqual({
       ...before,
       name: 'Our Big Day',
-      location: null,
+      location: 'Video call',
       maxAttendees: 3000,
       defaultAllowedAttendees: 2,
     })

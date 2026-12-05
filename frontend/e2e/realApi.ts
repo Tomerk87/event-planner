@@ -50,6 +50,7 @@ export async function createEventByApi(
         defaultAllowedAttendees: 2,
         rsvpLanguage: 'en',
         country: 'IL',
+        location: 'Garden Hall, Tel Aviv',
         ...overrides,
       },
     }),

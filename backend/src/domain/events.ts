@@ -30,6 +30,10 @@ export interface EventInput {
   defaultAllowedAttendees: number
   rsvpLanguage: RsvpLanguage
   country: Country
+  /**
+   * Required (D130): where the event takes place, or "Video call". Typed as
+   * optional because callers may leave it out; the rules then refuse it.
+   */
   location?: string | null
   rsvpTitle?: string | null
   /** A JPEG or PNG data address; null for the generated cover. Left out, it is unchanged. */
@@ -94,7 +98,8 @@ export function validateEventInput(input: EventInput): EventFields {
     defaultAllowedAttendees: input.defaultAllowedAttendees,
     rsvpLanguage: input.rsvpLanguage,
     country: input.country,
-    location: optionalText(input.location),
+    // Every event has a place, even if it's a video call (D130).
+    location: assertNonEmpty(input.location ?? '', 'location'),
     rsvpTitle: optionalText(input.rsvpTitle),
   }
 }

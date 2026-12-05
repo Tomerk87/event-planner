@@ -54,9 +54,14 @@ function openMenu(name: string) {
 
 function fillEventForm(
   dialog: HTMLElement,
-  values: { name?: string; date?: string; time?: string },
+  values: { name?: string; date?: string; time?: string; location?: string },
 ) {
   const fields = within(dialog)
+  // A new event needs a location (D130); a duplicate copies the original's.
+  const location = fields.queryByLabelText(/^Location/)
+  if (location && (location as HTMLInputElement).value === '') {
+    change(location, { target: { value: values.location ?? 'Video call' } })
+  }
   if (values.name !== undefined) {
     change(fields.getByLabelText(/Event Name/), {
       target: { value: values.name },
@@ -317,7 +322,7 @@ describe('My Events', () => {
     change(within(dialog).getByLabelText(/RSVP Language/), {
       target: { value: 'he' },
     })
-    change(within(dialog).getByLabelText('Location'), {
+    change(within(dialog).getByLabelText(/^Location/), {
       target: { value: 'The Old Mill' },
     })
     fireEvent.click(
@@ -371,6 +376,9 @@ describe('My Events', () => {
     })
     change(within(dialog).getByLabelText(/^Horário \*/), {
       target: { value: '20:00' },
+    })
+    change(within(dialog).getByLabelText(/^Local/), {
+      target: { value: 'Espaço Jardim, São Paulo' },
     })
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Criar evento' }),

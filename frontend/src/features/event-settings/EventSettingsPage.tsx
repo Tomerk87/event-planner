@@ -363,6 +363,8 @@ function EventSettings({ info }: { info: EventAccessInfo }) {
                   <PlaceField
                     label={t('settings.general.location')}
                     maxLength={120}
+                    required
+                    error={message('location')}
                     disabled={!canEditSchedule}
                     value={values.location}
                     country={values.country}
