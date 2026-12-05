@@ -23,6 +23,8 @@ interface PlaceFieldProps extends FieldCommonProps {
   country: Country
   maxLength?: number
   disabled?: boolean
+  /** Marked as required, as an event's location is (D130). */
+  required?: boolean
   /** Where suggestions come from; the deployment's Google key by default. */
   suggester?: PlaceSuggester | null
 }
@@ -60,6 +62,7 @@ function SuggestingField({
   country,
   maxLength,
   disabled,
+  required,
   suggester,
 }: PlaceFieldProps & { suggester: PlaceSuggester }) {
   const listId = useId()
@@ -146,7 +149,7 @@ function SuggestingField({
       hint={hint}
       error={error}
       hideLabel={hideLabel}
-      required={false}
+      required={required}
     >
       {(aria) => (
         <div ref={containerRef} className={fieldStyles.control}>
@@ -163,6 +166,7 @@ function SuggestingField({
             autoComplete="off"
             maxLength={maxLength}
             disabled={disabled}
+            required={required}
             value={value}
             onChange={(event) => {
               onChange(event.target.value)

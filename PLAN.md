@@ -988,9 +988,10 @@ Owner request, 2026-12-05 (D128).
 - [x] Screens: the role's name and icon, Guests without phones with a note, no Messages in the menu and the page locked, read-only venues. The demo provider applies the same privacy.
 - [x] The permissions page (artifact "Permissions Matrix") updated.
 
-### Phase 35c — An event's location is required (0.5 day)
+### Phase 35c — An event's location is required, and the system Super User (1 day)
 
-- [ ] Location asked when creating an event, never cleared in Event Settings, enforced by the server; an RSVP needs a location, a date and a time (D130).
+- [x] Location required when creating an event and in Event Settings, enforced by the shared rules on the server and the pages; a duplicate copies the original's (D130).
+- [x] `npm run super-user -- <email> --create --name "<name>"` creates a missing account as a Super User with no password and prints a one-time link to choose one; `--link` prints a new one (D131). DEPLOYMENT.md step 13 uses it.
 
 ### Phase 36 — Spaces and layout templates (2 days)
 
@@ -2022,4 +2023,9 @@ Next: Phase 36 — spaces and layout templates.
 Validation: shared rule tests both sides; backend unit and integration tests 1131 passed, coverage 96.2 / 90.25 / 97.69 / 96.31, including the role matrix with the new Super User column and `super-user.e2e-spec.ts` (checked to fail when phones leak); frontend unit tests 1716 passed; `npm run test:api` 73 passed; the full Playwright suite, 640 passed.
 Follow-ups/risks: a Super User on venue-managed events (read-only, no personal details) is enforced on the server with the venue split (Phase 39).
 Next: Phase 35c — an event's location is required.
+
+2026-12-06 — Phase 35c — An event's location is required (D130): `validateEventInput` refuses a blank location; the create dialog and Event Settings mark it required with its message (EN/HE/PT, the translators' hint kept without "Optional"); a duplicate copies the original's. The system Super User (D131): `npm run super-user` with `--create --name` and `--link`, its logic in `auth/super-user-command.ts`. Locally: the app on 5173 runs from `v2_backend` with venues on, connected to the backend on 3000 and the Docker database.
+Validation: frontend unit tests 1720 passed; backend unit and integration tests 1140 passed, coverage 96.46 / 90.38 / 97.44 / 96.57, including the command's full flow (create, set the password with the link, sign in, the link used once); the full Playwright suite, 640 passed (4 tests that create events through the dialog first failed without a location and were given one).
+Follow-ups/risks: events saved before D130 may have no location; they keep it empty until next saved, when it is asked for.
+Next: Phase 36 — spaces and layout templates.
 ```

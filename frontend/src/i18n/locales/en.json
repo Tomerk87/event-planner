@@ -484,7 +484,8 @@
         "startsAtPast": "Choose a date and time in the future.",
         "timeZone": "Choose a time zone.",
         "maxAttendees": "Enter a whole number between {{min}} and {{max}}.",
-        "defaultAllowedAttendees": "Enter a whole number between {{min}} and {{max}}."
+        "defaultAllowedAttendees": "Enter a whole number between {{min}} and {{max}}.",
+        "location": "Enter where the event takes place, such as an address or “Video call”."
       },
       "photo": {
         "label": "Event Photo",
@@ -1296,7 +1297,7 @@
       "subtitle": "Basic details about your event.",
       "name": "Event Name",
       "location": "Location",
-      "locationHint": "Optional. Shown to guests on the RSVP page, with links to Google Maps and Waze; write the full address as Google Maps shows it.",
+      "locationHint": "Shown to guests on the RSVP page, with links to Google Maps and Waze; write the full address as Google Maps shows it, or “Video call”.",
       "maxAttendees": "Maximum Attendees",
       "maxAttendeesHint": "Allowed range: {{min}} – {{max}} attendees.",
       "maxAttendeesConfirmedHint": "Between {{min}} and {{max}}: {{confirmed}} attendees have already confirmed.",

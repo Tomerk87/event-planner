@@ -212,6 +212,9 @@ describe('sign up, log out and sign in', () => {
     change(within(dialog).getByLabelText(/^Time \*/), {
       target: { value: '18:00' },
     })
+    change(within(dialog).getByLabelText(/^Location/), {
+      target: { value: 'Video call' },
+    })
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Create Event' }),
     )
@@ -236,6 +239,7 @@ describe('sign up, log out and sign in', () => {
       defaultAllowedAttendees: 2,
       rsvpLanguage: 'en',
       country: 'IL',
+      location: 'Garden Hall, Tel Aviv',
     })
     const { router } = renderApp('/events', undefined, { backend })
     await screen.findByRole('heading', { level: 2, name: 'Housewarming' })

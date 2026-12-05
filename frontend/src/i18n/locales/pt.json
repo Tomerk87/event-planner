@@ -484,7 +484,8 @@
         "startsAtPast": "Escolha uma data e um horário no futuro.",
         "timeZone": "Escolha um fuso horário.",
         "maxAttendees": "Digite um número inteiro entre {{min}} e {{max}}.",
-        "defaultAllowedAttendees": "Digite um número inteiro entre {{min}} e {{max}}."
+        "defaultAllowedAttendees": "Digite um número inteiro entre {{min}} e {{max}}.",
+        "location": "Informe onde o evento acontece, como um endereço ou “Chamada de vídeo”."
       },
       "photo": {
         "label": "Foto do evento",
@@ -1296,7 +1297,7 @@
       "subtitle": "Dados básicos do seu evento.",
       "name": "Nome do evento",
       "location": "Local",
-      "locationHint": "Opcional. Aparece para os convidados na página de confirmação, com links para o Google Maps e o Waze; escreva o endereço completo como o Google Maps o mostra.",
+      "locationHint": "Aparece para os convidados na página de confirmação, com links para o Google Maps e o Waze; escreva o endereço completo como o Google Maps o mostra, ou “Chamada de vídeo”.",
       "maxAttendees": "Máximo de pessoas",
       "maxAttendeesHint": "Faixa permitida: {{min}} – {{max}} pessoas.",
       "maxAttendeesConfirmedHint": "Entre {{min}} e {{max}}: {{confirmed}} pessoas já confirmaram.",

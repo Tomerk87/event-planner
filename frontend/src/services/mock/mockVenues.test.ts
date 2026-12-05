@@ -149,6 +149,7 @@ describe('demo venues (V2.2)', () => {
         defaultAllowedAttendees: 5,
         rsvpLanguage: 'en',
         country: 'IL',
+        location: 'Garden Hall, Tel Aviv',
       })
     }
     expect(
@@ -161,6 +162,7 @@ describe('demo venues (V2.2)', () => {
           defaultAllowedAttendees: 5,
           rsvpLanguage: 'en',
           country: 'IL',
+          location: 'Garden Hall, Tel Aviv',
         }),
       ),
     ).toBe('DEMO_EVENT_LIMIT')

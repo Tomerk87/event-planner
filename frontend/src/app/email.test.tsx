@@ -248,7 +248,7 @@ describe('invitation emails (D90)', () => {
         defaultAllowedAttendees: 2,
         rsvpLanguage: 'en',
         country: 'IL',
-        location: null,
+        location: 'Garden Hall, Tel Aviv',
         rsvpTitle: null,
         coverImage: null,
       })

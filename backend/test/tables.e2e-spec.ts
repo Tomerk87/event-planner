@@ -546,6 +546,7 @@ describe('dashboard', () => {
         defaultAllowedAttendees: 6,
         rsvpLanguage: 'en',
         country: 'IL',
+        location: 'Garden Hall, Tel Aviv',
       })
       .expect(200)
     await addTable(owner, base, 1, 4)

@@ -142,6 +142,7 @@ export function describeServicesContract(
           defaultAllowedAttendees: 2,
           rsvpLanguage: 'he',
           country: 'IL',
+          location: 'Garden Hall, Tel Aviv',
         })
 
         expect((await services.events.get(created.id)).role).toBe('OWNER')
@@ -326,15 +327,26 @@ export function describeServicesContract(
           details: { field: 'startsAt', reason: 'past' },
         })
 
+        // Every event has a location (D130): a blank one is refused.
+        await expect(
+          services.events.update(events.owner, {
+            ...event,
+            location: '  ',
+          }),
+        ).rejects.toMatchObject({
+          code: 'VALIDATION',
+          details: { field: 'location' },
+        })
+
         const saved = await services.events.update(events.owner, {
           ...event,
           name: 'Renamed',
-          location: '  ',
+          location: '  Video call ',
         })
         expect(saved).toMatchObject({
           id: event.id,
           name: 'Renamed',
-          location: null,
+          location: 'Video call',
           rsvpLanguage: event.rsvpLanguage,
           rsvpTitle: event.rsvpTitle,
           rsvpSlug: event.rsvpSlug,
@@ -353,6 +365,7 @@ export function describeServicesContract(
           defaultAllowedAttendees: 2,
           rsvpLanguage: 'en' as const,
           country: 'IL' as const,
+          location: 'Garden Hall, Tel Aviv',
         }
 
         const created = await services.events.create({
@@ -519,6 +532,7 @@ export function describeServicesContract(
           defaultAllowedAttendees: 2,
           rsvpLanguage: 'pt',
           country: 'BR',
+          location: 'Garden Hall, Tel Aviv',
         })
         expect(created).toMatchObject({ rsvpLanguage: 'pt', country: 'BR' })
 
@@ -562,6 +576,7 @@ export function describeServicesContract(
         const moved = await services.events.update(created.id, {
           ...created,
           country: 'IL',
+          location: 'Garden Hall, Tel Aviv',
         })
         expect(moved.country).toBe('IL')
         expect(

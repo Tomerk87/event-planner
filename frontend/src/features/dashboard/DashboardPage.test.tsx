@@ -64,6 +64,7 @@ async function newEmptyEvent(services: Services) {
     defaultAllowedAttendees: 4,
     rsvpLanguage: 'en',
     country: 'IL',
+    location: 'Garden Hall, Tel Aviv',
   })
 }
 

@@ -26,6 +26,8 @@ npm run start:dev    # http://localhost:3000/api, documentation at /api/docs
 | `npm run db:deploy` | Apply pending migrations |
 | `npm run openapi` | Write `openapi.json`, the API contract for the frontend |
 | `npm run super-user -- <email> [--off]` | Grant or remove Super User (database only, PRD §3.2); needs `npm run build` first |
+| `npm run super-user -- <email> --create --name "<name>"` | The same, creating the account if it doesn't exist: it gets no password, and the command prints a one-time link to choose one (D131). Safe to run again |
+| `npm run super-user -- <email> --link` | A new one-time link to set the password, for an account whose first link expired |
 | `npm run create-venue -- --name "<venue>" --owner <email> [--language en\|he\|pt] [--sample]` | Create a venue (V2.2) with an existing account as its Owner; `--sample` adds two spaces and a layout, for trying venues locally (refused in production); needs `npm run build` first |
 
 ## Notes

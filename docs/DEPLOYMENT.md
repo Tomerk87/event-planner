@@ -326,12 +326,14 @@ Then sign up with your own email. Accounts made while email is off count as veri
 
 ### Step 13: Make yourself the Super User, and send a test email
 
-On the server, with the email you signed up with:
+On the server, with your own email and name (D131):
 
 ```sh
 cd /opt/event-planner
-docker compose exec backend npm run super-user -- you@example.com
+docker compose exec backend npm run super-user -- you@example.com --create --name "Your Name"
 ```
+
+If the account doesn't exist yet, it is created as a Super User with no password, and the command prints a one-time link (valid 60 minutes) such as `https://your-domain/reset-password?token=…`. Open it and choose your password. If you signed up already, the account is simply made a Super User. Running the command again does no harm; `--link` prints a new link if the first one expired. Give each person their own account; don't share one.
 
 Sign out and in again. In the app, open **System** (Super Users only) and choose **Send a Test Email**; it goes to your own address. It should arrive within a minute.
 
