@@ -955,9 +955,19 @@ Each phase is one pull request into `v2_backend`, with the full checks (lint, ty
 - [x] New tables: organizations, members and their invitations, spaces, layout templates (tables, objects, floor picture), the venue event, the client invitation, its links, the client team and its invitations, venue notices and who read them (D125). An event is venue-managed when it has a `VenueEvent` row; no existing table gains a column.
 - [x] Only adds: existing events stay as they were and are personal. `test/migration.e2e-spec.ts` runs it on a database holding today's data (same rows, columns, rules and indexes after it) and with every migration on an empty one.
 
+### Phase 34b — Connecting groundwork (1 day)
+
+Added with the owner on 2026-12-04: from Phase 35 on, each phase also connects its screens to the server and switches on its part of the venue contract on the API, so it can be tried locally with real accounts.
+
+- [x] `frontend/src/services/api/apiVenues.ts`: venues for real accounts with `VITE_VENUES_ENABLED`, answering as a server without venues until each phase connects its operations (empty lists of venues and notices; "not found"; "not available yet" with the server's `VENUES_ENABLED` on).
+- [x] The venue part of the provider contract (`venuesContract.ts`), by area: on the demo for every area, on the API (`api-test/venues.test.ts`) for the areas built. First area: the workspace (Phase 35).
+- [x] `backend/test/contract-seed.ts` loads the demo's venues (organizations, members, invitations, spaces, templates, venue events, client invitations and links, client teams, notices) into the test database.
+- [x] The venue rules (`domain/venues.ts`) and their tests copied to the server, kept identical by `sameAsFrontend.test.ts`.
+- [x] `npm run create-venue` (brought forward from Phase 35): a venue with an existing account as its Owner, `--sample` for two spaces and a layout; and "Try venues with real accounts" in `README.md`.
+
 ### Phase 35 — Venue workspace and team (2 days)
 
-- [ ] Workspaces, venue settings, team (invite, change role, remove, resend, cancel), the team invitation email, and a script that creates a venue.
+- [ ] Workspaces, venue settings, team (invite, change role, remove, resend, cancel), the team invitation email. Connect the switcher, Venue Settings and Team; switch on the `workspace` area on the API.
 - [ ] Cross-organization tests: a member of another venue, a client, a stranger and a signed-out visitor get "not found" everywhere; guessed ids don't work.
 
 ### Phase 36 — Spaces and layout templates (2 days)
@@ -1964,5 +1974,10 @@ Next: Phase 34 — the database migration.
 2026-12-04 — Phase 34 (V2.2 backend) — The venues migration (`20261204160124_venues`, D125): 14 new tables and 5 new types, with the database's own checks (ranges like the event's, a link used exactly when it has a time of use, no lead invitation, notes up to 300 characters) and references (a venue's event only in its own space; a space with events can't be deleted). No existing table is altered. One shared list of tables (`test/tables.ts`) for the tests and the contract seed, with a test that it holds every table.
 Validation: backend lint, typecheck; unit tests 809 passed; integration tests 310 passed against the local database, including the migration test on today's data and on an empty database; the migration test fails when the migration adds a column to Event or changes a guest (checked by hand, then removed); `prisma migrate diff` shows the schema and the migrations match.
 Follow-ups/risks: one client lead per event is the application's rule (Phase 38), not the database's. Venue name and address are read live from the venue and space, not copied to the event; the event keeps its own location.
+Next: Phase 35 — the venue workspace and team.
+
+2026-12-04 — Phase 34b (V2.2 backend) — Connecting groundwork, so each phase from 35 on connects its screens: `apiVenues.ts` for real accounts (`VITE_VENUES_ENABLED`), answering as a server without venues until each phase connects its operations; the venue contract (`venuesContract.ts`) with its first area (the workspace), passing on the demo and switched off on the API until Phase 35; the contract seed loads the demo's venues; the venue rules shared with the server; `npm run create-venue` with `--sample`; README "Try venues with real accounts".
+Validation: frontend lint, typecheck, format; unit tests 1760 passed (the venue contract on the demo, `apiVenues`, new tests of the venue rules' limits, objects and notices, shared with the server); `npm run test:api` 65 passed with the venues seeded before each test, the venue area skipped there; backend lint, typecheck, format; unit and integration tests 1163 passed with coverage 95.97 / 89.67 / 97.51 / 96.09, above every minimum; `npm run create-venue` checked by hand.
+Follow-ups/risks: the venue contract holds the workspace area only; each phase adds its own area from the demo's venue tests.
 Next: Phase 35 — the venue workspace and team.
 ```

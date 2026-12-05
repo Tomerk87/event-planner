@@ -35,6 +35,8 @@ export function createApiBackend(
     preferences: PreferencesService
     /** The interface language, for the emails a request sends (D88). */
     language?: () => Language
+    /** Venues (V2.2, `VITE_VENUES_ENABLED`); off by default. */
+    venues?: boolean
   },
 ): ApiBackend {
   const language = options.language ?? (() => 'en')
@@ -46,7 +48,12 @@ export function createApiBackend(
   // Asking who is signed in expects "nobody" as an answer: it never means
   // that a session ended.
   const quiet = createHttp(options)
-  const services = createApiServices(http, options.preferences, language)
+  const services = createApiServices(
+    http,
+    options.preferences,
+    language,
+    options.venues ?? false,
+  )
   const sessionOf = (user: User): Session => ({
     workspace: 'account',
     userId: user.id,

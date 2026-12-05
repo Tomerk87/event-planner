@@ -11,6 +11,9 @@ import {
   sameDayEvents,
   emptyTemplate,
   invitationExpiresAt,
+  isNoticeOpen,
+  noticeSeverity,
+  overCapacity,
   templateAsLayout,
   templateFigures,
   templateTableId,
@@ -18,6 +21,7 @@ import {
   validateTemplateName,
   validateOrganizationInput,
   validateSpaceInput,
+  validateVenueNote,
   venueCan,
   venueEventStatus,
   type ClientInvitation,
@@ -25,6 +29,7 @@ import {
   type OrganizationInput,
   type SpaceInput,
   type VenueAction,
+  type VenueNotice,
 } from './venues.ts'
 
 const now = new Date('2026-11-27T12:00:00.000Z')
@@ -512,5 +517,205 @@ describe('client invitation links (Phase 28)', () => {
     for (const token of tokens) {
       expect(token).toMatch(/^[0-9a-f]{32}$/)
     }
+  })
+})
+
+describe('the limits of names and settings (Phases 25–26)', () => {
+  const space: SpaceInput = {
+    name: 'Main Hall',
+    address: '12 Orchard Lane',
+    maxPeople: 200,
+    maxTables: 20,
+    timeZone: 'Asia/Jerusalem',
+  }
+  const organization: OrganizationInput = {
+    name: 'Grand Garden Hall',
+    defaultLanguage: 'en',
+    contactEmail: null,
+    contactPhone: null,
+  }
+  const codeOf = (action: () => unknown) => {
+    try {
+      action()
+      return 'NO_ERROR'
+    } catch (error) {
+      return error instanceof DomainError ? error.details['field'] : 'OTHER'
+    }
+  }
+
+  it('refuses names and an address longer than allowed', () => {
+    expect(codeOf(() => validateTemplateName('x'.repeat(81), []))).toBe('name')
+    expect(
+      codeOf(() => validateSpaceInput({ ...space, name: 'x'.repeat(81) }, [])),
+    ).toBe('name')
+    expect(
+      codeOf(() =>
+        validateSpaceInput({ ...space, address: 'x'.repeat(161) }, []),
+      ),
+    ).toBe('address')
+    expect(
+      codeOf(() =>
+        validateOrganizationInput({ ...organization, name: 'x'.repeat(81) }),
+      ),
+    ).toBe('name')
+  })
+
+  it('refuses an unknown language and a phone longer than allowed', () => {
+    expect(
+      codeOf(() =>
+        validateOrganizationInput({
+          ...organization,
+          defaultLanguage: 'fr' as never,
+        }),
+      ),
+    ).toBe('defaultLanguage')
+    expect(
+      codeOf(() =>
+        validateOrganizationInput({
+          ...organization,
+          contactPhone: '1'.repeat(31),
+        }),
+      ),
+    ).toBe('contactPhone')
+  })
+})
+
+describe('a template’s objects (Phases 26–27)', () => {
+  const stage = {
+    id: 'stage',
+    kind: 'STAGE' as const,
+    x: 1000,
+    y: 100,
+    width: 600,
+    height: 200,
+    rotation: 0,
+    label: 'Stage',
+  }
+  const template = {
+    ...emptyTemplate('tpl-1', 'spc-1', 'Rounds', '2026-11-01T00:00:00.000Z'),
+    objects: [stage],
+  }
+
+  it('go to the plan, back to the template and to a new event as copies', () => {
+    const layout = templateAsLayout(template)
+    expect(layout.objects).toEqual([stage])
+    expect(layout.objects[0]).not.toBe(stage)
+    const moved = { ...stage, x: 1200 }
+    expect(
+      applyLayoutToTemplate(template, { ...layout, objects: [moved] }).objects,
+    ).toEqual([moved])
+    const copy = copyTemplateToEvent(template, 'evt-9', () => 'tbl-1')
+    expect(copy.layout.objects).toEqual([stage])
+    expect(copy.layout.objects[0]).not.toBe(stage)
+  })
+})
+
+describe('the venue’s changes under the client (D114, D122)', () => {
+  const notice = (change: Partial<VenueNotice>): VenueNotice => ({
+    id: 'ntc-1',
+    eventId: 'evt-1',
+    kind: 'TABLE_REMOVED',
+    tableId: 'tbl-1',
+    tableNumber: 1,
+    parties: 1,
+    people: 2,
+    guestIds: ['gst-1'],
+    changes: [],
+    note: null,
+    actorName: 'Alex Morgan',
+    createdAt: '2026-11-27T10:00:00.000Z',
+    readBy: [],
+    handledAt: null,
+    ...change,
+  })
+  const guest = (
+    change: Partial<
+      Parameters<typeof overCapacity>[1][number] & { id: string }
+    >,
+  ) => ({
+    id: 'gst-1',
+    tableId: null as string | null,
+    confirmedAttendees: 2 as number | null,
+    rsvpStatus: 'APPROVED',
+    deleted: false,
+    ...change,
+  })
+  const table = { id: 'tbl-1', capacity: 3 }
+
+  it('needs action for the room under guests, informs about the rest', () => {
+    expect(noticeSeverity({ kind: 'TABLE_REMOVED' })).toBe('ACTION')
+    expect(noticeSeverity({ kind: 'TABLE_OVER_CAPACITY' })).toBe('ACTION')
+    expect(noticeSeverity({ kind: 'DETAILS_CHANGED' })).toBe('INFO')
+  })
+
+  it('keeps an optional note of up to 300 characters, trimmed', () => {
+    expect(validateVenueNote('  We need the dance floor. ')).toBe(
+      'We need the dance floor.',
+    )
+    expect(validateVenueNote('   ')).toBeNull()
+    expect(validateVenueNote(undefined)).toBeNull()
+    expect(validateVenueNote('x'.repeat(300))).toHaveLength(300)
+    expect(() => validateVenueNote('x'.repeat(301))).toThrow(DomainError)
+  })
+
+  it('counts only approved, present guests seated at the table', () => {
+    const seated = { tableId: 'tbl-1' }
+    expect(
+      overCapacity(table, [
+        guest(seated),
+        guest({ ...seated, id: 'gst-2', confirmedAttendees: 2 }),
+        guest({ ...seated, id: 'gst-3', deleted: true }),
+        guest({ ...seated, id: 'gst-4', rsvpStatus: 'DECLINED' }),
+        guest({ id: 'gst-5', tableId: 'tbl-2' }),
+      ]),
+    ).toBe(1)
+    expect(overCapacity(table, [guest(seated)])).toBe(0)
+    expect(
+      overCapacity(table, [guest({ ...seated, confirmedAttendees: null })]),
+    ).toBe(0)
+  })
+
+  it('keeps an over-capacity notice open until the table fits or is gone', () => {
+    const over = notice({ kind: 'TABLE_OVER_CAPACITY' })
+    const crowd = [
+      guest({ tableId: 'tbl-1', confirmedAttendees: 2 }),
+      guest({ id: 'gst-2', tableId: 'tbl-1', confirmedAttendees: 2 }),
+    ]
+    expect(isNoticeOpen(over, [table], crowd, 'usr-c1')).toBe(true)
+    expect(
+      isNoticeOpen(over, [{ ...table, capacity: 4 }], crowd, 'usr-c1'),
+    ).toBe(false)
+    expect(isNoticeOpen(over, [], crowd, 'usr-c1')).toBe(false)
+  })
+
+  it('keeps a removed table’s notice open until its guests are seated, or it is closed', () => {
+    const removed = notice({})
+    expect(isNoticeOpen(removed, [], [guest({})], 'usr-c1')).toBe(true)
+    expect(
+      isNoticeOpen(removed, [], [guest({ tableId: 'tbl-2' })], 'usr-c1'),
+    ).toBe(false)
+    expect(
+      isNoticeOpen(removed, [], [guest({ deleted: true })], 'usr-c1'),
+    ).toBe(false)
+    expect(
+      isNoticeOpen(removed, [], [guest({ rsvpStatus: 'DECLINED' })], 'usr-c1'),
+    ).toBe(false)
+    expect(isNoticeOpen(removed, [], [guest({ id: 'gst-9' })], 'usr-c1')).toBe(
+      false,
+    )
+    expect(
+      isNoticeOpen(
+        notice({ handledAt: '2026-11-28T10:00:00.000Z' }),
+        [],
+        [guest({})],
+        'usr-c1',
+      ),
+    ).toBe(false)
+  })
+
+  it('keeps information open for each reader until they read it', () => {
+    const changed = notice({ kind: 'DETAILS_CHANGED', readBy: ['usr-c1'] })
+    expect(isNoticeOpen(changed, [], [], 'usr-c1')).toBe(false)
+    expect(isNoticeOpen(changed, [], [], 'usr-c2')).toBe(true)
   })
 })
