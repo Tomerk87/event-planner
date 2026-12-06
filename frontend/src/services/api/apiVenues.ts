@@ -1,8 +1,15 @@
 import { DomainError, isDomainError } from '../../domain/errors.ts'
 import type { Language } from '../../i18n/languages.ts'
-import type { VenueOrganization } from '../../domain/venues.ts'
+import type {
+  LayoutTemplate,
+  VenueOrganization,
+  VenueSpace,
+} from '../../domain/venues.ts'
 import type {
   ServerFeatures,
+  SpaceDetails,
+  SpaceSummary,
+  TemplateDetails,
   VenueTeam,
   VenueWorkspace,
   VenuesService,
@@ -30,6 +37,8 @@ export function createApiVenues(
   language: () => Language = () => 'en',
 ): VenuesService {
   const venue = (organizationId: string) => `/venues/${at(organizationId)}`
+  const template = (organizationId: string, templateId: string) =>
+    `${venue(organizationId)}/templates/${at(templateId)}`
   let serverVenues: Promise<boolean> | null = null
   /** Asked once; asked again after a failed answer. */
   function serverHasVenues(): Promise<boolean> {
@@ -94,22 +103,67 @@ export function createApiVenues(
       http.post<void>(`${venue(organizationId)}/team/invitations/cancel`, {
         email,
       }),
-    // Phase 36: spaces and layout templates. The list is empty until then,
-    // so a venue's pages open; anything else says "not available yet".
-    listSpaces: async () => [],
-    getSpace: pending(36),
-    createSpace: pending(36),
-    updateSpace: pending(36),
-    setSpaceArchived: pending(36),
-    duplicateTemplate: pending(36),
-    setTemplateArchived: pending(36),
-    getTemplate: pending(36),
-    createTemplate: pending(36),
-    renameTemplate: pending(36),
-    saveTemplateLayout: pending(36),
-    addTemplateTable: pending(36),
-    updateTemplateTable: pending(36),
-    removeTemplateTable: pending(36),
+    // Phase 36: spaces and layout templates.
+    listSpaces: (organizationId) =>
+      http.get<SpaceSummary[]>(`${venue(organizationId)}/spaces`),
+    getSpace: (organizationId, spaceId) =>
+      http.get<SpaceDetails>(`${venue(organizationId)}/spaces/${at(spaceId)}`),
+    createSpace: (organizationId, input) =>
+      http.post<VenueSpace>(`${venue(organizationId)}/spaces`, input),
+    updateSpace: (organizationId, spaceId, input) =>
+      http.put<VenueSpace>(
+        `${venue(organizationId)}/spaces/${at(spaceId)}`,
+        input,
+      ),
+    setSpaceArchived: (organizationId, spaceId, archived) =>
+      http.put<VenueSpace>(
+        `${venue(organizationId)}/spaces/${at(spaceId)}/archived`,
+        { archived },
+      ),
+    createTemplate: (organizationId, spaceId, name) =>
+      http.post<LayoutTemplate>(
+        `${venue(organizationId)}/spaces/${at(spaceId)}/templates`,
+        { name },
+      ),
+    getTemplate: (organizationId, templateId) =>
+      http.get<TemplateDetails>(template(organizationId, templateId)),
+    renameTemplate: (organizationId, templateId, name) =>
+      http.put<LayoutTemplate>(`${template(organizationId, templateId)}/name`, {
+        name,
+      }),
+    duplicateTemplate: (organizationId, templateId) =>
+      http.post<LayoutTemplate>(
+        `${template(organizationId, templateId)}/duplicate`,
+      ),
+    setTemplateArchived: (organizationId, templateId, archived) =>
+      http.put<LayoutTemplate>(
+        `${template(organizationId, templateId)}/archived`,
+        { archived },
+      ),
+    saveTemplateLayout: (organizationId, templateId, input) =>
+      http.put<LayoutTemplate>(
+        `${template(organizationId, templateId)}/layout`,
+        input,
+      ),
+    addTemplateTable: (organizationId, templateId, input) =>
+      http.post<LayoutTemplate>(
+        `${template(organizationId, templateId)}/tables`,
+        input,
+      ),
+    updateTemplateTable: (organizationId, templateId, number, input) =>
+      http.put<LayoutTemplate>(
+        `${template(organizationId, templateId)}/tables/${number}`,
+        input,
+      ),
+    // A DELETE's answer isn't read, so the template is read after it.
+    removeTemplateTable: async (organizationId, templateId, number) => {
+      await http.delete(
+        `${template(organizationId, templateId)}/tables/${number}`,
+      )
+      return (
+        await http.get<TemplateDetails>(template(organizationId, templateId))
+      ).template
+    },
     // Phase 37: the venue's events; the list is empty until then.
     listEvents: async () => [],
     createEvent: pending(37),

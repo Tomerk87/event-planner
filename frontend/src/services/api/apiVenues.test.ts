@@ -67,7 +67,7 @@ function documented({ method, path }: Call): boolean {
   })
 }
 
-describe('venues for real accounts (Phases 34b–35)', () => {
+describe('venues for real accounts (Phases 34b–36)', () => {
   it('calls the server for the workspace, settings and team (Phase 35)', async () => {
     const { http, calls } = server({ venues: true })
     const venues = createApiVenues(http, () => 'he')
@@ -128,6 +128,52 @@ describe('venues for real accounts (Phases 34b–35)', () => {
     expect(calls.filter((call) => !documented(call))).toEqual([])
   })
 
+  it('calls the server for spaces and layout templates (Phase 36)', async () => {
+    const { http, calls } = server({ venues: true })
+    const venues = createApiVenues(http)
+    const space = {
+      name: 'Main Hall',
+      address: '12 Orchard Lane',
+      maxPeople: 250,
+      maxTables: null,
+      timeZone: 'Asia/Jerusalem',
+    }
+    const table = { number: 1, capacity: 10, shape: 'CIRCLE' as const }
+    await venues.listSpaces('org-1')
+    await venues.getSpace('org-1', 'spc-1')
+    await venues.createSpace('org-1', space)
+    await venues.updateSpace('org-1', 'spc-1', space)
+    await venues.setSpaceArchived('org-1', 'spc-1', true)
+    await venues.createTemplate('org-1', 'spc-1', 'Rounds')
+    await venues.getTemplate('org-1', 'tpl-1')
+    await venues.renameTemplate('org-1', 'tpl-1', 'Gala')
+    await venues.duplicateTemplate('org-1', 'tpl-1')
+    await venues.setTemplateArchived('org-1', 'tpl-1', false)
+    await venues.saveTemplateLayout('org-1', 'tpl-1', {} as never)
+    await venues.addTemplateTable('org-1', 'tpl-1', table)
+    await venues.updateTemplateTable('org-1', 'tpl-1', 1, table)
+    await venues.removeTemplateTable('org-1', 'tpl-1', 1).catch(() => null)
+    expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual([
+      'GET /venues/org-1/spaces',
+      'GET /venues/org-1/spaces/spc-1',
+      'POST /venues/org-1/spaces',
+      'PUT /venues/org-1/spaces/spc-1',
+      'PUT /venues/org-1/spaces/spc-1/archived',
+      'POST /venues/org-1/spaces/spc-1/templates',
+      'GET /venues/org-1/templates/tpl-1',
+      'PUT /venues/org-1/templates/tpl-1/name',
+      'POST /venues/org-1/templates/tpl-1/duplicate',
+      'PUT /venues/org-1/templates/tpl-1/archived',
+      'PUT /venues/org-1/templates/tpl-1/layout',
+      'POST /venues/org-1/templates/tpl-1/tables',
+      'PUT /venues/org-1/templates/tpl-1/tables/1',
+      'DELETE /venues/org-1/templates/tpl-1/tables/1',
+      // The template is read again after a table is removed.
+      'GET /venues/org-1/templates/tpl-1',
+    ])
+    expect(calls.filter((call) => !documented(call))).toEqual([])
+  })
+
   it('shows no venues while the server has them off, so every page looks as before', async () => {
     const { http } = server({ venues: false })
     const venues = createApiVenues(http)
@@ -136,10 +182,9 @@ describe('venues for real accounts (Phases 34b–35)', () => {
     expect(await codeOf(venues.getWorkspace('org-1'))).toBe('NOT_FOUND')
   })
 
-  it('opens a venue’s pages before their parts are built: empty lists', async () => {
+  it('opens a venue’s pages before their parts are built: an empty list of events', async () => {
     const { http, calls } = server({ venues: true })
     const venues = createApiVenues(http)
-    expect(await venues.listSpaces('org-1')).toEqual([])
     expect(await venues.listEvents('org-1')).toEqual([])
     expect(await venues.listNotices('event-1')).toEqual([])
     expect(calls).toEqual([])
@@ -147,7 +192,7 @@ describe('venues for real accounts (Phases 34b–35)', () => {
 
   it('says "not available yet" for a part not built, and "not found" with venues off', async () => {
     const on = createApiVenues(server({ venues: true }).http)
-    expect(await codeOf(on.createSpace('org-1', {} as never))).toBe(
+    expect(await codeOf(on.createEvent('org-1', {} as never))).toBe(
       'UNAVAILABLE',
     )
     expect(await codeOf(on.getClientInvitation('token'))).toBe('UNAVAILABLE')
@@ -160,16 +205,20 @@ describe('venues for real accounts (Phases 34b–35)', () => {
     )
     // A server from before Phase 33 says nothing about venues: off.
     const old = createApiVenues(server({}).http)
-    expect(await codeOf(old.getSpace('org-1', 'space-1'))).toBe('NOT_FOUND')
+    expect(await codeOf(old.inviteClient('org-1', 'event-1', 'a@b.co'))).toBe(
+      'NOT_FOUND',
+    )
   })
 
   it('asks the server’s setting once, and again after it could not answer', async () => {
     let fail = true
     const { http, calls } = server({ venues: true, failFeatures: () => fail })
     const venues = createApiVenues(http)
-    expect(await codeOf(venues.getTemplate('org-1', 'tpl-1'))).toBe('NOT_FOUND')
+    expect(await codeOf(venues.getEventPeople('org-1', 'evt-1'))).toBe(
+      'NOT_FOUND',
+    )
     fail = false
-    expect(await codeOf(venues.getTemplate('org-1', 'tpl-1'))).toBe(
+    expect(await codeOf(venues.getEventPeople('org-1', 'evt-1'))).toBe(
       'UNAVAILABLE',
     )
     expect(await codeOf(venues.createEvent('org-1', {} as never))).toBe(

@@ -995,7 +995,7 @@ Owner request, 2026-12-05 (D128).
 
 ### Phase 36 — Spaces and layout templates (2 days)
 
-- [ ] Spaces: create, edit, archive and restore. Templates: create, rename, duplicate, archive, edit the tables and the plan, floor picture upload.
+- [x] Spaces: create, edit (photo kept, replaced or removed), archive and restore. Templates: create, rename, duplicate (with its own copy of the floor picture), archive, add, change and remove tables, save the plan (a stale save refused), floor picture. My Spaces and a space's page show each space's layouts and upcoming events (`venue-records.ts`, shared with Phase 37). Connected in the frontend; the `spaces` area of the venue contract runs on the API.
 
 ### Phase 37 — Create a venue event (1.5 days)
 
@@ -1006,6 +1006,15 @@ Owner request, 2026-12-05 (D128).
 
 - [ ] Deleting only before the client joins; then Cancel Event by the Venue Owner: a booking record for the venue, the client told (bell and email), the guest list read-only for 30 days, then deleted (D129).
 - [ ] "Keep planning on my own" for the client lead at any time: the event becomes personal in place with its guests, answers, RSVP page, message, tables and seating; the venue's room drawing, address and maximum stay; the RSVP and sending pause until a location is added and the date, time and texts are confirmed; the venue told.
+
+### Phase 37c — Becoming a venue (2.5 days)
+
+Owner decision, 2026-12-06 (D132).
+
+- [ ] After sign-up, a card like Try Demo's: "I'm planning my event" or "I own a venue". Asked once; closing it is "planning my event". People who sign up from an invitation skip it.
+- [ ] "I own a venue" asks the venue's name only, creates the venue with the user as its Owner, and opens its (empty) My Spaces. "Register a venue" in the workspace switcher adds another.
+- [ ] A new venue sets everything up at once; inviting clients waits for a Super User's approval ("Venues awaiting approval": Approve or Decline), with a notice to the venue.
+- [ ] Landing: someone whose only role is in a venue lands on it; others where they last worked, or My Events.
 
 ### Phase 38 — Client invitations (2 days)
 
@@ -2028,4 +2037,9 @@ Next: Phase 35c — an event's location is required.
 Validation: frontend unit tests 1720 passed; backend unit and integration tests 1140 passed, coverage 96.46 / 90.38 / 97.44 / 96.57, including the command's full flow (create, set the password with the link, sign in, the link used once); the full Playwright suite, 640 passed (4 tests that create events through the dialog first failed without a location and were given one).
 Follow-ups/risks: events saved before D130 may have no location; they keep it empty until next saved, when it is asked for.
 Next: Phase 36 — spaces and layout templates.
+
+2026-12-06 — Phase 36 (V2.2 backend) — Spaces and layout templates on the server (`SpacesService`, `SpacesController` behind `VenuesEnabledGuard`; stored records turned into the shared shapes in `venue-records.ts`, with the venue's event summaries for the space pages), connected in the frontend (`apiVenues.ts`). The `spaces` area of the venue contract runs on the demo and the API. Decided with the owner: becoming a venue (D132, Phase 37c); a free month then a subscription in future features.
+Validation: backend venue integration tests 18 passed (spaces with a photo kept, replaced and removed; unique names; templates with tables, the plan, a stale save refused, a copy with its own picture; Manager allowed, Super User read-only, other venues and malformed ids not found); `npm run test:api` 77 passed; frontend API tests checked against the server's API description; Playwright `real-venues.spec.ts` 6 passed (a space and a layout built with a real account, kept after a reload); full suites: backend 1144 (coverage 96.39 / 90.08 / 97.56 / 96.49), frontend 1725, Playwright 642.
+Follow-ups/risks: removing a template's table reads the template again, since the HTTP helper ignores a DELETE's answer.
+Next: Phase 37 — create a venue event.
 ```

@@ -1,5 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger'
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator'
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator'
 import { LanguageDto } from '../auth/auth.dto.ts'
 
 const MEMBER_ROLES = ['VENUE_OWNER', 'VENUE_MANAGER'] as const
@@ -97,4 +105,48 @@ export class InvitationEmailDto extends LanguageDto {
 export class InviteResultDto {
   /** True when an existing account joined at once; false for an invitation. */
   joined!: boolean
+}
+
+/** A space's fields (mockup #4); the rules are in src/domain/venues.ts. */
+export class SpaceInputDto {
+  @IsString()
+  @MaxLength(200)
+  name!: string
+
+  @IsString()
+  @MaxLength(400)
+  address!: string
+
+  @IsInt()
+  maxPeople!: number
+
+  @ApiProperty({ type: Number, nullable: true })
+  @ValidateIf((_, value) => value !== null)
+  @IsInt()
+  maxTables!: number | null
+
+  @IsString()
+  @MaxLength(80)
+  timeZone!: string
+
+  /**
+   * A new photo as a `data:image/...;base64,` address, the current photo's
+   * own address to keep it, null to remove it; left out, it is unchanged.
+   */
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1_500_000)
+  photo?: string | null
+}
+
+export class ArchivedDto {
+  @IsBoolean()
+  archived!: boolean
+}
+
+export class TemplateNameDto {
+  @IsString()
+  @MaxLength(200)
+  name!: string
 }

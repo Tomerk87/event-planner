@@ -30,5 +30,5 @@ describeVenuesContract(
         state.users.find((user) => user.id === PEOPLE[person])!.email,
     }
   },
-  ['workspace'],
+  ['workspace', 'spaces'],
 )
