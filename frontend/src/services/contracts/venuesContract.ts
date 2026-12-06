@@ -13,7 +13,9 @@ import type { VenuesService } from './index.ts'
  */
 export type VenueArea =
   /** Phase 35: the user's venues, their settings and team. */
-  'workspace'
+  | 'workspace'
+  /** Phase 36: spaces and layout templates. */
+  | 'spaces'
 
 /** The people of the sample venue (Grand Garden Hall, the demo's org-1). */
 export type VenuePerson =
@@ -241,6 +243,168 @@ export function describeVenuesContract(
         expect(await codeOf(owner.removeMember(org, me.userId))).toBe(
           'SELF_PERMISSION',
         )
+      })
+    })
+
+    area('spaces')('spaces and layout templates (Phase 36)', () => {
+      const SPACE = {
+        name: 'Lakeside Terrace',
+        address: '1 Lake Road',
+        maxPeople: 80,
+        maxTables: null,
+        timeZone: 'Asia/Jerusalem',
+      }
+
+      it('lists the venue’s spaces by name, with their layouts', async () => {
+        const t = await setup()
+        const spaces = await (await t.as('manager')).listSpaces(t.id('org-1'))
+        expect(
+          spaces.map(({ space, layoutCount }) => [
+            space.name,
+            space.archived,
+            layoutCount,
+          ]),
+        ).toEqual([
+          ['Garden', false, 2],
+          ['Main Hall', false, 3],
+          ['Rooftop Lounge', false, 0],
+          ['Winter Pavilion', true, 1],
+        ])
+        const main = spaces.find(({ space }) => space.name === 'Main Hall')!
+        const details = await (
+          await t.as('owner')
+        ).getSpace(t.id('org-1'), main.space.id)
+        expect(
+          details.templates.map(({ template, figures }) => [
+            template.name,
+            template.archived,
+            figures.tables > 0,
+          ]),
+        ).toEqual([
+          ['Bar Mitzvah Mixed', false, true],
+          ['Classic Rounds', true, true],
+          ['Gala Long Tables', false, true],
+          ['Wedding Rounds', false, true],
+        ])
+      })
+
+      it('creates, changes and archives a space, with a unique name', async () => {
+        const t = await setup()
+        const manager = await t.as('manager')
+        const org = t.id('org-1')
+        const created = await manager.createSpace(org, {
+          ...SPACE,
+          name: '  Lakeside Terrace ',
+        })
+        expect(created).toMatchObject({
+          name: 'Lakeside Terrace',
+          archived: false,
+        })
+        await expect(
+          manager.createSpace(org, { ...SPACE, name: 'main hall' }),
+        ).rejects.toMatchObject({
+          code: 'VALIDATION',
+          details: { field: 'name', reason: 'duplicate' },
+        })
+        expect(
+          await manager.updateSpace(org, created.id, {
+            ...SPACE,
+            maxPeople: 120,
+          }),
+        ).toMatchObject({ maxPeople: 120 })
+        expect(
+          (await manager.setSpaceArchived(org, created.id, true)).archived,
+        ).toBe(true)
+      })
+
+      it('builds a template: tables, its plan, a stale save refused, and a copy', async () => {
+        const t = await setup()
+        const owner = await t.as('owner')
+        const org = t.id('org-1')
+        const space = await owner.createSpace(org, SPACE)
+        const template = await owner.createTemplate(org, space.id, ' Rounds ')
+        expect(template).toMatchObject({
+          name: 'Rounds',
+          version: 0,
+          tables: [],
+        })
+        await owner.addTemplateTable(org, template.id, {
+          number: 1,
+          capacity: 10,
+          shape: 'CIRCLE',
+        })
+        const withTwo = await owner.addTemplateTable(org, template.id, {
+          number: 2,
+          capacity: 8,
+          shape: 'SQUARE',
+        })
+        expect(withTwo.tables.map((table) => table.number)).toEqual([1, 2])
+        await expect(
+          owner.addTemplateTable(org, template.id, {
+            number: 2,
+            capacity: 8,
+            shape: 'SQUARE',
+          }),
+        ).rejects.toMatchObject({ code: 'DUPLICATE_TABLE_NUMBER' })
+        const changed = await owner.updateTemplateTable(org, template.id, 2, {
+          number: 2,
+          capacity: 12,
+          shape: 'RECTANGLE',
+        })
+        expect(changed.tables[1]).toMatchObject({ capacity: 12 })
+        const plan = {
+          version: 0,
+          roomWidth: 2400,
+          roomDepth: 1800,
+          floorImage: null,
+          floorImageTransparency: 40,
+          floorImageZoom: 100,
+          floorImageRotation: 0,
+          placements: [
+            { tableId: `${template.id}#1`, x: 400, y: 300, rotation: 0 },
+          ],
+          objects: [],
+        }
+        const saved = await owner.saveTemplateLayout(org, template.id, plan)
+        expect(saved).toMatchObject({ version: 1, roomWidth: 2400 })
+        expect(saved.tables[0]).toMatchObject({ number: 1, x: 400, y: 300 })
+        await expect(
+          owner.saveTemplateLayout(org, template.id, plan),
+        ).rejects.toMatchObject({ code: 'LAYOUT_CHANGED' })
+        const withOne = await owner.removeTemplateTable(org, template.id, 2)
+        expect(withOne.tables.map((table) => table.number)).toEqual([1])
+
+        const copy = await owner.duplicateTemplate(org, template.id)
+        expect(copy).toMatchObject({ name: 'Rounds (2)', version: 0 })
+        expect(copy.tables).toEqual(withOne.tables)
+        expect((await owner.renameTemplate(org, copy.id, 'Gala')).name).toBe(
+          'Gala',
+        )
+        expect(
+          (await owner.setTemplateArchived(org, copy.id, true)).archived,
+        ).toBe(true)
+        const details = await owner.getTemplate(org, template.id)
+        expect(details).toMatchObject({
+          template: { id: template.id, name: 'Rounds' },
+          space: { id: space.id },
+          upcomingEventCount: 0,
+        })
+      })
+
+      it('reaches no other venue’s spaces', async () => {
+        const t = await setup()
+        const manager = await t.as('manager')
+        const outsider = await t.as('outsider')
+        const mine = await (await t.as('owner')).listSpaces(t.id('org-1'))
+        const spaceId = mine[0]!.space.id
+        for (const action of [
+          () => outsider.listSpaces(t.id('org-1')),
+          () => outsider.getSpace(t.id('org-1'), spaceId),
+          () => manager.listSpaces(t.id('org-2')),
+          () => manager.createSpace(t.id('org-2'), SPACE),
+        ]) {
+          expect(await codeOf(action())).toBe('NOT_FOUND')
+        }
       })
     })
   })

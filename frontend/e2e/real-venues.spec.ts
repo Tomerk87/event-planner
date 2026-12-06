@@ -100,3 +100,59 @@ test('a venue another account owns is not found', async ({
     page.getByRole('heading', { level: 1, name: 'Page not found' }),
   ).toBeVisible()
 })
+
+test('a real venue builds a space and a layout, kept on the server (Phase 36)', async ({
+  page,
+  isMobile,
+}) => {
+  const owner = await signUpByApi(page, 'Dana Levi')
+  const organizationId = createVenueFor(
+    owner.email,
+    `Garden Hall ${Date.now()}`,
+  )
+
+  await page.goto(`/venues/${organizationId}/spaces`)
+  // The sample venue has two spaces; a new one joins them.
+  await page.getByRole('button', { name: 'Create Space' }).first().click()
+  const dialog = page.getByRole('dialog', { name: 'Create Space' })
+  await dialog.getByRole('textbox', { name: /Space Name/ }).fill('Sky Terrace')
+  await dialog.getByRole('textbox', { name: /Address/ }).fill('1 Sky Road')
+  await dialog.getByRole('textbox', { name: /Maximum People/ }).fill('90')
+  await dialog.getByRole('button', { name: 'Create Space' }).click()
+  await page.getByRole('link', { name: 'Open Space: Sky Terrace' }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sky Terrace' }),
+  ).toBeVisible()
+  await page.reload()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sky Terrace' }),
+  ).toBeVisible()
+  await expectNoViolations(page)
+
+  // The plan is edited on a wider screen (D100).
+  if (isMobile) {
+    return
+  }
+  await page.getByRole('button', { name: 'Add Layout' }).click()
+  const layout = page.getByRole('dialog', { name: 'Add Layout' })
+  await layout.getByRole('textbox', { name: /Layout Name/ }).fill('Sky Rounds')
+  await layout.getByRole('button', { name: 'Create Layout' }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: /Sky Rounds/ }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Add Table' }).first().click()
+  await page
+    .getByRole('dialog', { name: /Add Table/ })
+    .getByRole('button', { name: /Add Table/ })
+    .click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Edit Layout' }).click()
+  await page.getByRole('button', { name: 'Place Table 1 on the plan' }).click()
+  await expect(page.getByText('Every table is on the plan.')).toBeVisible()
+  await page.getByRole('button', { name: 'Save Layout' }).click()
+  await expect(page.getByText('The floor plan was saved.')).toBeVisible()
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Edit Layout' }).click()
+  await expect(page.getByText('Every table is on the plan.')).toBeVisible()
+})

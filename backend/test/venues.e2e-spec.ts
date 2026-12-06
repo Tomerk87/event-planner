@@ -557,3 +557,396 @@ describe('the venue workspace and team (Phase 35)', () => {
     await owner.browser.get(`/api/venues/${org}`).expect(404)
   })
 })
+
+describe('spaces and layout templates (Phase 36)', () => {
+  let t: TestApp
+
+  beforeAll(async () => {
+    t = await createTestApp({ venuesEnabled: true })
+  })
+  afterAll(async () => {
+    await t.close()
+  })
+  beforeEach(async () => {
+    await resetDatabase(t.prisma)
+  })
+
+  const PHOTO = `data:image/png;base64,${Buffer.from('fake png').toString('base64')}`
+  const SPACE = {
+    name: 'Main Hall',
+    address: '12 Orchard Lane',
+    maxPeople: 250,
+    maxTables: 25,
+    timeZone: 'Asia/Jerusalem',
+  }
+
+  async function venue() {
+    const owner = t.browser()
+    const ownerAccount = await signUp(owner, 'Dana Levi')
+    const manager = t.browser()
+    const managerAccount = await signUp(manager, 'Noa Barak')
+    const stranger = t.browser()
+    await signUp(stranger, 'Sam Stone')
+    const support = t.browser()
+    const supportAccount = await signUp(support, 'Support Person')
+    await t.prisma.user.update({
+      where: { id: supportAccount.id },
+      data: { isSuperUser: true },
+    })
+    const { organizationId } = await createVenue(t.prisma, {
+      name: 'Grand Garden Hall',
+      ownerEmail: ownerAccount.email,
+    })
+    await t.prisma.organizationMember.create({
+      data: {
+        organizationId,
+        userId: managerAccount.id,
+        role: 'VENUE_MANAGER',
+      },
+    })
+    const base = `/api/venues/${organizationId}`
+    return { owner, manager, stranger, support, base }
+  }
+
+  it('creates, lists, changes and archives spaces, with a unique name and a photo', async () => {
+    const { owner, manager, base } = await venue()
+    const created = await owner
+      .post(`${base}/spaces`)
+      .send({ ...SPACE, name: '  Main Hall ', photo: PHOTO })
+      .expect(201)
+    expect(created.body).toMatchObject({ name: 'Main Hall', archived: false })
+    expect(created.body.photo).toMatch(/^\/api\/files\/[0-9a-f-]{36}\.png$/)
+    await owner.get(created.body.photo).expect(200)
+
+    const twice = await manager
+      .post(`${base}/spaces`)
+      .send({ ...SPACE, name: 'main hall' })
+      .expect(400)
+    expect(twice.body).toMatchObject({
+      code: 'VALIDATION',
+      details: { field: 'name', reason: 'duplicate' },
+    })
+    // A Manager manages spaces too (D112).
+    await manager
+      .post(`${base}/spaces`)
+      .send({ ...SPACE, name: 'Garden' })
+      .expect(201)
+
+    const list = await manager.get(`${base}/spaces`).expect(200)
+    expect(
+      (list.body as { space: { name: string }; layoutCount: number }[]).map(
+        (summary) => [summary.space.name, summary.layoutCount],
+      ),
+    ).toEqual([
+      ['Garden', 0],
+      ['Main Hall', 0],
+    ])
+
+    // The photo is kept when its own address comes back.
+    const kept = await owner
+      .put(`${base}/spaces/${created.body.id}`)
+      .send({ ...SPACE, maxPeople: 300, photo: created.body.photo })
+      .expect(200)
+    expect(kept.body).toMatchObject({
+      maxPeople: 300,
+      photo: created.body.photo,
+    })
+    const removed = await owner
+      .put(`${base}/spaces/${created.body.id}`)
+      .send({ ...SPACE, photo: null })
+      .expect(200)
+    expect(removed.body.photo).toBeNull()
+    await owner.get(created.body.photo).expect(404)
+
+    const archived = await owner
+      .put(`${base}/spaces/${created.body.id}/archived`)
+      .send({ archived: true })
+      .expect(200)
+    expect(archived.body.archived).toBe(true)
+  })
+
+  it('builds a template: tables, the plan, a stale save refused, a copy with its own picture', async () => {
+    const { owner, base } = await venue()
+    const space = (await owner.post(`${base}/spaces`).send(SPACE).expect(201))
+      .body as { id: string }
+    const created = await owner
+      .post(`${base}/spaces/${space.id}/templates`)
+      .send({ name: ' Wedding Rounds ' })
+      .expect(201)
+    const id = created.body.id as string
+    expect(created.body).toMatchObject({
+      name: 'Wedding Rounds',
+      version: 0,
+      tables: [],
+    })
+
+    await owner
+      .post(`${base}/templates/${id}/tables`)
+      .send({ number: 1, capacity: 10, shape: 'CIRCLE' })
+      .expect(201)
+    const two = await owner
+      .post(`${base}/templates/${id}/tables`)
+      .send({ number: 2, capacity: 8, shape: 'SQUARE' })
+      .expect(201)
+    expect(
+      two.body.tables.map((table: { number: number }) => table.number),
+    ).toEqual([1, 2])
+    const taken = await owner
+      .post(`${base}/templates/${id}/tables`)
+      .send({ number: 2, capacity: 8, shape: 'SQUARE' })
+      .expect(409)
+    expect(taken.body.code).toBe('DUPLICATE_TABLE_NUMBER')
+    await owner
+      .put(`${base}/templates/${id}/tables/2`)
+      .send({ number: 2, capacity: 12, shape: 'RECTANGLE' })
+      .expect(200)
+    await owner
+      .put(`${base}/templates/${id}/tables/9`)
+      .send({ number: 9, capacity: 8, shape: 'CIRCLE' })
+      .expect(404)
+    await owner.delete(`${base}/templates/${id}/tables/x`).expect(404)
+
+    const saved = await owner
+      .put(`${base}/templates/${id}/layout`)
+      .send({
+        version: 0,
+        roomWidth: 2400,
+        roomDepth: 1800,
+        floorImage: PHOTO,
+        floorImageTransparency: 40,
+        floorImageZoom: 100,
+        floorImageRotation: 0,
+        placements: [{ tableId: `${id}#1`, x: 400, y: 300, rotation: 45 }],
+        objects: [
+          {
+            id: 'stage',
+            kind: 'STAGE',
+            x: 1000,
+            y: 100,
+            width: 600,
+            height: 200,
+            rotation: 0,
+            label: 'Stage',
+          },
+        ],
+      })
+      .expect(200)
+    expect(saved.body).toMatchObject({ version: 1, roomWidth: 2400 })
+    expect(saved.body.tables[0]).toMatchObject({
+      number: 1,
+      x: 400,
+      y: 300,
+      rotation: 45,
+    })
+    expect(saved.body.tables[1]).toMatchObject({ number: 2, x: null, y: null })
+    expect(saved.body.objects).toMatchObject([{ id: 'stage', label: 'Stage' }])
+    const stale = await owner
+      .put(`${base}/templates/${id}/layout`)
+      .send({
+        version: 0,
+        roomWidth: 2000,
+        roomDepth: 1500,
+        floorImage: null,
+        floorImageTransparency: 40,
+        floorImageZoom: 100,
+        floorImageRotation: 0,
+        placements: [],
+        objects: [],
+      })
+      .expect(409)
+    expect(stale.body.code).toBe('LAYOUT_CHANGED')
+
+    const copy = await owner
+      .post(`${base}/templates/${id}/duplicate`)
+      .expect(201)
+    expect(copy.body).toMatchObject({ name: 'Wedding Rounds (2)', version: 0 })
+    expect(copy.body.tables).toEqual(saved.body.tables)
+    expect(copy.body.floorImage).not.toBe(saved.body.floorImage)
+    await owner.get(copy.body.floorImage).expect(200)
+    const third = await owner
+      .post(`${base}/templates/${id}/duplicate`)
+      .expect(201)
+    expect(third.body.name).toBe('Wedding Rounds (3)')
+
+    const renamed = await owner
+      .put(`${base}/templates/${copy.body.id}/name`)
+      .send({ name: 'Gala' })
+      .expect(200)
+    expect(renamed.body.name).toBe('Gala')
+    await owner
+      .put(`${base}/templates/${copy.body.id}/name`)
+      .send({ name: 'wedding rounds' })
+      .expect(400)
+    await owner
+      .put(`${base}/templates/${copy.body.id}/archived`)
+      .send({ archived: true })
+      .expect(200)
+
+    const details = await owner.get(`${base}/spaces/${space.id}`).expect(200)
+    expect(
+      (
+        details.body.templates as {
+          template: { name: string; archived: boolean }
+        }[]
+      ).map((item) => [item.template.name, item.template.archived]),
+    ).toEqual([
+      ['Gala', true],
+      ['Wedding Rounds', false],
+      ['Wedding Rounds (3)', false],
+    ])
+    expect(details.body.templates[1].figures).toMatchObject({
+      tables: 2,
+      chairs: 22,
+    })
+    const template = await owner.get(`${base}/templates/${id}`).expect(200)
+    expect(template.body).toMatchObject({
+      template: { id },
+      space: { id: space.id },
+      upcomingEventCount: 0,
+    })
+    const list = await owner.get(`${base}/spaces`).expect(200)
+    expect(list.body[0].layoutCount).toBe(2)
+  })
+
+  it('keeps every other venue, and a Super User, out of the changes', async () => {
+    const { owner, stranger, support, base } = await venue()
+    const space = (await owner.post(`${base}/spaces`).send(SPACE).expect(201))
+      .body as { id: string }
+    const template = (
+      await owner
+        .post(`${base}/spaces/${space.id}/templates`)
+        .send({ name: 'Rounds' })
+        .expect(201)
+    ).body as { id: string }
+    for (const path of [
+      `${base}/spaces`,
+      `${base}/spaces/${space.id}`,
+      `${base}/templates/${template.id}`,
+    ]) {
+      await stranger.get(path).expect(404)
+    }
+    await stranger.post(`${base}/spaces`).send(SPACE).expect(404)
+    // A Super User looks at every venue, and changes nothing (D128).
+    await support.get(`${base}/spaces/${space.id}`).expect(200)
+    await support
+      .post(`${base}/spaces`)
+      .send({ ...SPACE, name: 'Roof' })
+      .expect(403)
+    await support
+      .post(`${base}/templates/${template.id}/tables`)
+      .send({ number: 1, capacity: 8, shape: 'CIRCLE' })
+      .expect(403)
+    // Unknown and malformed ids are not found.
+    await owner.get(`${base}/spaces/not-an-id`).expect(404)
+    await owner
+      .get(`${base}/templates/00000000-0000-4000-8000-000000000000`)
+      .expect(404)
+  })
+
+  it('shows each space’s and layout’s upcoming events, and removes a table', async () => {
+    const { owner, base } = await venue()
+    const organizationId = base.split('/').at(-1)!
+    const space = (await owner.post(`${base}/spaces`).send(SPACE).expect(201))
+      .body as { id: string }
+    const template = (
+      await owner
+        .post(`${base}/spaces/${space.id}/templates`)
+        .send({ name: 'Rounds' })
+        .expect(201)
+    ).body as { id: string }
+    await owner
+      .post(`${base}/templates/${template.id}/tables`)
+      .send({ number: 1, capacity: 10, shape: 'CIRCLE' })
+      .expect(201)
+    const removed = await owner
+      .delete(`${base}/templates/${template.id}/tables/1`)
+      .expect(200)
+    expect(removed.body.tables).toEqual([])
+    await owner.delete(`${base}/templates/${template.id}/tables/1`).expect(404)
+
+    // Venue events come in Phase 37; here they are written directly.
+    const venueEvent = async (
+      name: string,
+      startsAt: string,
+      client: boolean,
+    ) => {
+      const event = await t.prisma.event.create({
+        data: {
+          name,
+          startsAt: new Date(startsAt),
+          timeZone: 'Asia/Jerusalem',
+          maxAttendees: 200,
+          defaultAllowedAttendees: 2,
+          rsvpLanguage: 'en',
+          location: '12 Orchard Lane',
+          rsvpSlug: `${name.replace(/\W/g, '').toLowerCase()}-${Date.now()}`,
+        },
+      })
+      await t.prisma.venueEvent.create({
+        data: {
+          eventId: event.id,
+          organizationId,
+          spaceId: space.id,
+          templateId: template.id,
+          client: client
+            ? {
+                create: {
+                  name: 'Noa Cohen',
+                  email: 'noa@example.com',
+                  sentAt: new Date(),
+                },
+              }
+            : undefined,
+        },
+      })
+      return event
+    }
+    const wedding = await venueEvent(
+      'Wedding',
+      '2031-06-01T17:00:00.000Z',
+      true,
+    )
+    await venueEvent('Gala', '2032-01-01T17:00:00.000Z', false)
+    await venueEvent('Last Year', '2020-01-01T17:00:00.000Z', false)
+    await t.prisma.guest.create({
+      data: {
+        eventId: wedding.id,
+        firstName: 'Avi',
+        lastName: 'Mor',
+        phone: '050-000-0001',
+        normalizedPhone: '+972500000001',
+        allowedAttendees: 3,
+        confirmedAttendees: 3,
+        rsvpStatus: 'APPROVED',
+      },
+    })
+
+    const list = await owner.get(`${base}/spaces`).expect(200)
+    expect(list.body[0]).toMatchObject({
+      upcomingEventCount: 2,
+      nextEvent: { id: wedding.id, name: 'Wedding' },
+    })
+    const details = await owner.get(`${base}/spaces/${space.id}`).expect(200)
+    expect(
+      (details.body.upcomingEvents as { event: { name: string } }[]).map(
+        (item) => item.event.name,
+      ),
+    ).toEqual(['Wedding', 'Gala'])
+    expect(details.body.upcomingEvents[0]).toMatchObject({
+      status: 'INVITATION_SENT',
+      client: { name: 'Noa Cohen', email: 'noa@example.com' },
+      confirmedAttendees: 3,
+      isPast: false,
+      templateName: 'Rounds',
+      space: { id: space.id, name: 'Main Hall' },
+    })
+    expect(details.body.upcomingEvents[0].invitationExpiresAt).not.toBeNull()
+    expect(details.body.upcomingEvents[1]).toMatchObject({
+      status: 'AWAITING_CLIENT',
+      client: null,
+    })
+    expect(details.body.templates[0].upcomingEventCount).toBe(2)
+    const one = await owner.get(`${base}/templates/${template.id}`).expect(200)
+    expect(one.body.upcomingEventCount).toBe(2)
+  })
+})

@@ -14,7 +14,7 @@ import { API_PORT, BACKEND_DIR, testDatabaseUrl } from './server.ts'
  * The areas of the venue contract the server has (PLAN.md phases 35–41).
  * Each backend phase adds its own once its server side is built.
  */
-const AREAS: readonly VenueArea[] = ['workspace']
+const AREAS: readonly VenueArea[] = ['workspace', 'spaces']
 
 const PEOPLE = { owner: 'usr-1', manager: 'usr-v1', outsider: 'usr-c1' }
 
