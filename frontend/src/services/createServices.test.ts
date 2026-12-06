@@ -114,6 +114,7 @@ describe('combined backend', () => {
       defaultAllowedAttendees: 2,
       rsvpLanguage: 'en',
       country: 'IL',
+      location: 'Garden Hall, Tel Aviv',
     })
 
     const demoEvents = await backend.servicesFor(DEMO).events.list()

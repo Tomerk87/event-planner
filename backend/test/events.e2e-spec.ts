@@ -61,6 +61,7 @@ describe('events', () => {
       timeZone: 'America/Sao_Paulo',
       rsvpLanguage: 'pt',
       country: 'BR',
+      location: 'Garden Hall, Tel Aviv',
     })
 
     expect(created).toMatchObject({ rsvpLanguage: 'pt', country: 'BR' })

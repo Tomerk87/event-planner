@@ -383,6 +383,7 @@ describe('WhatsApp Messages', () => {
       defaultAllowedAttendees: 2,
       rsvpLanguage: 'en',
       country: 'IL',
+      location: 'Garden Hall, Tel Aviv',
     })
 
     await openMessages(event.id, services)

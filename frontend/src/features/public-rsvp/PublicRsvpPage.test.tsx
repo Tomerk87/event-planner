@@ -255,6 +255,7 @@ describe('Public RSVP page', () => {
       defaultAllowedAttendees: 4,
       rsvpLanguage: 'pt',
       country: 'BR',
+      location: 'Garden Hall, Tel Aviv',
     })
     const guest = await services.guests.create(created.id, {
       firstName: 'Ana',

@@ -305,11 +305,11 @@ describe('validateEventInput', () => {
     defaultAllowedAttendees: 5,
     rsvpLanguage: 'he',
     country: 'IL',
-    location: '  ',
+    location: '  Garden Hall, Tel Aviv ',
     rsvpTitle: ' Maya & Daniel ',
   }
 
-  it('accepts valid input, trimming text and turning blank optional text into null', () => {
+  it('accepts valid input, trimming text', () => {
     expect(validateEventInput(valid)).toEqual({
       name: 'Garden Celebration',
       startsAt: '2030-06-15T15:30:00.000Z',
@@ -318,10 +318,28 @@ describe('validateEventInput', () => {
       defaultAllowedAttendees: 5,
       rsvpLanguage: 'he',
       country: 'IL',
-      location: null,
+      location: 'Garden Hall, Tel Aviv',
       rsvpTitle: 'Maya & Daniel',
     })
+    expect(validateEventInput({ ...valid, rsvpTitle: '  ' }).rsvpTitle).toBe(
+      null,
+    )
   })
+
+  it.each([undefined, null, '', '   '])(
+    'refuses an event with no location (%s), a video call being one (D130)',
+    (location) => {
+      expect(() => validateEventInput({ ...valid, location })).toThrow(
+        expect.objectContaining({
+          code: 'VALIDATION',
+          details: { field: 'location' },
+        }),
+      )
+      expect(
+        validateEventInput({ ...valid, location: 'Video call' }).location,
+      ).toBe('Video call')
+    },
+  )
 
   it.each([50, 3000])('accepts a maximum of %i attendees', (maxAttendees) => {
     expect(validateEventInput({ ...valid, maxAttendees }).maxAttendees).toBe(

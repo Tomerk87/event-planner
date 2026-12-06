@@ -19,6 +19,7 @@ const NEW_EVENT = {
   defaultAllowedAttendees: 4,
   rsvpLanguage: 'en',
   country: 'IL',
+  location: 'Garden Hall, Tel Aviv',
 } as const
 
 function guest(index: number) {

@@ -109,8 +109,12 @@ describe('event form helpers', () => {
         new DomainError('VALIDATION', { field: 'startsAt', reason: 'past' }),
       ),
     ).toEqual({ startsAt: 'past' })
+    // The location is required (D130), so a refusal points at its field.
     expect(
       fieldErrorOf(new DomainError('VALIDATION', { field: 'location' })),
+    ).toEqual({ location: 'invalid' })
+    expect(
+      fieldErrorOf(new DomainError('VALIDATION', { field: 'rsvpTitle' })),
     ).toBeNull()
     expect(fieldErrorOf(new DomainError('FORBIDDEN'))).toBeNull()
     expect(fieldErrorOf(new Error('boom'))).toBeNull()

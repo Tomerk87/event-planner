@@ -81,6 +81,10 @@ function EventForm({
     event.preventDefault()
     const startsAt = toStartsAt(values.date, values.time, values.timeZone)
     const found = validateEventForm(values, startsAt)
+    // A duplicate copies the original's location; the field isn't shown.
+    if (source) {
+      delete found.location
+    }
     setErrors(found)
     setFailure(null)
     if (Object.keys(found).length > 0 || startsAt === null) {
@@ -279,6 +283,8 @@ function EventForm({
           <PlaceField
             label={t('events.form.location')}
             maxLength={120}
+            required
+            error={message('location')}
             value={values.location}
             country={values.country}
             onChange={(location) => set('location', location)}

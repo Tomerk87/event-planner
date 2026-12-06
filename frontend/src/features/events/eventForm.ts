@@ -28,7 +28,12 @@ export interface EventFormValues {
 }
 
 export type EventFormField =
-  'name' | 'startsAt' | 'timeZone' | 'maxAttendees' | 'defaultAllowedAttendees'
+  | 'name'
+  | 'startsAt'
+  | 'timeZone'
+  | 'maxAttendees'
+  | 'defaultAllowedAttendees'
+  | 'location'
 
 export type EventFormErrors = Partial<
   Record<EventFormField, 'invalid' | 'past'>
@@ -42,6 +47,7 @@ const ERROR_OF: Partial<Record<keyof EventFormValues, EventFormField>> = {
   timeZone: 'timeZone',
   maxAttendees: 'maxAttendees',
   defaultAllowedAttendees: 'defaultAllowedAttendees',
+  location: 'location',
 }
 
 /**
@@ -235,6 +241,10 @@ export function validateEventForm(
   if (values.name.trim() === '') {
     errors.name = 'invalid'
   }
+  // Every event has a place, even a video call (D130).
+  if (values.location.trim() === '') {
+    errors.location = 'invalid'
+  }
   if (startsAt === null) {
     errors.startsAt = 'invalid'
   } else if (new Date(startsAt).getTime() <= Date.now()) {
@@ -290,7 +300,8 @@ function isFormField(value: unknown): value is EventFormField {
     value === 'startsAt' ||
     value === 'timeZone' ||
     value === 'maxAttendees' ||
-    value === 'defaultAllowedAttendees'
+    value === 'defaultAllowedAttendees' ||
+    value === 'location'
   )
 }
 

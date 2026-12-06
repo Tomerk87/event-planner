@@ -484,7 +484,8 @@
         "startsAtPast": "יש לבחור תאריך ושעה עתידיים.",
         "timeZone": "יש לבחור אזור זמן.",
         "maxAttendees": "יש להזין מספר שלם בין {{min}} ל־{{max}}.",
-        "defaultAllowedAttendees": "יש להזין מספר שלם בין {{min}} ל־{{max}}."
+        "defaultAllowedAttendees": "יש להזין מספר שלם בין {{min}} ל־{{max}}.",
+        "location": "הזינו היכן האירוע מתקיים, למשל כתובת או ״שיחת וידאו״."
       },
       "photo": {
         "label": "תמונת האירוע",
@@ -1296,7 +1297,7 @@
       "subtitle": "הפרטים הבסיסיים של האירוע.",
       "name": "שם האירוע",
       "location": "מיקום",
-      "locationHint": "לא חובה. המיקום יוצג לאורחים בעמוד אישור ההגעה, עם קישורים ל־Google Maps ול־Waze. הזינו את הכתובת המלאה כפי שהיא מופיעה ב־Google Maps.",
+      "locationHint": "המיקום יוצג לאורחים בעמוד אישור ההגעה, עם קישורים ל־Google Maps ול־Waze. הזינו את הכתובת המלאה כפי שהיא מופיעה ב־Google Maps, או ״שיחת וידאו״.",
       "maxAttendees": "מספר משתתפים מרבי",
       "maxAttendeesHint": "הטווח המותר: בין {{min}} ל־{{max}} משתתפים.",
       "maxAttendeesConfirmedHint": "בין {{min}} ל־{{max}}: {{confirmed}} משתתפים כבר אישרו הגעה.",

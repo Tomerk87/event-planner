@@ -140,7 +140,7 @@ describe('deleting the last guest', () => {
       defaultAllowedAttendees: 2,
       rsvpLanguage: 'en',
       country: 'IL',
-      location: null,
+      location: 'Garden Hall, Tel Aviv',
       rsvpTitle: null,
       coverImage: null,
     })
@@ -1739,6 +1739,7 @@ describe('Guests page states', () => {
       defaultAllowedAttendees: 2,
       rsvpLanguage: 'en',
       country: 'IL',
+      location: 'Garden Hall, Tel Aviv',
     })
     await openGuests('', services, event.id)
 

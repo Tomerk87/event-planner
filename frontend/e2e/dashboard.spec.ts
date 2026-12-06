@@ -201,6 +201,7 @@ test('an event with no guests shows empty states', async ({ page }) => {
   await dialog.getByLabel(/Event Name/).fill('Fresh Start')
   await dialog.getByLabel(/^Date/).fill('2031-02-02')
   await dialog.getByLabel(/^Time \*/).fill('18:00')
+  await dialog.getByLabel(/^Location/).fill('Video call')
   await dialog.getByRole('button', { name: 'Create Event' }).click()
 
   await page
